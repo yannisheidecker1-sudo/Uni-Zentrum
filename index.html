@@ -142,7 +142,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const R=t=>'<span class="k">'+t+'</span>';
 
 /* ---------- Zusammenfassung ---------- */
-const SUM=[
+let SUM=[
 {id:'s1',t:'1. Grundbegriffe',p:1,f:'Folien 9 bis 14',h:`
 <p><span class="tag r">KLAUSUR</span>Dozent: "7 bis 8 Vorgänge in der Klausur", genau wie die Übung zu den Geschäftsvorfällen. Buchungssätze werden nicht bewertet, nur die Zuordnung.</p>
 <table><tr><th>Paar</th><th>Bezugsgröße</th><th>Merkhilfe</th></tr>
@@ -328,7 +328,7 @@ const SUM=[
 ];
 
 /* ---------- Karteikarten ---------- */
-const CARDS=[
+let CARDS=[
 ['Woran erkennst du Einzahlung und Auszahlung?','Der Zahlungsmittelbestand (Kasse + Bank) ändert sich. Eine Zahlung auf Ziel ist noch keine Zahlung, erst die Überweisung.',1,'Grundbegriffe'],
 ['Woran erkennst du Einnahme und Ausgabe?','Das Geldvermögen ändert sich. Geldvermögen = Zahlungsmittelbestand + kurzfristige Forderungen − kurzfristige Verbindlichkeiten.',1,'Grundbegriffe'],
 ['Woran erkennst du Ertrag und Aufwand?','Das Eigenkapital (Reinvermögen) verändert sich aus eigener Kraft.',1,'Grundbegriffe'],
@@ -417,10 +417,10 @@ const CARDS=[
 ['Wie ermittelst du das Betriebsergebnis im Kostenträgerblatt (BAB II)?','Nettoumsatzerlöse (aus der Ergebnistabelle) minus SKdU. Bis zum SKdU sind es Kosten, ab den Nettoumsatzerlösen siehst du es als Plus.',2,'Kostenträger'],
 ];
 /* Ausgeblendete Karten (Index bleibt erhalten, damit der Fortschritt stimmt): 44 erw. BAB Schritte, 46 Abweichungen, 50 Angebotskalkulation, 58 Engpass, 63 GUSL, 64 und 65 Duplikate, 67 Dozenten-Schwerpunkt, 75 Kostenstellen zählen, 77 Maschinenplatz Klausur */
-const HIDE=new Set([44,49,50,63,64,65,67,75,77]);
+let HIDE=new Set([44,49,50,63,64,65,67,75,77]);
 
 /* ---------- Quiz ---------- */
-const QUIZ=[
+let QUIZ=[
 ['Kauf eines Schreibtischs auf Ziel. Was trifft zu?',['Ausgabe','Auszahlung und Ausgabe','Aufwand','Einzahlung'],0,'Verbindlichkeit steigt (Geldvermögen sinkt), aber kein Geld fließt und das EK ändert sich nicht.','Grundbegriffe'],
 ['Überweisung einer Ausgangsrechnung (Kunde zahlt). Was trifft zu?',['nur Einzahlung','Einzahlung und Einnahme','Ertrag','Einnahme und Ertrag'],0,'Forderung wird zu Bank: Zahlungsmittel steigen, Geldvermögen bleibt gleich (Tausch).','Grundbegriffe'],
 ['Privatentnahme per Kasse ist...',['Auszahlung und Ausgabe','nur Aufwand','Auszahlung und Aufwand','Kosten'],0,'Privattransfer: Geldabfluss, aber kein Aufwand (nicht aus eigener Kraft).','Grundbegriffe'],
@@ -440,7 +440,6 @@ const QUIZ=[
 ['Kalk. Abschreibung rechnet mit...',['Wiederbeschaffungskosten','Anschaffungskosten','Marktwert des Unternehmens','Buchwert'],0,'','Kalkulatorische Kosten'],
 ['Welche Kosten sind typische Einzelkosten?',['Rohstoffe und Akkordlöhne','Abschreibungen','Strom und Energie','Gehälter'],0,'Strom ist Gemeinkosten, Abschreibung ebenfalls.','Kostenarten'],
 ['Einzelkosten zeichnen sich aus durch...',['Zurechenbarkeit und gleichbleibendes Kosten-Stück-Verhältnis','Zurechnung über den BAB','schwankendes Kosten-Stück-Verhältnis','Kontenklasse 7'],0,'','Kostenarten'],
-['Welche Kontenklasse enthält betriebliche Aufwendungen?',['6','5','7','4'],0,'0 bis 4 Bestand, 5 Erträge, 6 betriebliche Aufwendungen, 7 sonstige Aufwendungen.','Kostenarten'],
 ['Welches Verfahren passt zur Sortenfertigung (z.B. Joghurt)?',['Äquivalenzziffernkalkulation','Zuschlagskalkulation','Divisionskalkulation','Maschinenstundensatz'],0,'','Kostenarten'],
 ['Welches Verfahren passt zur Serienfertigung (z.B. Autos)?',['Zuschlagskalkulation','Äquivalenzziffern','Division','Deckungsbeitrag'],0,'','Kostenarten'],
 ['Fixe Stückkosten verlaufen...',['degressiv (Hyperbel), berühren die x-Achse nie','linear steigend','konstant','bei Menge 0 beginnend'],0,'Fixkostendegression, Start bei Menge 1.','Kostenarten'],
@@ -481,7 +480,7 @@ const QUIZ=[
 ['Die Gesamtkosten steigen immer steiler (Überstundenzuschläge). Was ist das?',['überproportional variable Kosten','unterproportional variable Kosten','fixe Kosten','proportional variable Kosten'],0,'Die Kosten steigen stärker als die Menge.','Kostenarten']
 ];
 
-const QFIX={"Aufwand = Kosten. Das nennt man...": ["Ein Betrag ist in der Buchhaltung Aufwand und in der KLR Kosten, und zwar in gleicher Höhe (z.B. Rohstoffverbrauch). Wie heißen solche Kosten?", null], "Zum Abzugskapital gehören...": ["Für die kalkulatorischen Zinsen wird vom betriebsnotwendigen Vermögen das Abzugskapital abgezogen. Was gehört zum Abzugskapital?", null], "Kalk. Wagnisse sollen...": ["Wie werden kalkulatorische Wagnisse angesetzt?", ["in jeder Periode mit einem Durchschnittswert", "nur in dem Jahr, in dem der Schaden eintritt", "als Ersatz für die kalkulatorischen Zinsen", "als allgemeines Unternehmerwagnis"]], "Kalk. Abschreibung rechnet mit...": ["Von welchem Wert geht die kalkulatorische Abschreibung aus?", ["Wiederbeschaffungskosten", "Anschaffungskosten (wie in der Buchhaltung)", "Marktwert des Unternehmens", "Buchwert"]], "Kalkulatorische Zinsen werden berechnet auf...": ["Auf welches Kapital werden die kalkulatorischen Zinsen berechnet?", null], "Einzelkosten zeichnen sich aus durch...": ["Was kennzeichnet Einzelkosten?", null], "Fixe Stückkosten verlaufen...": ["Wie verlaufen die fixen Stückkosten, wenn die Menge steigt?", ["sie fallen (Hyperbel) und berühren die x-Achse nie", "sie steigen linear", "sie bleiben konstant", "sie beginnen bei Menge 0"]], "Ohne Angabe der Kapazitätsart rechnet man mit...": ["In der Aufgabe steht keine Kapazitätsart. Mit welcher rechnest du laut Dozent?", null], "Bei höherer Produktionsmenge ändert sich bei Mischkosten...": ["Die Produktionsmenge steigt. Was passiert bei Mischkosten mit den Gesamtkosten?", ["nur der variable Teil steigt, der fixe Teil bleibt gleich", "alles steigt proportional", "nur der fixe Teil steigt", "es ändert sich nichts"]], "Wie viele Kostenstellen mindestens?": ["Wie viele Kostenstellen hat ein BAB mindestens?", ["4 (eine je Kostenbereich: Material, Fertigung, Verwaltung, Vertrieb)", "2", "1", "10"]], "Allgemeine Kostenstelle (AKS) ist z.B....": ["Welche dieser Stellen ist eine Allgemeine Kostenstelle (AKS), die auf andere Stellen umgelegt wird?", null], "Mehr Laufzeit der Maschine führt zu...": ["Die Maschine läuft mehr Stunden pro Jahr. Was passiert mit dem Maschinenstundensatz?", ["er sinkt (Fixkosten verteilen sich auf mehr Stunden)", "er steigt", "er bleibt gleich", "die variablen Kosten fallen weg"]], "Preisuntergrenze kurzfristig ist...": ["Was ist die kurzfristige Preisuntergrenze?", null], "Zusatzauftrag annehmen, wenn...": ["Wann lohnt sich ein Zusatzauftrag kurzfristig?", ["wenn der Preis über den variablen Stückkosten liegt und Kapazität frei ist", "wenn der Preis über den Selbstkosten liegt", "immer", "wenn der Preis niedriger als der Listenpreis ist"]], "Bei Engpass entscheidet...": ["Eine Maschine ist der Engpass. Nach welcher Kennzahl entscheidest du, welches Produkt Vorrang hat?", ["relativer DB (DB pro Engpasseinheit, z.B. pro Maschinenstunde)", "absoluter DB pro Stück", "Umsatz", "Höhe der Fixkosten"]], "In welcher Reihenfolge arbeitest du den BAB ab?": ["In welcher Richtung arbeitest du den BAB ab?", null], "Ein BAB enthält eine Fertigungshilfsstelle (FHS). Wie heißt er?": ["Ein BAB enthält eine Fertigungshilfsstelle (FHS). Welche Art BAB ist das?", ["mehrstufiger BAB", "einfacher BAB", "nur erweiterter BAB", "Kostenträgerblatt"]], "Ein Unternehmen hat vier Fabriken (F1 bis F4) und mehr als 4 Kostenstellen. Wie heißt der BAB?": ["Ein BAB hat mehr als 4 Kostenstellen (z.B. mehrere Fertigungsstellen). Welche Art BAB ist das?", ["erweiterter BAB", "einfacher BAB", "Kostenträgerblatt", "Maschinenplatzrechnung"]], "Es wurde mehr verkauft als produziert. Was liegt vor?": ["Ein Unternehmen hat in der Periode mehr Stück verkauft als produziert (das Lager schrumpft). Was liegt vor?", null], "Der Verkaufspreis liegt unter den Selbstkosten. Was gilt?": ["Ein Unternehmen verkauft zu einem Preis unter den Selbstkosten. Wie lange kann es so bestehen?", ["nur kurzfristig, langfristig kaum", "kurz- und langfristig, es macht Gewinn", "es ist sofort insolvent", "es ergibt sich nichts Besonderes"]], "Was gilt für Minder- und Mehrbestand in der Kostenträgerstückrechnung?": ["Wie hoch sind Minder- und Mehrbestand in der Kostenträgerstückrechnung (Kalkulation eines einzelnen Produkts)?", ["beide sind null", "der Minderbestand wird addiert", "der Mehrbestand wird subtrahiert", "sie werden geschätzt"]], "Controller schreibt 750 € ab, Buchhalter 700 €. Das sind...": ["Die Buchhaltung schreibt 700 € ab, der Controller setzt in der KLR 750 € an. Welche Kostenart ist das?", null], "Verbrauch von Rohstoffen ist...": ["Welche Begriffe treffen auf den Verbrauch von Rohstoffen zu?", null], "Privatentnahme per Kasse ist...": ["Welche Begriffe treffen auf eine Privatentnahme aus der Kasse zu?", null], "Verlust aus dem Abgang von Anlagevermögen ist...": ["Wie wird ein Verlust aus dem Abgang von Anlagevermögen eingeordnet?", null], "Mehrbestand an Fertigprodukten ist in der Ergebnistabelle...": ["Wie wird ein Mehrbestand an Fertigprodukten in der Ergebnistabelle eingeordnet?", null], "Weiter kalk. abschreiben, obwohl bilanziell schon voll abgeschrieben, ist...": ["Eine Anlage ist bilanziell voll abgeschrieben, wird aber kalkulatorisch weiter abgeschrieben. Welche Kostenart ist das?", null], "Kalk. Unternehmerlohn bei einer KG ist...": ["Welche Kostenart ist der kalkulatorische Unternehmerlohn bei einer KG?", null], "Mengenrabatt beim Einkauf erzeugt...": ["Ein Mengenrabatt beim Einkauf erzeugt welche Kostenart?", null], "Zuschläge für Überstunden erzeugen...": ["Zuschläge für Überstunden erzeugen welche Kostenart?", null], "Normalzuschlag 6%, Istzuschlag 5%. Was liegt vor?": ["Der Normalzuschlag (verrechnet) beträgt 6 %, der Istzuschlag (tatsächlich angefallen) 5 %. Was liegt vor?", null], "Fixe Kosten 7.300 €, DB je Stück 4,80 €. Gewinnschwelle?": ["Fixe Kosten 7.300 €, Deckungsbeitrag je Stück 4,80 €. Wie hoch ist die Gewinnschwelle (Break-even-Menge)?", null], "Welche Kontenklasse enthält betriebliche Aufwendungen?": ["In welcher Kontenklasse des Kontenrahmens (Industriekontenrahmen) werden die betrieblichen Aufwendungen gebucht?", null], "Welche Kosten sind typische Einzelkosten?": ["Welche dieser Kosten kannst du einem Produkt direkt zurechnen (typische Einzelkosten)?", null], "Welches Verfahren passt zur Sortenfertigung (z.B. Joghurt)?": ["Ein Unternehmen stellt ähnliche Produkte in verschiedenen Sorten her (z.B. Joghurt in mehreren Geschmacksrichtungen). Welches Kalkulationsverfahren passt?", null], "Welches Verfahren passt zur Serienfertigung (z.B. Autos)?": ["Ein Unternehmen fertigt verschiedene Produkte in Serie (z.B. Autos). Welches Kalkulationsverfahren passt?", null], "Welche Zuschlagsgrundlage hat die Verwaltung?": ["Auf welche Grundlage wird der Zuschlagssatz für die Verwaltungsgemeinkosten bezogen?", null], "Welche Zuschlagsgrundlage hat die Fertigung?": ["Auf welche Grundlage wird der Zuschlagssatz für die Fertigungsgemeinkosten bezogen?", null], "Welches Verfahren gehört zur Serienfertigung?": ["Welches Kalkulationsverfahren gehört zur Serienfertigung?", null], "Wie lautet die Kontrollgleichung der Ergebnistabelle?": ["Wie lautet die Kontrollgleichung der Ergebnistabelle (womit prüfst du, ob die Tabelle stimmt)?", null], "Was gehört NICHT in die Ergebnistabelle?": ["Welcher dieser Vorgänge steht NICHT in der Ergebnistabelle?", null], "Kauf eines Schreibtischs auf Ziel. Was trifft zu?": ["Ein Schreibtisch wird auf Ziel gekauft (bezahlt wird erst später). Welche Begriffe treffen zu?", null], "Überweisung einer Ausgangsrechnung (Kunde zahlt). Was trifft zu?": ["Ein Kunde überweist eine offene Ausgangsrechnung. Welche Begriffe treffen zu?", null], "Verkauf von Aktien mit Gewinn bringt...": ["Das Unternehmen verkauft Aktien mit Gewinn. Welche Begriffe treffen zu?", null], "Welche Preisuntergrenze verlangt nur die Deckung aller variablen Kosten?": ["Bei welcher Preisuntergrenze müssen nur alle variablen Kosten gedeckt sein?", null]};
+const QFIX={"Aufwand = Kosten. Das nennt man...": ["Ein Betrag ist in der Buchhaltung Aufwand und in der KLR Kosten, und zwar in gleicher Höhe (z.B. Rohstoffverbrauch). Wie heißen solche Kosten?", null], "Zum Abzugskapital gehören...": ["Für die kalkulatorischen Zinsen wird vom betriebsnotwendigen Vermögen das Abzugskapital abgezogen. Was gehört zum Abzugskapital?", null], "Kalk. Wagnisse sollen...": ["Wie werden kalkulatorische Wagnisse angesetzt?", ["in jeder Periode mit einem Durchschnittswert", "nur in dem Jahr, in dem der Schaden eintritt", "als Ersatz für die kalkulatorischen Zinsen", "als allgemeines Unternehmerwagnis"]], "Kalk. Abschreibung rechnet mit...": ["Von welchem Wert geht die kalkulatorische Abschreibung aus?", ["Wiederbeschaffungskosten", "Anschaffungskosten (wie in der Buchhaltung)", "Marktwert des Unternehmens", "Buchwert"]], "Kalkulatorische Zinsen werden berechnet auf...": ["Auf welches Kapital werden die kalkulatorischen Zinsen berechnet?", null], "Einzelkosten zeichnen sich aus durch...": ["Was kennzeichnet Einzelkosten?", null], "Fixe Stückkosten verlaufen...": ["Wie verlaufen die fixen Stückkosten, wenn die Menge steigt?", ["sie fallen (Hyperbel) und berühren die x-Achse nie", "sie steigen linear", "sie bleiben konstant", "sie beginnen bei Menge 0"]], "Ohne Angabe der Kapazitätsart rechnet man mit...": ["In der Aufgabe steht keine Kapazitätsart. Mit welcher rechnest du laut Dozent?", null], "Bei höherer Produktionsmenge ändert sich bei Mischkosten...": ["Die Produktionsmenge steigt. Was passiert bei Mischkosten mit den Gesamtkosten?", ["nur der variable Teil steigt, der fixe Teil bleibt gleich", "alles steigt proportional", "nur der fixe Teil steigt", "es ändert sich nichts"]], "Wie viele Kostenstellen mindestens?": ["Wie viele Kostenstellen hat ein BAB mindestens?", ["4 (eine je Kostenbereich: Material, Fertigung, Verwaltung, Vertrieb)", "2", "1", "10"]], "Allgemeine Kostenstelle (AKS) ist z.B....": ["Welche dieser Stellen ist eine Allgemeine Kostenstelle (AKS), die auf andere Stellen umgelegt wird?", null], "Mehr Laufzeit der Maschine führt zu...": ["Die Maschine läuft mehr Stunden pro Jahr. Was passiert mit dem Maschinenstundensatz?", ["er sinkt (Fixkosten verteilen sich auf mehr Stunden)", "er steigt", "er bleibt gleich", "die variablen Kosten fallen weg"]], "Preisuntergrenze kurzfristig ist...": ["Was ist die kurzfristige Preisuntergrenze?", null], "Zusatzauftrag annehmen, wenn...": ["Wann lohnt sich ein Zusatzauftrag kurzfristig?", ["wenn der Preis über den variablen Stückkosten liegt und Kapazität frei ist", "wenn der Preis über den Selbstkosten liegt", "immer", "wenn der Preis niedriger als der Listenpreis ist"]], "Bei Engpass entscheidet...": ["Eine Maschine ist der Engpass. Nach welcher Kennzahl entscheidest du, welches Produkt Vorrang hat?", ["relativer DB (DB pro Engpasseinheit, z.B. pro Maschinenstunde)", "absoluter DB pro Stück", "Umsatz", "Höhe der Fixkosten"]], "In welcher Reihenfolge arbeitest du den BAB ab?": ["In welcher Richtung arbeitest du den BAB ab?", null], "Ein BAB enthält eine Fertigungshilfsstelle (FHS). Wie heißt er?": ["Ein BAB enthält eine Fertigungshilfsstelle (FHS). Welche Art BAB ist das?", ["mehrstufiger BAB", "einfacher BAB", "nur erweiterter BAB", "Kostenträgerblatt"]], "Ein Unternehmen hat vier Fabriken (F1 bis F4) und mehr als 4 Kostenstellen. Wie heißt der BAB?": ["Ein BAB hat mehr als 4 Kostenstellen (z.B. mehrere Fertigungsstellen). Welche Art BAB ist das?", ["erweiterter BAB", "einfacher BAB", "Kostenträgerblatt", "Maschinenplatzrechnung"]], "Es wurde mehr verkauft als produziert. Was liegt vor?": ["Ein Unternehmen hat in der Periode mehr Stück verkauft als produziert (das Lager schrumpft). Was liegt vor?", null], "Der Verkaufspreis liegt unter den Selbstkosten. Was gilt?": ["Ein Unternehmen verkauft zu einem Preis unter den Selbstkosten. Wie lange kann es so bestehen?", ["nur kurzfristig, langfristig kaum", "kurz- und langfristig, es macht Gewinn", "es ist sofort insolvent", "es ergibt sich nichts Besonderes"]], "Was gilt für Minder- und Mehrbestand in der Kostenträgerstückrechnung?": ["Wie hoch sind Minder- und Mehrbestand in der Kostenträgerstückrechnung (Kalkulation eines einzelnen Produkts)?", ["beide sind null", "der Minderbestand wird addiert", "der Mehrbestand wird subtrahiert", "sie werden geschätzt"]], "Controller schreibt 750 € ab, Buchhalter 700 €. Das sind...": ["Die Buchhaltung schreibt 700 € ab, der Controller setzt in der KLR 750 € an. Welche Kostenart ist das?", null], "Verbrauch von Rohstoffen ist...": ["Welche Begriffe treffen auf den Verbrauch von Rohstoffen zu?", null], "Privatentnahme per Kasse ist...": ["Welche Begriffe treffen auf eine Privatentnahme aus der Kasse zu?", null], "Verlust aus dem Abgang von Anlagevermögen ist...": ["Wie wird ein Verlust aus dem Abgang von Anlagevermögen eingeordnet?", null], "Mehrbestand an Fertigprodukten ist in der Ergebnistabelle...": ["Wie wird ein Mehrbestand an Fertigprodukten in der Ergebnistabelle eingeordnet?", null], "Weiter kalk. abschreiben, obwohl bilanziell schon voll abgeschrieben, ist...": ["Eine Anlage ist bilanziell voll abgeschrieben, wird aber kalkulatorisch weiter abgeschrieben. Welche Kostenart ist das?", null], "Kalk. Unternehmerlohn bei einer KG ist...": ["Welche Kostenart ist der kalkulatorische Unternehmerlohn bei einer KG?", null], "Mengenrabatt beim Einkauf erzeugt...": ["Ein Mengenrabatt beim Einkauf erzeugt welche Kostenart?", null], "Zuschläge für Überstunden erzeugen...": ["Zuschläge für Überstunden erzeugen welche Kostenart?", null], "Normalzuschlag 6%, Istzuschlag 5%. Was liegt vor?": ["Der Normalzuschlag (verrechnet) beträgt 6 %, der Istzuschlag (tatsächlich angefallen) 5 %. Was liegt vor?", null], "Fixe Kosten 7.300 €, DB je Stück 4,80 €. Gewinnschwelle?": ["Fixe Kosten 7.300 €, Deckungsbeitrag je Stück 4,80 €. Wie hoch ist die Gewinnschwelle (Break-even-Menge)?", null], "Welche Kosten sind typische Einzelkosten?": ["Welche dieser Kosten kannst du einem Produkt direkt zurechnen (typische Einzelkosten)?", null], "Welches Verfahren passt zur Sortenfertigung (z.B. Joghurt)?": ["Ein Unternehmen stellt ähnliche Produkte in verschiedenen Sorten her (z.B. Joghurt in mehreren Geschmacksrichtungen). Welches Kalkulationsverfahren passt?", null], "Welches Verfahren passt zur Serienfertigung (z.B. Autos)?": ["Ein Unternehmen fertigt verschiedene Produkte in Serie (z.B. Autos). Welches Kalkulationsverfahren passt?", null], "Welche Zuschlagsgrundlage hat die Verwaltung?": ["Auf welche Grundlage wird der Zuschlagssatz für die Verwaltungsgemeinkosten bezogen?", null], "Welche Zuschlagsgrundlage hat die Fertigung?": ["Auf welche Grundlage wird der Zuschlagssatz für die Fertigungsgemeinkosten bezogen?", null], "Welches Verfahren gehört zur Serienfertigung?": ["Welches Kalkulationsverfahren gehört zur Serienfertigung?", null], "Wie lautet die Kontrollgleichung der Ergebnistabelle?": ["Wie lautet die Kontrollgleichung der Ergebnistabelle (womit prüfst du, ob die Tabelle stimmt)?", null], "Was gehört NICHT in die Ergebnistabelle?": ["Welcher dieser Vorgänge steht NICHT in der Ergebnistabelle?", null], "Kauf eines Schreibtischs auf Ziel. Was trifft zu?": ["Ein Schreibtisch wird auf Ziel gekauft (bezahlt wird erst später). Welche Begriffe treffen zu?", null], "Überweisung einer Ausgangsrechnung (Kunde zahlt). Was trifft zu?": ["Ein Kunde überweist eine offene Ausgangsrechnung. Welche Begriffe treffen zu?", null], "Verkauf von Aktien mit Gewinn bringt...": ["Das Unternehmen verkauft Aktien mit Gewinn. Welche Begriffe treffen zu?", null], "Welche Preisuntergrenze verlangt nur die Deckung aller variablen Kosten?": ["Bei welcher Preisuntergrenze müssen nur alle variablen Kosten gedeckt sein?", null]};
 QUIZ.forEach(q=>{const f=QFIX[q[0]];if(f){q[5]=f[0];if(f[1]&&q[2]===0)q[1]=f[1]}});
 
 /* ---------- Kurven ---------- */
@@ -545,9 +544,14 @@ function babMk(sch,arten,MEK,FEK,mind,vor){
   f:[['MGK (€)',g[0],0.6],['FGK (€)',g[1],0.6],['VwGK (€)',g[2],0.6],['VtGK (€)',g[3],0.6],['Zuschlagssatz MGK (%)',sz[0],0.011],['Zuschlagssatz FGK (%)',sz[1],0.011],['Zuschlagssatz VwGK (%)',sz[2],0.011],['Zuschlagssatz VtGK (%)',sz[3],0.011],['HKdE (€)',HKE,0.6],['HKdU (€)',HKU,0.6],['SKdU (€)',SK,0.6]],
   ex:`Jede Gemeinkostenart wird im Verhältnis ${sch.join(':')} verteilt (Summe ${sum}). MGK ${fmt(g[0],0)}, FGK ${fmt(g[1],0)}, VwGK ${fmt(g[2],0)}, VtGK ${fmt(g[3],0)}. Zuschlagssatz = Gemeinkosten × 100 / Grundlage: MGK/MEK = ${fmt(sz[0],2)}%, FGK/FEK = ${fmt(sz[1],2)}%. HKdE = MEK + MGK + FEK + FGK = ${fmt(HKE,0)}. HKdU = HKdE + Minderbestand = ${fmt(HKU,0)}. VwGK/HKdU = ${fmt(sz[2],2)}%, VtGK/HKdU = ${fmt(sz[3],2)}%. SKdU = HKdU + VwGK + VtGK = ${fmt(SK,0)}.`};
 }
-const GEN={
+let GEN={
 bab0:{t:'BAB Aufgabe aus der Vorlesung (Klausurart)',mk(){return babMk([3,4,2,1],[['Gehälter',3790],['Miete (kalk.)',310],['Abschreibungen',700],['Verpackung',30],['Werbung',90],['Energie',70],['Zinsen (kalk.)',370]],14000,3500,100,'Aufgabe 5 aus der Vorlesung, in der Klausur etwa 12 bis 13 Minuten Zeit. Bestandskonten werden generell nicht berücksichtigt (hier Rohstoffe und TAM), nur Leistungen und Kosten. ')}},
 bab:{t:'BAB und Zuschlagssätze (neue Zahlen)',mk(){const sch=pick([[3,4,2,1],[2,5,2,1],[4,3,2,1],[3,5,1,1]]);const arten=[['Gehälter',pick([3000,3500,3790,4200])],['Miete (kalk.)',pick([200,310,400])],['Abschreibungen',pick([500,700,900])],['Verpackung',pick([30,40,60])],['Energie',pick([50,70,90])],['Zinsen (kalk.)',pick([200,370,450])]];return babMk(sch,arten,pick([12000,14000,16000]),pick([3000,3500,4000]),pick([0,100,200]),'')}},
+fixv:{t:'Fixe und variable Kosten (neue Zahlen)',mk(){const R=pick([80000,100000,120000,150000]),F=pick([60000,90000,120000]),M=pick([200000,300000,425000]),p=pick([30,40,50]),x=pick([2000,3000,4060,5000]),b1=pick([60,70,75,80]),b2=b1+pick([2,5,10]);
+  const fix=F+M*p/100,vr=R+M*(100-p)/100,ak=(fix+vr)/x,x2=x/b1*b2,vr2=vr/b1*b2,ak2=(fix+vr2)/x2;
+  return{text:`Kosten im Monat: Rohstoffe ${eur(R)} (variabel), Gehälter und Zinsen zusammen ${eur(F)} (fix), Mischkosten ${eur(M)}. Die Mischkosten sind zu ${p}% fix und ${100-p}% variabel. Die Monatsproduktion beträgt ${fmt(x,0)} Stück bei einem Beschäftigungsgrad von ${b1}%. Im Folgemonat wird mit ${b2}% gerechnet. Variable Kosten wachsen proportional zur Menge, die fixen Kosten bleiben gleich. Berechne die fixen und variablen Gesamtkosten, die Durchschnittskosten bei ${b1}% und die Durchschnittskosten bei ${b2}% (je € pro Stück).`,
+  f:[['Fixe Gesamtkosten (€)',fix,1],['Variable Gesamtkosten (€)',vr,1],['Durchschnittskosten bei '+b1+'% (€/Stk)',ak,0.011],['Durchschnittskosten bei '+b2+'% (€/Stk)',ak2,0.011]],
+  ex:`Fix = ${fmt(F,0)} + ${p}% von ${fmt(M,0)} = ${fmt(fix,0)} €. Variabel = ${fmt(R,0)} + ${100-p}% von ${fmt(M,0)} = ${fmt(vr,0)} €. Durchschnittskosten bei ${b1}% = (${fmt(fix,0)} + ${fmt(vr,0)}) / ${fmt(x,0)} = ${fmt(ak,2)} €. Menge bei ${b2}% = ${fmt(x,0)} / ${b1} × ${b2} = ${fmt(x2,2)} Stück, variable Kosten dann ${fmt(vr2,0)} €, Durchschnittskosten = (${fmt(fix,0)} + ${fmt(vr2,0)}) / ${fmt(x2,2)} = ${fmt(ak2,2)} €. Fixkostendegression: Mehr Menge verteilt die Fixkosten auf mehr Stück, die Durchschnittskosten sinken.`}}},
 kalk:{t:'Zuschlagskalkulation (Stückrechnung)',mk(){const mek=pick([13.88,25,38.75,42.5]),fek=pick([3,5,6.5,8]),mg=pick([4.95,5.2,6]),fg=pick([60,72.4,80]),vw=pick([12,15.26,18]),vt=pick([2.5,3.04,4]),vp=pick([90,120,150]);const mk=mek*(1+mg/100),fk=fek*(1+fg/100),hk=mk+fk,sk=hk*(1+(vw+vt)/100);return{text:`MEK ${fmt(mek,2)} €, FEK ${fmt(fek,2)} €. Zuschlagssätze: MGK ${fmt(mg,2)}%, FGK ${fmt(fg,2)}%, VwGK ${fmt(vw,2)}%, VtGK ${fmt(vt,2)}% (Verwaltung und Vertrieb auf die HKdU). Mehr- und Minderbestand sind null. Verkaufspreis ${fmt(vp,2)} €. Berechne MK, FK, HKdU, SKdU und den Gewinn pro Stück.`,f:[['MK (€)',mk,0.03],['FK (€)',fk,0.03],['HKdU (€)',hk,0.03],['SKdU (€)',sk,0.03],['Gewinn pro Stück (€)',vp-sk,0.04]],ex:`MK = MEK × (1 + MGK%) = ${fmt(mk,2)}. FK = FEK × (1 + FGK%) = ${fmt(fk,2)}. HKdU = MK + FK = ${fmt(hk,2)}. SKdU = HKdU × (1 + (VwGK% + VtGK%)/100) = ${fmt(sk,2)}. Gewinn = Verkaufspreis − SKdU = ${fmt(vp-sk,2)} €.`}}},
 ueber:{t:'Kostenüber- und Kostenunterdeckung',mk(){const gl=pick([800000,1000000,1200000]),ns=pick([4,5,6,8]),ist=Math.round(gl*ns/100*pick([0.9,0.95,1.05,1.1])/1000)*1000,verr=gl*ns/100,d=verr-ist;return{text:`Zuschlagsgrundlage ${eur(gl)}, Normalzuschlagssatz ${ns}%, tatsächlich angefallene Istgemeinkosten ${eur(ist)}. Wie hoch sind die verrechneten (Normal-)Gemeinkosten und die Über- bzw. Unterdeckung? Überdeckung als positive, Unterdeckung als negative Zahl eingeben.`,f:[['Verrechnete Gemeinkosten (€)',verr,0.6],['Über-(+) / Unterdeckung (−) in €',d,0.6]],ex:`Verrechnet = ${fmt(gl,0)} × ${ns}% = ${fmt(verr,0)} €. Differenz zu den Istkosten: ${fmt(verr,0)} − ${fmt(ist,0)} = ${fmt(d,0)} €. ${d>0?'Es wurde mit mehr berechnet als angefallen: Kostenüberdeckung.':'Es wurde mit weniger berechnet als angefallen: Kostenunterdeckung.'}`}}},
 kap:{t:'Kapazität und Beschäftigungsgrad',mk(){const k=pick([40,50,80,100])*1000,bg=pick([50,60,75,80]);const m=k*bg/100;return{text:`Ein Betrieb produziert ${fmt(m,0)} Stück. Der Beschäftigungsgrad beträgt ${bg}%. Wie hoch ist die Kapazität (Stück)?`,f:[['Kapazität (Stück)',k,0.5]],ex:`Kapazität = Produktionsmenge / Beschäftigungsgrad = ${fmt(m,0)} / ${bg/100} = ${fmt(k,0)} Stück.`}}},
@@ -570,7 +574,7 @@ const VORGAENGE=[
 ['Überweisung einer Ausgangsrechnung',['E']],
 ['Überweisung einer Eingangsrechnung',['Z']],
 ['Umfinanzierung von Giroüberziehung zu Darlehen',['I']],
-['Abtragszahlung für ein Darlehen',['Z']],
+['Abtragszahlung für ein Darlehen',['Z','A']],
 ['Verkauf von Aktien mit Gewinn',['E','I','Ert']],
 ['Grundstück als Privateinlage',[]],
 ['Privatentnahme per Kasse',['Z','A']],
@@ -588,17 +592,17 @@ const VORGAENGE=[
 const SPALTEN=[['E','Einzahlung'],['Z','Auszahlung'],['I','Einnahme'],['A','Ausgabe'],['Ert','Ertrag'],['Auf','Aufwand'],['L','Leistung'],['K','Kosten']];
 
 /* ---------- Navigation ---------- */
-const TABS=[['start','Start','🏠'],['lernen','Lernen','📖'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['kurven','Kurven','📈'],['lz','Lernzettel','📝']];
-const COL={'Grundbegriffe':'#6366f1','Ergebnistabelle':'#e11d48','Kalkulatorische Kosten':'#f59e0b','Kostenarten':'#10b981','Kostenstellen':'#0ea5e9','Kostenträger':'#8b5cf6','Deckungsbeitrag':'#14b8a6'};
-const SCOL=['#6366f1','#e11d48','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#14b8a6'];
-const LATE=['Deckungsbeitrag'];
+let TABS=[['start','Start','🏠'],['lernen','Lernen','📖'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['kurven','Kurven','📈'],['lz','Lernzettel','📝']];
+let COL={'Grundbegriffe':'#6366f1','Ergebnistabelle':'#e11d48','Kalkulatorische Kosten':'#f59e0b','Kostenarten':'#10b981','Kostenstellen':'#0ea5e9','Kostenträger':'#8b5cf6','Deckungsbeitrag':'#14b8a6'};
+let SCOL=['#6366f1','#e11d48','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#14b8a6'];
+let LATE=['Deckungsbeitrag'];
 let showLate=store.get('late',true);
 function toggleLate(){showLate=!showLate;store.set('late',showLate);go(cur)}
 const lateBtn=()=>`<button class="btn sec" onclick="toggleLate()">${showLate?'Deckungsbeitrag ausblenden':'Deckungsbeitrag wieder einblenden'}</button>`;
 let curEx=null;
 function track(k,full){if(!k)return;const e=store.get('ex',{});const o=e[k]||{ok:0,t:0};o.t++;if(full)o.ok++;e[k]=o;store.set('ex',e)}
 let cur='start';
-function heroSet(){const m=MODS.find(x=>x[0]===MOD);$('#h1').textContent=m?m[1]:'Lernbegleiter';$('#hsub').textContent=m?'Dein Lernbegleiter':'Wähle Profil und Fach';const pb=$('#pf');if(pb)pb.textContent='👤 '+((PROFS.find(x=>x[0]===PROF)||[0,'Profil'])[1])+' ▾';const fb=$('#fb');if(fb)fb.textContent='🏠 Menü'}
+function heroSet(){const m=MODS.find(x=>x[0]===MOD);$('#h1').textContent=(MOD==='fin'&&FSUB==='fi')?'Finanzierung':(m?m[1]:'Lernbegleiter');$('#hsub').textContent=m?'Dein Lernbegleiter':'Wähle Profil und Fach';const pb=$('#pf');if(pb)pb.textContent='👤 '+((PROFS.find(x=>x[0]===PROF)||[0,'Profil'])[1])+' ▾';const fb=$('#fb');if(fb)fb.textContent='🏠 Menü'}
 function bkInfoBase(){let t=0;try{t=+localStorage.getItem('lh_lastbackup')||0}catch(e){}if(!t)return '⚠️ Du hast noch keinen Sicherungstext erstellt.';const d=Math.floor((Date.now()-t)/864e5);return 'Letzter Sicherungstext: '+(d<1?'heute':d===1?'gestern':'vor '+d+' Tagen')}
 function bkInfo(){let born='';try{const b=+localStorage.getItem('lh_born');if(b)born=new Date(b).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+new Date(b).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}catch(e){}
   return bkInfoBase()+'<br>🔒 Speicher dieses Geräts seit '+born+' · Zweitspeicher: '+(MIR.st==='ok'?'✅ aktiv':MIR.st==='fehler'?'⚠️ Fehler':'wird angelegt')+' · Dauerschutz: '+MIR.per}
@@ -616,15 +620,15 @@ function fachWahl(){
   $('#main').innerHTML=`<div class="card"><h2>Was möchtest du lernen?</h2><p class="small">Profil: <b>${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</b>. Jedes Fach hat seinen eigenen Fortschritt.</p><div class="menu">${MODS.map(m=>`<button class="mi" onclick="setMod('${m[0]}')"><i>${m[2]}</i><b>${m[1]}</b><span>${m[3]}</span></button>`).join('')}${Object.keys(fxGet()).map(id=>`<button class="mi" onclick="customModule('${id}')"><i>📘</i><b>${docEsc(fxGet()[id].n)}</b><span>Eigenes Fach</span></button>`).join('')}</div>
   <div class="row" style="margin-top:12px"><input id="fxn" placeholder="Neues Fach, z.B. Marketing" style="flex:1 1 150px;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="btn sec" onclick="fxAdd()">+ Fach hinzufügen</button></div></div>
   <div class="card"><h3>🎓 Noten und Notenschnitt</h3><p class="small">Alle Semester, Credit Points, Notenschnitt.</p><button class="btn sec" onclick="notenView()">Noten öffnen</button></div>
-  <div class="card"><h3>📥 Daten einspielen</h3><p class="small">Mitschriften, Übungsaufgaben oder Lernzettel hochladen, einem Fach zuordnen und beschreiben.</p><button class="btn sec" onclick="datenView()">Daten einspielen</button></div>
   <div class="card"><h3>💾 Sicherung</h3><p class="small">${bkInfo()}</p><button class="btn sec" onclick="sicherung()">Sicherungstext erstellen oder einlesen</button></div>`;
   heroSet();$('#h1').textContent='Lernbegleiter';window.scrollTo(0,0);
 }
 function setMod(m){MOD=m;try{localStorage.setItem('lh_mod',m)}catch(e){}showLate=store.get('late',true);heroSet();if(m==='irw')go('start');else finModule()}
 function finModule(sub){
+  if(!sub)FSUB=null;
   $('#nav').innerHTML='';
   if(!sub){
-    $('#main').innerHTML=`<div class="card"><h2>Steuern und Finanzierung</h2><p class="small">Die beiden Bereiche haben verschiedene Dozenten. Wähle einen Bereich.</p><div class="menu"><button class="mi" onclick="finModule('fi')"><i>💶</i><b>Finanzierung</b><span>Karten, Quiz, Übungen</span></button><button class="mi" onclick="finModule('st')"><i>🧾</i><b>Steuern</b><span>Karten, Quiz, Übungen</span></button></div></div>`;
+    $('#main').innerHTML=`<div class="card"><h2>Steuern und Finanzierung</h2><p class="small">Die beiden Bereiche haben verschiedene Dozenten. Wähle einen Bereich.</p><div class="menu"><button class="mi" onclick="FSUB='fi';go('start')"><i>💶</i><b>Finanzierung</b><span>Karten, Quiz, Übungen</span></button><button class="mi" onclick="finModule('st')"><i>🧾</i><b>Steuern</b><span>Karten, Quiz, Übungen</span></button></div></div>`;
   }else{
     const n=sub==='fi'?'Finanzierung':'Steuern';
     $('#main').innerHTML=`<div class="card"><h2>${n}</h2><p>Dieser Bereich ist angelegt, aber noch leer. Schick mir die Folien und Mitschriften dazu (bei Finanzierung die Folien mit pinkem Stern) direkt in diesem Chat. Dann baue ich Karteikarten, Quiz und Übungen im gleichen Aufbau wie bei Internes Rechnungswesen ein. Dein Fortschritt wird von Anfang an gespeichert.</p><div class="row"><button class="btn" onclick="lernzettel('${sub}')">📝 Lernzettel</button><button class="btn sec" onclick="finModule()">Zurück</button><button class="btn sec" onclick="fachWahl()">Fachauswahl</button></div></div>`;
@@ -660,8 +664,8 @@ let LZK='irw';
 function lzMode(m){LZMODE=m;lernzettel(LZK)}
 function lernzettel(sub){
   const k=sub||(MOD==='irw'?'irw':'fi');LZK=k;const L=LZ[k]||[],P=LZP[k]||[];
-  if(k==='irw'){cur='lz';nav()}else $('#nav').innerHTML='';
-  const back=k==='irw'?'':`<div class="row"><button class="btn sec" onclick="${k[0]==='c'?"customModule('"+k+"')":"finModule('"+k+"')"}">Zurück</button><button class="btn sec" onclick="fachWahl()">Fachauswahl</button></div>`;
+  if(k==='irw'||k==='fi'){cur='lz';nav()}else $('#nav').innerHTML='';
+  const back=(k==='irw'||k==='fi')?'':`<div class="row"><button class="btn sec" onclick="${k[0]==='c'?"customModule('"+k+"')":"finModule('"+k+"')"}">Zurück</button><button class="btn sec" onclick="fachWahl()">Fachauswahl</button></div>`;
   const useImg=P.length&&(LZMODE==='bild'||!L.length);
   const tog=(P.length&&L.length)?`<div class="row" style="margin-top:8px"><button class="btn ${useImg?'':'sec'}" onclick="lzMode('bild')">🖼 Original-Seiten</button><button class="btn ${useImg?'sec':''}" onclick="lzMode('text')">📄 Textfassung</button></div>`:'';
   const body=useImg?P.map((im,i)=>`<div class="card" style="padding:6px"><img src="${im}" onclick="lzZoom(${i})" style="width:100%;display:block;border-radius:8px;cursor:zoom-in" alt="Lernzettel Seite ${i+1}"></div>`).join('')
@@ -678,68 +682,11 @@ function fxAdd(){const n=(($('#fxn')||{}).value||'').trim();if(!n)return;const o
 function fxName(k){return LZ_NAMES[k]||(fxGet()[k]||{}).n||k}
 function customModule(id){
   gnav('home');const f=fxGet()[id];if(!f){fachWahl();return}
-  $('#main').innerHTML=`<div class="card"><h2>${docEsc(f.n)}</h2><p class="small">Dieses Fach ist angelegt, aber noch leer. Mit "Daten einspielen" legst du Unterlagen dazu ab. Schick mir Folien und Mitschriften im Chat, dann baue ich Karteikarten, Quiz und Übungen ein.</p><div class="row"><button class="btn" onclick="lernzettel('${id}')">📝 Lernzettel</button><button class="btn sec" onclick="datenView('${id}')">📥 Daten einspielen</button></div><div class="row" style="margin-top:8px"><button class="btn sec" onclick="fachWahl()">Zurück</button><button class="btn sec" onclick="fxDel('${id}')">🗑 Fach entfernen</button></div></div>`;
+  $('#main').innerHTML=`<div class="card"><h2>${docEsc(f.n)}</h2><p class="small">Dieses Fach ist angelegt, aber noch leer. Schick mir Folien und Mitschriften im Chat, dann baue ich Karteikarten, Quiz und Übungen ein.</p><div class="row"><button class="btn" onclick="lernzettel('${id}')">📝 Lernzettel</button></div><div class="row" style="margin-top:8px"><button class="btn sec" onclick="fachWahl()">Zurück</button><button class="btn sec" onclick="fxDel('${id}')">🗑 Fach entfernen</button></div></div>`;
   heroSet();$('#h1').textContent=f.n;window.scrollTo(0,0)}
-function fxDel(id){const d=docsGet();if(Object.keys(d).some(i=>d[i].k===id)){alert('In diesem Fach liegen noch Unterlagen. Lösche sie zuerst unter "Daten einspielen".');return}
-  if(!confirm('Dieses Fach entfernen?'))return;const o=fxGet();delete o[id];fxSet(o);fachWahl()}
-/* ---------- Eigene Unterlagen (Ablage pro Fach) ---------- */
-function docsGet(){try{return JSON.parse(localStorage.getItem('lh_docs'))||{}}catch(e){return {}}}
-function docsSet(o){try{localStorage.setItem('lh_docs',JSON.stringify(o))}catch(e){}}
+function fxDel(id){if(!confirm('Dieses Fach entfernen?'))return;const o=fxGet();delete o[id];fxSet(o);fachWahl()}
 const docEsc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const DOCBASE=[['irw','Internes Rechnungswesen'],['fi','Finanzierung'],['st','Steuern']];
-const docMods=()=>DOCBASE.concat(Object.keys(fxGet()).map(id=>[id,fxGet()[id].n]));
-function datenView(pre){
-  if(typeof pre==='string')window.DSEL=pre;
-  if(!PROF){profilWahl();return}
-  gnav('daten');
-  const all=docsGet(),sel=(window.DSEL||'irw');
-  const group=docMods().map(m=>{const ids=Object.keys(all).filter(i=>all[i].k===m[0]).sort((x,y)=>all[y].t-all[x].t);if(!ids.length)return '';
-    return `<div class="card"><h3>${m[1]}</h3>${ids.map(i=>{const d=all[i];return `<div style="border-top:1px solid var(--bd);padding:9px 0"><b>${docEsc(d.n)}</b><div class="small">${new Date(d.t).toLocaleDateString('de-DE')} · ${docEsc(d.f||'')} · ${Math.max(1,Math.round((d.sz||0)/1024))} KB</div>${d.d?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${docEsc(d.d)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn" onclick="docOpen('${i}')">Öffnen</button><button class="btn sec" onclick="docDel('${i}')">🗑 Löschen</button></div></div>`}).join('')}</div>`}).join('');
-  const inp='width:100%;padding:9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit';
-  $('#main').innerHTML=`<div class="card"><h2>📥 Daten einspielen</h2><p class="small">Lade Mitschriften, Übungsaufgaben oder Lernzettel hoch, wähle das Fach und schreibe dazu, wie sie eingebaut werden sollen. Die Dateien bleiben auf diesem Gerät gespeichert und kommen nicht in den Sicherungstext. Titel und Notizen schon.</p>
-  <div class="small" style="margin-top:8px">Für welches Fach?</div><select id="docm2" style="${inp};margin-bottom:8px">${docMods().map(m=>`<option value="${m[0]}"${m[0]===sel?' selected':''}>${m[1]}</option>`).join('')}</select>
-  <input type="file" id="docf" accept=".pdf,.txt,.md,image/*" style="width:100%;margin:4px 0 8px">
-  <div class="small">Oder etwas einfügen, das du kopiert hast:</div>
-  <textarea id="docp" placeholder="Hier lange tippen und Einfügen wählen (Text oder Bild)" style="${inp};height:80px;margin:4px 0"></textarea>
-  <div class="row"><button class="btn sec" onclick="docPaste()">📋 Aus Zwischenablage einfügen</button></div><div id="docpm" class="small">Eingefügte Bilder erscheinen hier als Vorschau.</div>
-  <input id="doct" placeholder="Titel" style="${inp};margin-bottom:6px">
-  <textarea id="docd" placeholder="Wie soll das einfließen? Zum Beispiel: Quizfragen daraus machen, nur zum Nachlesen, als Übungsaufgaben" style="${inp};height:80px"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn" onclick="docSave()">Speichern</button></div><div id="docm" class="small"></div></div>`+(group||'<div class="card"><p class="small">Noch nichts hochgeladen.</p></div>');
-  heroSet();$('#h1').textContent='Daten einspielen';window.scrollTo(0,0);
-}
 function gnav(cur){$('#nav').innerHTML=''}
-
-window.DPEND=null;
-function docPend(b,name){window.DPEND={blob:b,name:name};const m=$('#docpm');if(m){m.innerHTML=b.type.startsWith('image/')?'Bild eingefügt:<br><img style="max-width:100%;max-height:140px;border-radius:8px;margin-top:4px" src="'+URL.createObjectURL(b)+'">':'Text eingefügt.'}}
-async function docPaste(){const m=$('#docpm');
-  try{if(navigator.clipboard&&navigator.clipboard.read){const items=await navigator.clipboard.read();
-      for(const it of items){const im=it.types.find(t=>t.startsWith('image/'));if(im){const b=await it.getType(im);docPend(b,'Eingefügtes Bild.'+(im.split('/')[1]||'png'));return}}
-      for(const it of items){if(it.types.includes('text/plain')){const b=await it.getType('text/plain');$('#docp').value=await b.text();m.textContent='Text eingefügt.';return}}}
-    if(navigator.clipboard&&navigator.clipboard.readText){$('#docp').value=await navigator.clipboard.readText();m.textContent='Text eingefügt.';return}
-    m.textContent='Dein Gerät erlaubt das hier nicht. Halte im Feld gedrückt und wähle Einfügen.'}
-  catch(e){m.textContent='Das Einfügen wurde blockiert. Halte im Feld gedrückt und wähle Einfügen.'}}
-document.addEventListener('paste',e=>{const t=e.target;if(!t||t.id!=='docp')return;const fs=(e.clipboardData&&e.clipboardData.files)||[];if(fs.length){e.preventDefault();const f=fs[0];docPend(f,f.name||'Eingefügtes Bild.png')}});
-async function docSave(){const k=($('#docm2')||{}).value||'irw';window.DSEL=k;let f=$('#docf').files[0];const m=$('#docm'),pt=($('#docp').value||'').trim();
-  if(!f&&window.DPEND)f=new File([window.DPEND.blob],window.DPEND.name,{type:window.DPEND.blob.type});
-  if(!f&&pt)f=new File([pt],'Eingefügter Text.txt',{type:'text/plain'});
-  if(!f){m.textContent='Bitte eine Datei auswählen oder etwas einfügen.';return}
-  if(f.size>40*1024*1024){m.textContent='Die Datei ist größer als 40 MB. Bitte verkleinern.';return}
-  try{const id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
-    await idbSet('doc_'+id,{blob:f,type:f.type||'',name:f.name});
-    const o=docsGet();o[id]={k,t:Date.now(),n:($('#doct').value||'').trim()||f.name,d:($('#docd').value||'').trim(),f:f.name,ty:f.type||'',sz:f.size};docsSet(o);window.DPEND=null;datenView()}
-  catch(e){m.textContent='Speichern hat nicht geklappt. Ist auf dem Gerät genug Platz frei?'}}
-async function docDel(id){if(!confirm('Diese Unterlage löschen?'))return;const o=docsGet();delete o[id];docsSet(o);try{const d=await idb();await new Promise(r=>{const t=d.transaction('k','readwrite');t.objectStore('k').delete('doc_'+id);t.oncomplete=r;t.onerror=r})}catch(e){}datenView()}
-async function docOpen(id){const meta=docsGet()[id]||{};let r=null;try{r=await idbGet('doc_'+id)}catch(e){}
-  if(!r||!r.blob){alert('Diese Datei liegt nicht auf diesem Gerät. Lade sie hier noch einmal hoch.');return}
-  const url=URL.createObjectURL(r.blob),ty=(r.type||meta.ty||'').toLowerCase(),nm=(r.name||'').toLowerCase();
-  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100;background:#111;overflow:auto;-webkit-overflow-scrolling:touch';
-  let inner;
-  if(ty.startsWith('image/'))inner=`<img src="${url}" style="width:100%;max-width:none;display:block;background:#fff">`;
-  else if(ty==='application/pdf'||nm.endsWith('.pdf'))inner=`<iframe src="${url}" style="width:100%;height:calc(100% - 56px);margin-top:56px;border:0;background:#fff"></iframe>`;
-  else inner='<pre style="color:#eee;white-space:pre-wrap;padding:70px 14px 20px;font:14px/1.5 system-ui" id="doctx"></pre>';
-  o.innerHTML=`<div style="position:fixed;top:10px;right:10px;z-index:101;display:flex;gap:8px"><a class="btn sec" href="${url}" target="_blank" style="text-decoration:none">Extern öffnen</a><button class="btn" id="docx">Schließen</button></div>`+inner;
-  document.body.appendChild(o);o.querySelector('#docx').onclick=()=>{o.remove();URL.revokeObjectURL(url)};
-  const px=o.querySelector('#doctx');if(px)r.blob.text().then(t=>px.textContent=t)}
 /* ---------- Noten ---------- */
 const nKey=()=>'lh_n_'+PROF;
 const NSEED_YANNIS={"sems": [{"id": "s1", "name": "1. Semester", "inc": true, "subs": [{"id": "a0", "n": "Praxisphase 1", "cp": "3", "g": "BE", "inc": true}, {"id": "a1", "n": "Wirtschaftsinformatik 1", "cp": "5", "g": "3,4", "inc": true}, {"id": "a2", "n": "Recht 1: BGB / HGB", "cp": "5", "g": "2,1", "inc": true}, {"id": "a3", "n": "Mathematik für Betriebswirte", "cp": "5", "g": "2,8", "inc": true}, {"id": "a4", "n": "Grundlagen der Betriebswirtschaftslehre", "cp": "5", "g": "1,2", "inc": true}, {"id": "a5", "n": "Personal und Organisation", "cp": "5", "g": "1,6", "inc": true}, {"id": "a6", "n": "Coaching-Selbstkompetenz Teil 1", "cp": "2", "g": "BE", "inc": true}, {"id": "a7", "n": "Sozialkompetenz", "cp": "4", "g": "1,3", "inc": true}]}, {"id": "s2", "name": "2. Semester", "inc": true, "subs": [{"id": "b0", "n": "Betriebsethik", "cp": "4", "g": "BE", "inc": true}, {"id": "b1", "n": "Externes Rechnungswesen", "cp": "5", "g": "1,3", "inc": true}, {"id": "b2", "n": "Statistik", "cp": "5", "g": "1,9", "inc": true}, {"id": "b3", "n": "Volkswirtschaftslehre", "cp": "5", "g": "1,2", "inc": true}, {"id": "b4", "n": "Coaching-Selbstkompetenz Teil 2", "cp": "2", "g": "BE", "inc": true}, {"id": "b5", "n": "Recht 2: Arbeitsrecht", "cp": "5", "g": "1,6", "inc": true}]}, {"id": "s3", "name": "3. Semester", "inc": true, "subs": []}]};
@@ -800,7 +747,7 @@ function sicherung(){
 }
 function setProf(id){PROF=id;try{localStorage.setItem('irw_profile',id)}catch(e){}if(!MOD){MOD='irw';try{localStorage.setItem('lh_mod','irw')}catch(e){}}showLate=store.get('late',true);heroSet();if(MOD==='irw')go('start');else finModule()}
 function nav(){heroSet();$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-t="${t[0]}"><i>${t[2]}</i>${t[1]}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
-function go(t){if(!PROF){profilWahl();return}if(MOD!=='irw'){fachWahl();return}cur=t;nav();({start,lernen,karten,ueb,quiz,kurven,lz:()=>lernzettel('irw')})[t]();window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
+function go(t){if(!PROF){profilWahl();return}if(MOD==='fin'&&FSUB!=='fi'){finModule();return}if(MOD!=='irw'&&MOD!=='fin'){fachWahl();return}useData(MOD);cur=t;nav();({start,lernen,karten,ueb,quiz,kurven,lz:()=>lernzettel(MOD==='fin'?'fi':'irw')})[t]();window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
 
 const PT=[
 ['Grundbegriffe der KLR','Einzahlung/Auszahlung, Einnahmen/Ausgaben, Erträge/Aufwendungen, Leistungen/Kosten. Exakte Abgrenzung und Definition kennen. 7 bis 8 Vorgänge (Aufgabe 1 aus der Vorlesung).'],
@@ -817,8 +764,8 @@ const PT=[
 ['Maschinenplatzrechnung','Variable Kosten immer proportional, Jahres- oder Monats-BAB beachten.']];
 
 /* ---------- Einschätzung ---------- */
-const GEW={'Grundbegriffe':0.10,'Ergebnistabelle':0.25,'Kalkulatorische Kosten':0.10,'Kostenarten':0.15,'Kostenstellen':0.30,'Kostenträger':0.10};
-const TEX={'Grundbegriffe':['vorg'],'Ergebnistabelle':['erg1','erg2'],'Kalkulatorische Kosten':['g_zins','g_afa'],'Kostenarten':['fix','kurv','g_kap','g_misch'],'Kostenstellen':['g_bab0','g_bab','g_zus'],'Kostenträger':['g_kalk','g_ueber']};
+let GEW={'Grundbegriffe':0.10,'Ergebnistabelle':0.25,'Kalkulatorische Kosten':0.10,'Kostenarten':0.15,'Kostenstellen':0.30,'Kostenträger':0.10};
+let TEX={'Grundbegriffe':['vorg'],'Ergebnistabelle':['erg1','erg2'],'Kalkulatorische Kosten':['g_zins','g_afa'],'Kostenarten':['fix','kurv','g_kap','g_misch'],'Kostenstellen':['g_bab0','g_bab','g_zus'],'Kostenträger':['g_kalk','g_ueber']};
 function schaetzung(){
   const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{});
   const out=[];let sum=0,gw=0,act=0;
@@ -847,13 +794,13 @@ function einschaetzung(){
   <p>Geschätzte Klausurnote auf dem aktuellen Stand: <b style="font-size:1.3em">ca. ${n}</b> <span class="small">(Lernstand ${Math.round(r.pct)}%)</span></p>
   ${rows}
   <p><b>Größte Baustellen:</b> ${lucken.join(' und ')}. Hier bringt dir Üben gerade am meisten.</p>
-  <p class="small">Grobe Schätzung nur aus deinem Stand in der App: Karten, Quiz und Übungen, gewichtet nach Klausurrelevanz (BAB und Ergebnistabelle zählen am meisten). Sie ersetzt keine echte Probeklausur, und deine Karten-Selbsteinschätzung fließt ehrlich ein.</p></div>`;
+  <p class="small">Grobe Schätzung nur aus deinem Stand in der App: Karten, Quiz und Übungen, gewichtet nach Klausurrelevanz (${MOD==='fin'?'Leverage-Effekt und Kennzahlen':'BAB und Ergebnistabelle'} zählen am meisten). Sie ersetzt keine echte Probeklausur, und deine Karten-Selbsteinschätzung fließt ehrlich ein.</p></div>`;
 }
 /* ---------- Fortschritt ---------- */
-const EXN={vorg:'Geschäftsvorfälle zuordnen',erg1:'Ergebnistabelle (einfach)',erg2:'Ergebnistabelle Sanitärkönig',fix:'Fixe und variable Kosten',kurv:'Kurven erkennen'};
+let EXN={vorg:'Geschäftsvorfälle zuordnen',erg1:'Ergebnistabelle (einfach)',erg2:'Ergebnistabelle Sanitärkönig',fix:'Fixe und variable Kosten',kurv:'Kurven erkennen'};
 function tracker(){
   const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{});
-  const tp=['Grundbegriffe','Ergebnistabelle','Kalkulatorische Kosten','Kostenarten','Kostenstellen','Kostenträger','Deckungsbeitrag'].filter(t=>showLate||!LATE.includes(t));
+  const tp=Object.keys(COL).filter(t=>showLate||!LATE.includes(t));
   const row=(label,a,b,col,extra)=>`<div class="trow"><div class="tl"><b>${label}</b><span class="small">${extra}</span></div><div class="bar" style="--c:${col}"><i style="width:${b?Math.round(a/b*100):0}%;background:${col}"></i></div></div>`;
   const rows=tp.map(t=>{
     const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.filter(o=>kn[o.i]===1).length;
@@ -896,6 +843,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 })();
 /* ---------- Start ---------- */
 function start(){
+  if(MOD==='fin')return finStart();
   $('#main').innerHTML=`
   ${einschaetzung()}${tracker()}
     <div class="card"><h2>Was dein Dozent selbst als wichtig markiert hat</h2>
@@ -914,6 +862,7 @@ function start(){
 
 /* ---------- Lernen ---------- */
 function lernen(){
+  if(MOD==='fin')return finLernen();
   $('#main').innerHTML=`<div class="card small"><div class="row" style="justify-content:space-between"><span>Kapitel 7 (Deckungsbeitrag) ist ${showLate?'sichtbar':'ausgeblendet, aber gespeichert'}.</span>${lateBtn()}</div></div><div class="card small"><span class="k">Rot hinterlegt</span> = von deinem Dozenten als klausurrelevant markiert. Deine blauen Notizen sind eingearbeitet. Tippe ein Thema an.</div>`+SUM.map((s,i)=>showLate||i<6?`<details style="--c:${SCOL[i]}" ${i===1?'open':''}><summary>${s.p===1?'<span class="tag r">PRIO</span>':'<span class="tag b">2</span>'}${s.t} <span class="small">(${s.f})</span></summary><div class="body">${s.h}</div></details>`:'').join('');
 }
 
@@ -992,7 +941,7 @@ function genUi(k){
 function vorg(){
   const root=$('#ub');curEx='vorg';
   root.innerHTML=`<div class="card"><h2>Geschäftsvorfälle zuordnen</h2><p>${R('Kommt genauso in der Klausur dran, nicht schwerer. Buchungssatz wird nicht gewertet.')} Kreuze alle zutreffenden Spalten an.</p><div class="scroll"><div class="chk"><div></div>${SPALTEN.map(s=>`<div class="h">${s[1]}</div>`).join('')}${VORGAENGE.map((v,i)=>`<div>${i+1}. ${v[0]}</div>`+SPALTEN.map(s=>`<label data-r="${i}" data-c="${s[0]}"><input type="checkbox" data-r="${i}" data-c="${s[0]}"></label>`).join('')).join('')}</div></div><div class="row" style="margin-top:10px"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung einblenden</button></div><div id="rs"></div>
-  <p class="note">Hinweis zu Nr. 11 (AfA Fuhrpark) und Nr. 19 (Werbeartikel): In deiner Mitschrift fehlt bei 11 das Kreuz bei Kosten und bei 19 das bei Aufwand. Ich habe sie logisch ergänzt (betrieblicher Aufwand = Kosten, Werbeartikel verbraucht = Aufwand). Bitte kurz mit dem Dozenten oder deinen Kommilitonen abgleichen.</p></div>`;
+  <p class="note">Die Zuordnung entspricht der Musterlösung aus der Vorlesung (Excel-Lösungsdatei). Zum Beispiel zählt die Darlehenstilgung (Nr. 6) dort als Auszahlung und als Ausgabe.</p></div>`;
   const get=(i)=>SPALTEN.filter(s=>root.querySelector(`input[data-r="${i}"][data-c="${s[0]}"]`).checked).map(s=>s[0]);
   $('#ck').onclick=()=>{let full=0;VORGAENGE.forEach((v,i)=>{const a=get(i).sort().join(),b=v[1].slice().sort().join();root.querySelectorAll(`label[data-r="${i}"]`).forEach(l=>{l.classList.remove('good','bad');const c=l.dataset.c,on=l.querySelector('input').checked,should=v[1].includes(c);if(on&&should)l.classList.add('good');else if(on!==should)l.classList.add('bad')});if(a===b)full++});if(curEx==='vorg')track('vorg',full===VORGAENGE.length);$('#rs').innerHTML=`<div class="expl">${full} von ${VORGAENGE.length} Vorgängen komplett richtig. Grün = richtig gesetzt, rot = falsch gesetzt oder vergessen.</div>`};
   $('#sl').onclick=()=>{curEx=null;VORGAENGE.forEach((v,i)=>SPALTEN.forEach(s=>{root.querySelector(`input[data-r="${i}"][data-c="${s[0]}"]`).checked=v[1].includes(s[0])}));$('#ck').click()};
@@ -1089,11 +1038,422 @@ function fix(){
 const NAVSTACK=[];let NAVBACK=false;
 function navBtn(){const b=document.querySelector('#bk');if(!b)return;const t=NAVSTACK[NAVSTACK.length-1];const show=t&&(NAVSTACK.length>1||(t.n!=='fachWahl'&&t.n!=='profilWahl'));b.style.display=show?'':'none'}
 function navBack(){if(NAVSTACK.length>1){NAVSTACK.pop();const t=NAVSTACK[NAVSTACK.length-1];NAVBACK=true;try{globalThis[t.n](...t.a)}finally{NAVBACK=false}navBtn()}else{NAVSTACK.length=0;fachWahl()}}
-['profilWahl','fachWahl','finModule','notenView','sicherung','go','lernzettel','datenView','customModule'].forEach(n=>{const o=globalThis[n];if(typeof o!=='function')return;globalThis[n]=function(...a){if(!NAVBACK){const t=NAVSTACK[NAVSTACK.length-1];if(!t||t.n!==n||JSON.stringify(t.a)!==JSON.stringify(a))NAVSTACK.push({n,a});if(NAVSTACK.length>30)NAVSTACK.shift()}const r=o.apply(this,a);navBtn();return r}});
+['profilWahl','fachWahl','finModule','notenView','sicherung','go','lernzettel','customModule'].forEach(n=>{const o=globalThis[n];if(typeof o!=='function')return;globalThis[n]=function(...a){if(!NAVBACK){const t=NAVSTACK[NAVSTACK.length-1];if(!t||t.n!==n||JSON.stringify(t.a)!==JSON.stringify(a))NAVSTACK.push({n,a});if(NAVSTACK.length>30)NAVSTACK.shift()}const r=o.apply(this,a);navBtn();return r}});
+
+/* ---------- Finanzierung (Daten) ---------- */
+/* ===== FINANZIERUNG: Daten ===== */
+const FIN_COL={'Grundlagen':'#6366f1','Kennzahlen':'#e11d48','Liquidität und Insolvenz':'#f59e0b','Finanzplanung':'#10b981','Eigenkapital und Aktie':'#0ea5e9','Bonität und Sicherheiten':'#8b5cf6','Darlehensarten und Instrumente':'#14b8a6','Leverage-Effekt':'#ef4444','Investitionsrechnung':'#64748b'};
+const FIN_GEW={'Grundlagen':0.08,'Kennzahlen':0.20,'Liquidität und Insolvenz':0.08,'Finanzplanung':0.05,'Eigenkapital und Aktie':0.09,'Bonität und Sicherheiten':0.14,'Darlehensarten und Instrumente':0.14,'Leverage-Effekt':0.20,'Investitionsrechnung':0.02};
+const FIN_TEX={'Kennzahlen':['g_bs','g_kenn','g_liq','g_cf'],'Bonität und Sicherheiten':['g_paul'],'Darlehensarten und Instrumente':['g_dar','g_fact'],'Leverage-Effekt':['g_lev0','g_lev','g_lev3'],'Investitionsrechnung':['g_kw','g_stat']};
+const FIN_TABS=[['start','Start','🏠'],['lernen','Lernen','📖'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['lz','Lernzettel','📝']];
+const FIN_SCOL=['#6366f1','#e11d48','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#14b8a6','#ef4444','#64748b'];
+
+const FIN_SUM=[
+{id:'f1',t:'1. Grundlagen und Systematik',p:2,f:'Kapitel I und II',h:`
+<p><span class="tag r">KLAUSUR</span>Nur Folien mit Stern sind relevant. Klausur: 45 Minuten, 1 Punkt = 1 Minute.</p>
+<table><tr><th>Begriff</th><th>Bilanziell</th><th>Monetär (Zahlungsreihe)</th></tr>
+<tr><td><b>Investition</b></td><td>Kapitalverwendung (Aktivseite)</td><td>beginnt mit einer <b>Auszahlung</b></td></tr>
+<tr><td><b>Finanzierung</b></td><td>Kapitalbeschaffung (Passivseite)</td><td>beginnt mit einer <b>Einzahlung</b></td></tr></table>
+<p>Aufgabe des Finanzbereichs: Zahlungsströme gestalten, Zahlungsfähigkeit sichern, dabei möglichst hohe Rentabilität erreichen. Die Zahlungsfähigkeit ist eine <b>strenge Nebenbedingung</b>.</p>
+<p>${R('Spannungsfeld (magisches Dreieck): Liquidität, Rentabilität, Risiko.')} Alle drei gleichzeitig maximieren geht nicht.</p>
+<p><b>Einteilung der Finanzierung nach:</b> Häufigkeit (laufend, besonders), Laufzeit (kurz, mittel, lang), Rechtsstellung der Kapitalgeber (Eigen oder Fremd), Mittelherkunft (Außen oder Innen).</p>
+<table><tr><th></th><th>Innenfinanzierung</th><th>Außenfinanzierung</th></tr>
+<tr><td><b>Eigenfinanzierung</b></td><td>Gewinnthesaurierung (Selbstfinanzierung)</td><td>Kapitalerhöhung, neue Aktien (Beteiligungsfinanzierung)</td></tr>
+<tr><td><b>Fremdfinanzierung</b></td><td>Pensionsrückstellungen (sonstige Innenfinanzierung)</td><td>Kreditaufnahme</td></tr></table>
+<p>Eigenfinanzierung = Beteiligungsfinanzierung + Selbstfinanzierung. Fremdfinanzierung = Fremdfinanzierung i.e.S. + sonstige Innenfinanzierung. Kapitalstruktur = Verhältnis EK zu FK.</p>`},
+{id:'f2',t:'2. Kennzahlen und Liquidität',p:1,f:'Kapitel III',h:`
+<p><span class="tag r">KLAUSUR</span>${R('EK-Quote, FK-Quote, Verschuldungsgrad und Liquiditätsgrade musst du rechnen können.')}</p>
+<table><tr><th>Kennzahl</th><th>Formel</th></tr>
+<tr><td><b>Eigenkapitalquote</b></td><td>EK / Bilanzsumme</td></tr>
+<tr><td><b>Fremdkapitalquote</b></td><td>FK / Bilanzsumme</td></tr>
+<tr><td><b>Verschuldungsgrad</b></td><td>FK / EK × 100 (auch (1 - EK-Quote) / EK-Quote)</td></tr>
+<tr><td><b>Liquidität 1. Grades</b></td><td>liquide Mittel / kfr. Verbindlichkeiten</td></tr>
+<tr><td><b>Liquidität 2. Grades</b></td><td>(liquide Mittel + kfr. Wertpapiere + kfr. Forderungen) / kfr. Verbindlichkeiten</td></tr>
+<tr><td><b>Liquidität 3. Grades</b></td><td>(wie 2. Grades + Vorräte) / kfr. Verbindlichkeiten</td></tr>
+<tr><td><b>Anlagendeckungsgrad</b></td><td>(EK + lfr. FK) / Anlagevermögen, Soll größer 1 (goldene Bilanzregel)</td></tr>
+<tr><td><b>Cash-Flow</b></td><td>Jahresüberschuss + Abschreibungen +/- Veränderung der Rückstellungen</td></tr>
+<tr><td><b>Dynam. Verschuldungsgrad</b></td><td>FK / Cash-Flow (Jahre, die der Cash-Flow für die Schulden bräuchte)</td></tr></table>
+<p><b>Becker GmbH gegen Schreiner GmbH</b> (gute Klausurübung): EK-Quote 25% gegen 20%, Verschuldungsgrad 300% gegen 400%, Anlagendeckung 1,5 gegen 0,8, Liquidität 2. Grades 1 gegen 0,67. Becker steht besser da, vor allem wegen der ersten beiden Kennzahlen.</p>
+<p><b>Goldene Finanzierungsregel (Fristenkongruenz):</b> langfristig gebundenes Vermögen langfristig finanzieren, kurzfristiges kurzfristig. Negativbeispiel: Auto mit 5 bis 6 Jahren Nutzung über 15 Jahre finanzieren.</p>
+<p><b>Liquidität hat vier Bedeutungen:</b> Liquidierbarkeit, relative Liquidität (Kennzahl), zeitpunktbezogene Liquidität (Zahlungsmittelbestand) und dynamische Liquidität (alle fälligen Zahlungen jederzeit leisten können).</p>`},
+{id:'f3',t:'3. Insolvenz und Finanzplanung',p:2,f:'Kapitel III und IV',h:`
+<p><b>Unterliquidität:</b> nur eingeschränkt zahlungsfähig. <b>Überliquidität:</b> mehr Mittel als nötig, Rentabilität für EK-Geber suboptimal. Ziel: risikoadäquate Liquidität.</p>
+<p><b>Finanzielles Gleichgewicht:</b> zu jedem Zeitpunkt alle zwingend fälligen Zahlungen begleichen können. Sonst droht Insolvenz (Antrag beim Amtsgericht).</p>
+<p><b>Insolvenzordnung:</b> § 16: ein Eröffnungsgrund muss vorliegen. § 17: allgemeiner Eröffnungsgrund ist die <b>Zahlungsunfähigkeit</b>, in der Regel anzunehmen, wenn der Schuldner seine Zahlungen eingestellt hat.</p>
+<table><tr><th>Finanzplanung</th><th>Zeitraum</th><th>Inhalt</th></tr>
+<tr><td><b>Langfristig</b> (Kapitalbedarfsplan)</td><td>über 5 Jahre</td><td>strategische Rahmenplanung, meist qualitativ</td></tr>
+<tr><td><b>Mittelfristig</b> (Finanzplan i.e.S.)</td><td>1 bis 5 Jahre</td><td>Kapitalstruktur, Plan-Bilanz und GuV</td></tr>
+<tr><td><b>Kurzfristig</b> (Liquiditätsplanung)</td><td>unter 1 Jahr</td><td>Zahlungsmittelbestand, Unter- und Überliquidität vermeiden</td></tr>
+<tr><td><b>Cash Management</b></td><td>täglich oder wöchentlich</td><td>tagesgenaue Disposition des Zahlungsverkehrs</td></tr></table>
+<p><b>Unterdeckung:</b> Kreditlinien nutzen, Kredite aufnehmen, Factoring, Kosten senken. <b>Überdeckung:</b> Tages- oder Festgeld, Investition, Schulden tilgen, Rücklagen, Ausschüttung.</p>
+<p>Anforderungen an Finanzplanung: Regelmäßigkeit, Vollständigkeit, Zeitpunktgenauigkeit, Betragsgenauigkeit, Bruttoausweis, Elastizität, Kontrolle, Wirtschaftlichkeit.</p>`},
+{id:'f4',t:'4. Eigenkapital und Aktie',p:2,f:'Kapitel IV',h:`
+<p><b>Beteiligungsfinanzierung:</b> Eigentümer führen EK zu (Gründung, Kapitalerhöhung, neue Gesellschafter). <b>Aktie:</b> Wertpapier, das dem Aktionär Teilhaberrechte an einer AG verbrieft (Anteil am Grundkapital).</p>
+<p><b>Rechte des Aktionärs:</b> Teilnahme an der Hauptversammlung, Informationsrecht, Stimmrecht, Dividendenrecht, Anteil am Liquidationserlös, Bezugsrecht. Bezugsrechte nicht ausrechnen.</p>
+<p><span class="tag r">SEHR WICHTIG</span><b>Bilanziertes EK einer AG:</b> Grundkapital (gezeichnetes Kapital) + Kapitalrücklage + Gewinnrücklagen +/- Gewinn-/Verlustvortrag +/- Jahresüberschuss/-fehlbetrag.</p>
+<table><tr><th>Merkmal</th><th>Eigenkapital</th><th>Fremdkapital</th></tr>
+<tr><td>Rechtliche Stellung</td><td>Eigentum</td><td>schuldrechtliche Verbindung</td></tr>
+<tr><td>Geschäftsführung</td><td>in der Regel ja</td><td>nein</td></tr>
+<tr><td>Dauer</td><td>unbefristet</td><td>befristet</td></tr>
+<tr><td>Vergütung</td><td>gewinnabhängig</td><td>unabhängig vom Erfolg</td></tr>
+<tr><td>Verlustbeteiligung</td><td>in voller Höhe</td><td>zunächst nicht</td></tr>
+<tr><td>Sicherheiten</td><td>nicht möglich</td><td>Regelfall</td></tr>
+<tr><td>Steuer</td><td>Ausschüttung aus versteuertem Gewinn</td><td>Zinsen abzugsfähige Betriebsausgaben</td></tr></table>
+<p><b>Funktionen des EK:</b> Gründung, Haftung und Verlustausgleich, Existenzsicherung, Kreditwürdigkeit, Finanzierung, Gewinnverteilungsbasis, Repräsentation, Herrschaft, Unabhängigkeit.</p>
+<p><b>Vorteile Aktienfinanzierung:</b> langfristiges Kapital trotz jederzeitiger Verkäuflichkeit, viele Eigentümer, hohe Fungibilität über die Börse. <b>Nachteile:</b> komplizierte Regeln, Publizität und Kosten, teure Kapitalerhöhungen.</p>`},
+{id:'f5',t:'5. Bonität, Sicherheiten, Rating',p:1,f:'Kapitel V',h:`
+<p><span class="tag r">KLAUSUR</span>${R('Eine Frage zu Bonität und Sicherheiten kommt sicher.')} Auch das Paul-Beispiel ist sehr relevant.</p>
+<p><b>Paul-Beispiel:</b> Paul braucht 10.000 € für 6 Monate, zahlt 10% p.a. Du hast 15.000 € auf dem Girokonto (0% Zinsen). Zinsertrag: 10.000 × 10% × 6/12 = <b>500 €</b>. Antwort: erst Bonität prüfen, dann Sicherheiten verlangen, eventuell Informationspflichten vereinbaren. Ohne Sicherheit ist es ein Blankokredit mit Ausfallrisiko.</p>
+<table><tr><th>Begriff</th><th>Bedeutung</th></tr>
+<tr><td><b>Realsicherheit</b></td><td>Rechte an Vermögensgegenständen (z.B. Auto, Grundstück)</td></tr>
+<tr><td><b>Personalsicherheit</b></td><td>eine weitere Person gibt ein zweites Versprechen (Bürgschaft)</td></tr>
+<tr><td><b>Blankokredit</b></td><td>Kredit ohne Besicherung</td></tr>
+<tr><td><b>Kreditfähigkeit</b></td><td>Fähigkeit, rechtswirksam Verträge abzuschließen</td></tr>
+<tr><td><b>Kreditwürdigkeit</b></td><td>Fähigkeit und Bereitschaft, Zins und Tilgung pünktlich und vollständig zu zahlen</td></tr>
+<tr><td><b>Covenants</b></td><td>Schutzklauseln mit Sanktionen bei Verletzung (nur im Paul-Beispiel wichtig)</td></tr></table>
+<p><b>Kreditwürdigkeitsprüfung:</b> Jahresabschlüsse, aktuelle Berichte, Zukunftsprognosen (Planung, Auftragslage), persönliche Verhältnisse, Kontoführung und Zahlungsmoral, öffentliche Register (Handelsregister, Grundbuch), Unternehmergespräch und Betriebsbesichtigung, Kreditverwendung, Markt- und Branchenanalyse.</p>
+<p><b>Rating:</b> Beurteilung der Kreditwürdigkeit, eingestuft in Ausfallkategorien (AAA bis CCC). Je schlechter, desto höher der Zins. <b>Vier Ebenen:</b> Land, Branche, Geschäftsrisiko, Finanzrisiko des Kreditnehmers.</p>
+<p><b>Ausfallrisiko</b> = erwartete + unerwartete Ausfälle. Erwarteter Ausfall = Ausfallwahrscheinlichkeit × ausfallgefährdetes Volumen. Steuerung über Bonitätsprüfung (Scoring bei Privatpersonen, Rating bei Unternehmen) und Sicherheiten.</p>`},
+{id:'f6',t:'6. Darlehensarten und Instrumente',p:1,f:'Kapitel V',h:`
+<p><span class="tag r">SEHR WICHTIG</span>Beispiel: 100.000 €, 10% Zins, 5 Jahre.</p>
+<table><tr><th>Darlehen</th><th>Ablauf</th><th>Zinsen gesamt</th></tr>
+<tr><td><b>Endfällig</b></td><td>nur Zinsen (10.000 p.a.), Tilgung am Ende</td><td>50.000 €</td></tr>
+<tr><td><b>Annuität</b></td><td>gleiche Rate, Tilgungsanteil steigt, Zinsanteil sinkt (Annuität ca. 26.380 €)</td><td>ca. 31.899 €</td></tr>
+<tr><td><b>Ratendarlehen</b></td><td>gleiche Tilgung (20.000 p.a.), Zinsen und Rate sinken</td><td>30.000 €</td></tr></table>
+<p>Kosten: endfällig am teuersten, dann Annuität, Ratendarlehen am günstigsten. Annuität berechnen musst du nicht.</p>
+<table><tr><th>Kurzfristig</th><th>Langfristig</th><th>Sonderform</th></tr>
+<tr><td>Kontokorrent, Lieferantenkredit, Lombard, Commercial Paper, Avalkredit</td><td>Bankkredit, Schuldscheindarlehen, Anleihe</td><td>Leasing, Factoring</td></tr></table>
+<p><b>Kontokorrent:</b> flexibel, aber relativ teuer. <b>Lieferantenkredit:</b> wichtig im Mittelstand, sehr teuer (hoher effektiver Zins, wenn Skonto nicht genutzt wird). <b>Avalkredit:</b> Bank übernimmt Bürgschaft oder Garantie für einen Kunden gegenüber Dritten. <b>Realkredit:</b> langfristig, grundpfandrechtlich gesichert, ab 5 Jahre.</p>
+<p><b>Leasing:</b> Operating (jederzeit kündbar, Leasinggeber trägt das Risiko) gegen Finanzierungsleasing (feste Grundmietzeit, meist 40 bis 90% der Nutzungsdauer, nicht kündbar). Schont die Liquidität.</p>
+<p><b>Factoring (Definition merken):</b> laufender, vertraglich festgelegter Ankauf von Forderungen aus Lieferungen und Leistungen durch einen Factor, mit Servicefunktionen und meist dem Ausfallrisiko. Drei Funktionen: Finanzierung, Dienstleistung, Delkredere. Kosten: Zinsen, Delkredere 0,2 bis 0,5%, Dienstleistung 0,5 bis 2,5%.</p>`},
+{id:'f7',t:'7. Leverage-Effekt',p:1,f:'Kapitel VI',h:`
+<p><span class="tag r">EXTREM WICHTIG</span>${R('Kommt in der Klausur: Formel rechnen, positiv und negativ erklären.')}</p>
+<div style="background:rgba(99,102,241,.1);border-left:4px solid #6366f1;border-radius:8px;padding:8px 12px;margin:6px 0;font-weight:600">r_e = r + (FK / EK) × (r - i)</div>
+<p>r_e = Eigenkapitalrendite, r = Gesamtkapitalrendite, i = Fremdkapitalzins, FK/EK = Verschuldung.</p>
+<p><b>Herleitung:</b> Gewinn vor Zinsen = (EK + FK) × r. Zinsen = FK × i. EK-Rendite = (Gewinn vor Zinsen - Zinsen) / EK.</p>
+<ul><li><b>Positiver Leverage:</b> i kleiner als r. Mehr FK erhöht die EK-Rendite.</li><li><b>Negativer Leverage:</b> i größer als r. Mehr FK senkt die EK-Rendite.</li></ul>
+<p><b>Beispiel (Klausurart):</b> FK : EK = 2 : 1, i = 7%, r = 9%. r_e = 9% + 2 × (9% - 7%) = <b>13%</b>, positiv. Steigt i auf 10%: r_e = 9% + 2 × (9% - 10%) = <b>7%</b>, negativ.</p>
+<p><b>Optimale Kapitalstruktur:</b> Das einfache Modell nimmt konstante Zinsen, keine Risiken und unendlich teilbare Investitionen an (naiv). Realistisch: EK-Rendite steigt zunächst, erreicht ein Maximum und sinkt dann, weil die FK-Kosten bei hohem Risiko steigen und die erzielbare Rendite sinkt. Aus positivem kann negativer Leverage werden.</p>`},
+{id:'f8',t:'8. Investitionsrechnung',p:2,f:'Kapitel VII',h:`
+<p>Wird nur kurz angeschnitten. Entscheidungsregeln sind die typische Frage, aufwendig rechnen musst du eher nicht.</p>
+<table><tr><th>Statische Verfahren (eine Periode, Kosten und Erlöse)</th><th>Regel</th></tr>
+<tr><td><b>Kostenvergleich</b></td><td>geringste Kosten (Abschreibung, Zinsen, Personal, Material, Energie, Instandhaltung)</td></tr>
+<tr><td><b>Gewinnvergleich</b></td><td>Gewinn = Erlöse - Kosten, höchster Gewinn</td></tr>
+<tr><td><b>Rentabilitätsvergleich</b></td><td>(Gewinn + kalk. Zinsen) / durchschn. gebundenes Kapital, höchste Rentabilität</td></tr>
+<tr><td><b>Amortisationsrechnung</b></td><td>(Anschaffung - Restwert) / (Gewinn + kalk. Abschreibung + kalk. Zinsen), kürzeste Dauer</td></tr></table>
+<p>Kalk. Abschreibung = (A - RW) / n. Durchschn. gebundenes Kapital = (A + RW) / 2. Kalk. Zinsen = i × gebundenes Kapital.</p>
+<p><b>Dynamische Verfahren</b> (mehrere Perioden, Ein- und Auszahlungen): Kapitalwertmethode, interne Zinsfußmethode, Annuitätenmethode, dynamische Amortisationszeit.</p>
+<p><b>Kapitalwert:</b> C0 = -A0 + Summe der abgezinsten Überschüsse. Ist C0 größer 0, ist die Investition vorteilhaft. Interner Zinsfuß: der Zins, bei dem C0 = 0 ist, vorteilhaft, wenn er über dem Kalkulationszins liegt.</p>`}
+];
+
+const FIN_CARDS=[
+['Wie unterscheiden sich Investition und Finanzierung bilanziell?','Investition = Kapitalverwendung (Aktivseite). Finanzierung = Kapitalbeschaffung (Passivseite).',2,'Grundlagen'],
+['Wie sind Investition und Finanzierung monetär definiert?','Investition: Zahlungsreihe, die mit einer Auszahlung beginnt. Finanzierung: Zahlungsreihe, die mit einer Einzahlung beginnt.',2,'Grundlagen'],
+['Was ist die Aufgabe des Finanzbereichs?','Zahlungsströme zielgerichtet gestalten, Zahlungsfähigkeit sichern und dabei möglichst hohe Rentabilität erzielen. Zahlungsfähigkeit ist strenge Nebenbedingung.',2,'Grundlagen'],
+['Nenne das Spannungsfeld im Finanzbereich.','Liquidität, Rentabilität, Risiko (magisches Dreieck). Alle drei lassen sich nicht gleichzeitig maximieren.',1,'Grundlagen'],
+['Nach welchen vier Kriterien klassifiziert man Finanzierung?','Häufigkeit, Laufzeit, Rechtsstellung der Kapitalgeber (Eigen/Fremd), Mittelherkunft (Außen/Innen).',2,'Grundlagen'],
+['Aus welchen Teilen besteht Eigenfinanzierung, aus welchen Fremdfinanzierung?','Eigen = Beteiligungsfinanzierung + Selbstfinanzierung. Fremd = Fremdfinanzierung i.e.S. + sonstige Innenfinanzierung (z.B. Rückstellungen).',2,'Grundlagen'],
+['Ordne die vier Felder zu: Eigen/Innen, Eigen/Außen, Fremd/Innen, Fremd/Außen.','Eigen+Innen: Gewinnthesaurierung. Eigen+Außen: Kapitalerhöhung durch neue Aktien. Fremd+Innen: Pensionsrückstellungen. Fremd+Außen: Kreditaufnahme.',1,'Grundlagen'],
+['Was ist die Kapitalstruktur?','Das Verhältnis von Eigenkapital zu Fremdkapital.',2,'Grundlagen'],
+['Formel Eigenkapitalquote?','EK / Bilanzsumme.',1,'Kennzahlen'],
+['Formel Fremdkapitalquote?','FK / Bilanzsumme.',1,'Kennzahlen'],
+['Formel Verschuldungsgrad?','FK / EK × 100. Alternativ: (1 - EK-Quote) / EK-Quote. Beispiel: EK-Quote 25% ergibt 75/25 = 300%.',1,'Kennzahlen'],
+['Formel Liquidität 1. Grades?','Liquide Mittel / kurzfristige Verbindlichkeiten.',1,'Kennzahlen'],
+['Formel Liquidität 2. Grades?','(Liquide Mittel + kfr. Wertpapiere + kfr. Forderungen) / kurzfristige Verbindlichkeiten.',1,'Kennzahlen'],
+['Formel Liquidität 3. Grades?','(Liquide Mittel + kfr. Wertpapiere + kfr. Forderungen + Vorräte) / kurzfristige Verbindlichkeiten.',1,'Kennzahlen'],
+['Formel Anlagendeckungsgrad und Soll?','(EK + langfristiges FK) / Anlagevermögen. Soll größer 1 (goldene Bilanzregel).',1,'Kennzahlen'],
+['Formel Cash-Flow?','Jahresüberschuss nach Steuern + Abschreibungen +/- Veränderung der Rückstellungen. Steht für Investition, Tilgung und Ausschüttung zur Verfügung.',2,'Kennzahlen'],
+['Formel dynamischer Verschuldungsgrad?','FK / Cash-Flow. Ergibt die Jahre, die der Cash-Flow für die Schulden bräuchte.',2,'Kennzahlen'],
+['Was besagt die goldene Bilanzregel?','Anlagendeckungsgrad größer 1: Das Anlagevermögen soll durch EK und langfristiges FK gedeckt sein.',1,'Kennzahlen'],
+['Was besagt die goldene Finanzierungsregel (Fristenkongruenz)?','Langfristiges Vermögen langfristig, kurzfristiges kurzfristig finanzieren. Negativbeispiel: Auto mit 5 bis 6 Jahren Nutzung über 15 Jahre finanzieren.',2,'Kennzahlen'],
+['Becker GmbH gegen Schreiner GmbH: Wer steht besser da und warum?','Becker: EK-Quote 25% (20%), Verschuldungsgrad 300% (400%), Anlagendeckung 1,5 (0,8), Liquidität 2. Grades 1 (0,67). Becker, vor allem wegen EK-Quote und Verschuldungsgrad.',1,'Kennzahlen'],
+['Nenne die vier Bedeutungen von Liquidität.','Liquidierbarkeit, relative Liquidität (Kennzahl), zeitpunktbezogene Liquidität (Zahlungsmittelbestand), dynamische Liquidität (alle fälligen Zahlungen jederzeit leisten).',1,'Liquidität und Insolvenz'],
+['Was ist Unterliquidität, was Überliquidität?','Unter: nur eingeschränkt zahlungsfähig. Über: mehr Mittel als nötig, Rentabilität für EK-Geber suboptimal.',2,'Liquidität und Insolvenz'],
+['Was ist das finanzielle Gleichgewicht?','Zu jedem Zeitpunkt alle zwingend fälligen Zahlungen begleichen können. Sonst droht Insolvenz.',1,'Liquidität und Insolvenz'],
+['Was sagt § 17 InsO?','Allgemeiner Eröffnungsgrund ist die Zahlungsunfähigkeit: Der Schuldner kann fällige Zahlungen nicht erfüllen, in der Regel anzunehmen, wenn er die Zahlungen eingestellt hat.',1,'Liquidität und Insolvenz'],
+['Was sagt § 16 InsO?','Das Insolvenzverfahren wird nur eröffnet, wenn ein Eröffnungsgrund vorliegt.',2,'Liquidität und Insolvenz'],
+['Wo wird ein Insolvenzantrag gestellt?','Beim Amtsgericht (es besteht Meldepflicht).',2,'Liquidität und Insolvenz'],
+['Nenne die drei Fristigkeiten der Finanzplanung.','Langfristig (über 5 Jahre, Kapitalbedarfsplan), mittelfristig (1 bis 5 Jahre, Finanzplan i.e.S.), kurzfristig (unter 1 Jahr, Liquiditätsplanung).',1,'Finanzplanung'],
+['Was ist Cash Management?','Tägliche oder wöchentliche (z.B. 4 Wochen rollierend) tagesgenaue Disposition des Zahlungsverkehrs.',2,'Finanzplanung'],
+['Nenne Anforderungen an die Finanzplanung.','Regelmäßigkeit, Vollständigkeit, Zeitpunktgenauigkeit, Betragsgenauigkeit, Bruttoausweis, Elastizität, Kontrolle, Wirtschaftlichkeit.',2,'Finanzplanung'],
+['Maßnahmen bei Unterdeckung?','Kreditlinien nutzen, Kredite aufnehmen, Factoring, laufende Kosten senken, Geschäftsmodell restrukturieren.',1,'Finanzplanung'],
+['Maßnahmen bei Überdeckung?','Tages- oder Festgeld, Investition, Schulden tilgen, Rücklagen bilden, Dividenden und Ausschüttungen.',1,'Finanzplanung'],
+['Was ist Beteiligungsfinanzierung?','Zuführung von Eigenkapital durch Eigentümer bei Gründung, Kapitalerhöhung oder neuen Gesellschaftern (Eigen- und Außenfinanzierung).',2,'Eigenkapital und Aktie'],
+['Definition Aktie?','Wertpapier, das dem Aktionär Teilhaberrechte an einer AG verbrieft, ein Anteil am Grundkapital.',1,'Eigenkapital und Aktie'],
+['Rechte des Aktionärs?','Teilnahme an der Hauptversammlung, Informations- und Stimmrecht, Dividende, Anteil am Liquidationserlös, Bezugsrecht.',1,'Eigenkapital und Aktie'],
+['Wie setzt sich das bilanzierte EK einer AG zusammen?','Grundkapital + Kapitalrücklage + Gewinnrücklagen +/- Gewinn-/Verlustvortrag +/- Jahresüberschuss/-fehlbetrag.',1,'Eigenkapital und Aktie'],
+['Nenne Funktionen des Eigenkapitals.','Gründung, Haftung und Verlustausgleich, Existenzsicherung, Kreditwürdigkeit, Finanzierung, Gewinnverteilungsbasis, Repräsentation, Herrschaft, Unabhängigkeit.',2,'Eigenkapital und Aktie'],
+['EK gegen FK: Dauer, Vergütung, Verlustbeteiligung?','EK unbefristet, gewinnabhängig, voll am Verlust beteiligt. FK befristet, erfolgsunabhängig verzinst, zunächst nicht am Verlust beteiligt.',1,'Eigenkapital und Aktie'],
+['EK gegen FK: Sicherheiten und Steuer?','EK: keine Sicherheiten, Ausschüttung aus versteuertem Gewinn. FK: Sicherheiten üblich, Zinsen sind abzugsfähige Betriebsausgaben.',1,'Eigenkapital und Aktie'],
+['Vor- und Nachteile der Aktienfinanzierung?','Vorteile: langfristiges Kapital trotz jederzeitiger Verkäuflichkeit, viele Eigentümer, hohe Fungibilität. Nachteile: komplizierte Regeln, Publizität und Kosten, teure Kapitalerhöhungen.',2,'Eigenkapital und Aktie'],
+['Was prüft ein Gläubiger vor der Kreditvergabe?','Bonität und Sicherheiten.',1,'Bonität und Sicherheiten'],
+['Paul braucht 10.000 € für 6 Monate zu 10% p.a. Was antwortest du?','Zinsertrag 500 €. Erst Bonität prüfen, Sicherheiten verlangen (Real- oder Personalsicherheit), eventuell Informationspflichten. Ohne Sicherheit Blankokredit mit Ausfallrisiko.',1,'Bonität und Sicherheiten'],
+['Was ist eine Realsicherheit, was eine Personalsicherheit?','Real: Rechte an materiellen oder immateriellen Vermögensgegenständen (z.B. Auto). Personal: eine weitere Person gibt ein zweites Versprechen (Bürgschaft).',1,'Bonität und Sicherheiten'],
+['Was ist ein Blankokredit?','Ein Kredit ohne Besicherung.',1,'Bonität und Sicherheiten'],
+['Kreditfähigkeit gegen Kreditwürdigkeit?','Fähigkeit: rechtswirksam Verträge abschließen. Würdigkeit: Fähigkeit und Bereitschaft, Zins und Tilgung pünktlich und vollständig zu zahlen.',1,'Bonität und Sicherheiten'],
+['Was gehört zur Kreditwürdigkeitsprüfung?','Jahresabschlüsse, aktuelle Berichte, Zukunftsprognosen, persönliche Verhältnisse, Kontoführung und Zahlungsmoral, öffentliche Register, Unternehmergespräch, Kreditverwendung, Markt- und Branchenanalyse.',1,'Bonität und Sicherheiten'],
+['Was ist ein Rating?','Beurteilung der Kreditwürdigkeit als Bonitätskennzahl, eingestuft in Ausfallkategorien (AAA bis CCC). Schlechteres Rating bedeutet höheren Kreditzins.',1,'Bonität und Sicherheiten'],
+['Welche vier Ebenen beeinflussen das Rating?','Land, Branche, Geschäftsrisiko des Kreditnehmers, Finanzrisiko des Kreditnehmers.',2,'Bonität und Sicherheiten'],
+['Wie berechnet sich der erwartete Ausfall?','Ausfallwahrscheinlichkeit × ausfallgefährdetes Volumen. Ausfallrisiko = erwartete + unerwartete Ausfälle.',1,'Bonität und Sicherheiten'],
+['Was sind Covenants?','Schutzklauseln, bei deren Verletzung der Kapitalgeber Sanktionen hat (Informations-, Verhaltenspflichten, Financial Covenants). In der Praxis selten, nur im Paul-Beispiel relevant.',2,'Bonität und Sicherheiten'],
+['Wie läuft ein endfälliges Darlehen ab?','Während der Laufzeit nur Zinsen, Tilgung am Ende in einer Summe. Bei 100.000 €, 10%, 5 Jahren: Zinsen gesamt 50.000 €. Am teuersten.',1,'Darlehensarten und Instrumente'],
+['Wie läuft ein Annuitätendarlehen ab?','Jedes Jahr gleiche Rate aus Zins und Tilgung. Tilgungsanteil steigt, Zinsanteil sinkt. Beispiel: Annuität ca. 26.380 €, Zinsen gesamt ca. 31.899 €. Am gängigsten.',1,'Darlehensarten und Instrumente'],
+['Wie läuft ein Ratendarlehen ab?','Gleichbleibende Tilgung (20.000 € pro Jahr), Zinsen und Rate sinken. Beispiel: Zinsen gesamt 30.000 €. Am günstigsten.',1,'Darlehensarten und Instrumente'],
+['Sortiere die Darlehensarten nach Kosten.','Endfällig am teuersten, dann Annuität, Ratendarlehen am günstigsten (das Kapital sinkt am schnellsten).',1,'Darlehensarten und Instrumente'],
+['Welche kurzfristigen Fremdfinanzierungsinstrumente gibt es?','Kontokorrentkredit, Lieferantenkredit, Lombardkredit, Commercial Paper, Avalkredit.',1,'Darlehensarten und Instrumente'],
+['Welche langfristigen Instrumente gibt es, welche Sonderformen?','Langfristig: Bankkredit, Schuldscheindarlehen, Anleihe. Sonderformen: Leasing und Factoring.',1,'Darlehensarten und Instrumente'],
+['Was ist ein Avalkredit?','Die Bank übernimmt eine Bürgschafts- oder Garantieerklärung für einen Kunden gegenüber einem Dritten (z.B. Zoll- oder Prozessbürgschaft).',2,'Darlehensarten und Instrumente'],
+['Was ist ein Realkredit?','Langfristiger Kredit für Immobilien oder Investitionen, grundpfandrechtlich gesichert, Mindestlaufzeit 5 Jahre.',2,'Darlehensarten und Instrumente'],
+['Operating Leasing gegen Finanzierungsleasing?','Operating: jederzeit kündbar, Leasinggeber trägt das Investitionsrisiko. Finanzierung: feste Grundmietzeit (40 bis 90% der Nutzungsdauer), nicht kündbar, Risiken beim Leasingnehmer.',2,'Darlehensarten und Instrumente'],
+['Warum wird Leasing am häufigsten genutzt?','Es schont die Liquidität.',2,'Darlehensarten und Instrumente'],
+['Definition Factoring?','Laufender, vertraglich festgelegter Ankauf von Forderungen aus Lieferungen und Leistungen (meist vor Fälligkeit) durch einen Factor, inklusive Servicefunktionen und in der Regel des Ausfallrisikos.',1,'Darlehensarten und Instrumente'],
+['Funktionen und Kosten des Factorings?','Finanzierungs-, Dienstleistungs- und Delkredere-Funktion. Kosten: Zinsen, Delkredere 0,2 bis 0,5%, Dienstleistung 0,5 bis 2,5% der Rechnungsbeträge.',1,'Darlehensarten und Instrumente'],
+['Warum ist der Lieferantenkredit problematisch?','Sehr teuer: Wer das Skonto nicht nutzt, zahlt einen hohen effektiven Zins p.a. Im Mittelstand trotzdem sehr verbreitet.',2,'Darlehensarten und Instrumente'],
+['Leverage-Formel?','r_e = r + (FK / EK) × (r - i). r_e = EK-Rendite, r = Gesamtkapitalrendite, i = FK-Zins.',1,'Leverage-Effekt'],
+['Wann ist der Leverage-Effekt positiv, wann negativ?','Positiv, wenn i kleiner als r ist (mehr FK erhöht die EK-Rendite). Negativ, wenn i größer als r ist (mehr FK senkt sie).',1,'Leverage-Effekt'],
+['Leite die Leverage-Formel her.','Gewinn vor Zinsen = (EK + FK) × r. Zinsen = FK × i. r_e = (Gewinn vor Zinsen - Zinsen) / EK = (EK × r + FK × (r - i)) / EK.',1,'Leverage-Effekt'],
+['FK : EK = 2 : 1, i = 7%, r = 9%. Wie hoch ist r_e?','9% + 2 × (9% - 7%) = 13%, positiver Leverage-Effekt.',1,'Leverage-Effekt'],
+['Gleiche Aufgabe, aber i steigt auf 10%. r_e?','9% + 2 × (9% - 10%) = 7%, negativer Leverage-Effekt.',1,'Leverage-Effekt'],
+['Warum gibt es eine optimale Kapitalstruktur?','Mit steigender Verschuldung steigt die EK-Rendite zunächst, erreicht ein Maximum und sinkt dann, weil FK-Kosten bei hohem Risiko steigen und die erzielbare Rendite sinkt (Spread r - i schrumpft).',1,'Leverage-Effekt'],
+['Welche Annahmen macht das einfache Leverage-Modell?','Renditen gegeben, keine Risiken, konstante Zinsen, unendlich teilbare Investitionen. Das ist naiv.',2,'Leverage-Effekt'],
+['Was ist eine Investition aus Sicht der Entscheidungsprobleme?','Durchführung oder Unterlassung einer Investition, Auswahl zwischen sich ausschließenden Investitionen, Ersatzzeitpunkt oder Nutzungsdauer.',2,'Investitionsrechnung'],
+['Nenne die statischen Verfahren und ihre Regel.','Kostenvergleich (geringste Kosten), Gewinnvergleich (höchster Gewinn), Rentabilitätsvergleich (höchste Rentabilität), Amortisationsrechnung (kürzeste Dauer).',1,'Investitionsrechnung'],
+['Nenne die dynamischen Verfahren.','Kapitalwertmethode, interne Zinsfußmethode, Annuitätenmethode, dynamische Amortisationszeit.',1,'Investitionsrechnung'],
+['Kalkulatorische Abschreibung und Zinsen (statisch)?','Abschreibung = (A - RW) / n. Zinsen = i × durchschnittlich gebundenes Kapital, wobei Kapital = (A + RW) / 2.',2,'Investitionsrechnung'],
+['Wann ist eine Investition nach dem Kapitalwert vorteilhaft?','Wenn C0 = -A0 + Summe der abgezinsten Überschüsse größer 0 ist.',1,'Investitionsrechnung'],
+['Entscheidungsregel interner Zinsfuß?','Vorteilhaft, wenn der interne Zinsfuß (Zins mit C0 = 0) über dem geforderten Mindestzins liegt.',2,'Investitionsrechnung']
+];
+const FIN_HIDE=new Set();
+const FIN_LATE=[];
+
+const FIN_QUIZ=[
+/* Grundlagen */
+['Ein Unternehmen nimmt einen Bankkredit auf. Wie ordnest du das bilanziell ein?',['Finanzierung: Kapitalbeschaffung auf der Passivseite','Investition: Kapitalverwendung auf der Aktivseite','Investition: Kapitalbeschaffung auf der Passivseite','Finanzierung: Kapitalverwendung auf der Aktivseite'],0,'Finanzierung = Kapitalbeschaffung (Passiva), Investition = Kapitalverwendung (Aktiva).','Grundlagen'],
+['Womit beginnt die Zahlungsreihe einer Investition?',['Mit einer Auszahlung','Mit einer Einzahlung','Mit einer Gewinnausschüttung','Mit einer Tilgung'],0,'Investition: Auszahlung zuerst, Rückflüsse später. Finanzierung beginnt dagegen mit einer Einzahlung.','Grundlagen'],
+['Womit beginnt die Zahlungsreihe einer Finanzierung?',['Mit einer Einzahlung','Mit einer Auszahlung','Mit einer Abschreibung','Mit einem Gewinn'],0,'Der Kapitalgeber zahlt zuerst Geld ein, Zins und Tilgung folgen später.','Grundlagen'],
+['Welche drei Ziele bilden das Spannungsfeld des Finanzbereichs?',['Liquidität, Rentabilität, Risiko','Liquidität, Umsatz, Marktanteil','Rentabilität, Wachstum, Image','Risiko, Kosten, Qualität'],0,'Das magische Dreieck: Alle drei lassen sich nicht gleichzeitig maximieren.','Grundlagen'],
+['Welche Rolle hat die Zahlungsfähigkeit gegenüber der Rentabilität?',['Sie ist eine strenge Nebenbedingung der Rentabilitätsoptimierung','Die Rentabilität hat immer Vorrang','Beide lassen sich immer voll maximieren','Sie spielt für die Finanzierung keine Rolle'],0,'Ohne Zahlungsfähigkeit droht Insolvenz, deshalb muss sie immer erfüllt sein.','Grundlagen'],
+['In welches Feld gehört die Gewinnthesaurierung?',['Eigenfinanzierung und Innenfinanzierung','Eigenfinanzierung und Außenfinanzierung','Fremdfinanzierung und Innenfinanzierung','Fremdfinanzierung und Außenfinanzierung'],0,'Gewinn bleibt im Unternehmen (Selbstfinanzierung), das Kapital stammt von innen.','Grundlagen'],
+['In welches Feld gehört eine Kapitalerhöhung durch Ausgabe neuer Aktien?',['Eigenfinanzierung und Außenfinanzierung','Eigenfinanzierung und Innenfinanzierung','Fremdfinanzierung und Außenfinanzierung','Fremdfinanzierung und Innenfinanzierung'],0,'Neue Eigentümer führen von außen Eigenkapital zu (Beteiligungsfinanzierung).','Grundlagen'],
+['In welches Feld gehören Pensionsrückstellungen?',['Fremdfinanzierung und Innenfinanzierung','Fremdfinanzierung und Außenfinanzierung','Eigenfinanzierung und Innenfinanzierung','Eigenfinanzierung und Außenfinanzierung'],0,'Rückstellungen sind Fremdkapital und entstehen aus dem Umsatzprozess, also von innen.','Grundlagen'],
+['In welches Feld gehört eine normale Kreditaufnahme bei der Bank?',['Fremdfinanzierung und Außenfinanzierung','Fremdfinanzierung und Innenfinanzierung','Eigenfinanzierung und Außenfinanzierung','Eigenfinanzierung und Innenfinanzierung'],0,'Der Kreditgeber ist extern und erwirbt keine Eigentumsrechte.','Grundlagen'],
+['Nach welchen Kriterien wird Finanzierung klassifiziert?',['Häufigkeit, Laufzeit, Rechtsstellung der Kapitalgeber, Mittelherkunft','Größe, Branche, Standort, Rechtsform','Zins, Tilgung, Sicherheit, Laufzeit','Bilanz, GuV, Anhang, Lagebericht'],0,'Die vier Kriterien aus der Systematik der Finanzierung.','Grundlagen'],
+['Woraus besteht die Eigenfinanzierung?',['Beteiligungsfinanzierung und Selbstfinanzierung','Fremdfinanzierung i.e.S. und Selbstfinanzierung','Beteiligungsfinanzierung und sonstige Innenfinanzierung','Selbstfinanzierung und sonstige Innenfinanzierung'],0,'Eigen = Beteiligung (außen) + Selbst (innen).','Grundlagen'],
+['Was beschreibt die Kapitalstruktur?',['Das Verhältnis von Eigenkapital zu Fremdkapital','Das Verhältnis von Anlage- zu Umlaufvermögen','Das Verhältnis von Umsatz zu Gewinn','Die Höhe des Grundkapitals'],0,'Kapitalstruktur = EK zu FK auf der Passivseite.','Grundlagen'],
+/* Kennzahlen */
+['Wie berechnet sich der Verschuldungsgrad?',['Fremdkapital / Eigenkapital × 100','Eigenkapital / Fremdkapital × 100','Fremdkapital / Bilanzsumme × 100','Eigenkapital / Bilanzsumme × 100'],0,'FK durch EK. Die Variante FK / Bilanzsumme ist die FK-Quote.','Kennzahlen'],
+['Wie berechnet sich die Eigenkapitalquote?',['Eigenkapital / Bilanzsumme','Eigenkapital / Fremdkapital','Fremdkapital / Bilanzsumme','Eigenkapital / Anlagevermögen'],0,'EK-Quote = EK durch Gesamtkapital (Bilanzsumme).','Kennzahlen'],
+['Wie berechnet sich die Liquidität 1. Grades?',['Liquide Mittel / kurzfristige Verbindlichkeiten','(Liquide Mittel + Forderungen) / langfristige Verbindlichkeiten','Umlaufvermögen / Eigenkapital','Liquide Mittel / Bilanzsumme'],0,'Nur Kasse und Bank im Zähler, kurzfristige Verbindlichkeiten im Nenner.','Kennzahlen'],
+['Was steht im Zähler der Liquidität 2. Grades?',['Liquide Mittel + kfr. Wertpapiere + kfr. Forderungen','Liquide Mittel + Vorräte','Nur Forderungen','Liquide Mittel + Anlagevermögen'],0,'Ohne Vorräte, die kommen erst beim 3. Grad dazu.','Kennzahlen'],
+['Was kommt bei der Liquidität 3. Grades gegenüber dem 2. Grad zusätzlich in den Zähler?',['Die Vorräte','Das Anlagevermögen','Das Eigenkapital','Die langfristigen Forderungen'],0,'3. Grad = gesamtes Umlaufvermögen im Zähler.','Kennzahlen'],
+['Wie berechnet sich der Anlagendeckungsgrad?',['(Eigenkapital + langfristiges Fremdkapital) / Anlagevermögen','Eigenkapital / Umlaufvermögen','(Eigenkapital + kurzfristiges Fremdkapital) / Anlagevermögen','Anlagevermögen / Bilanzsumme'],0,'Das langfristige Kapital soll das langfristig gebundene Vermögen decken.','Kennzahlen'],
+['Welchen Wert soll der Anlagendeckungsgrad nach der goldenen Bilanzregel haben?',['Größer 1','Kleiner 1','Genau 0','Größer 5'],0,'Größer 1 heißt, das Anlagevermögen ist komplett langfristig finanziert.','Kennzahlen'],
+['Eine Bilanzsumme beträgt 1.000.000 €, das Eigenkapital 250.000 €. Wie hoch ist die EK-Quote?',['25%','75%','33%','400%'],0,'250.000 / 1.000.000 = 25%.','Kennzahlen'],
+['Das Eigenkapital beträgt 300.000 €, das Fremdkapital 900.000 €. Wie hoch ist der Verschuldungsgrad?',['300%','33%','75%','25%'],0,'900.000 / 300.000 × 100 = 300%.','Kennzahlen'],
+['Die EK-Quote eines Unternehmens beträgt 20%. Wie hoch ist der Verschuldungsgrad?',['400%','80%','25%','200%'],0,'FK-Quote 80%, also 80 / 20 = 4 = 400%.','Kennzahlen'],
+['Die EK-Quote eines Unternehmens beträgt 40%. Wie hoch ist der Verschuldungsgrad?',['150%','60%','250%','40%'],0,'(1 - 0,4) / 0,4 = 1,5 = 150%.','Kennzahlen'],
+['EK 250.000 €, langfristiges FK 350.000 €, Anlagevermögen 400.000 €. Wie hoch ist der Anlagendeckungsgrad?',['1,5','0,67','1,0','2,5'],0,'(250.000 + 350.000) / 400.000 = 1,5.','Kennzahlen'],
+['Liquide Mittel 100.000 €, Forderungen 280.000 €, Wertpapiere 20.000 €, kfr. Verbindlichkeiten 600.000 €. Wie hoch ist die Liquidität 2. Grades?',['0,67','0,17','1,0','0,5'],0,'(100.000 + 280.000 + 20.000) / 600.000 = 0,6667.','Kennzahlen'],
+['Liquide Mittel 30.000 €, kfr. Verbindlichkeiten 400.000 €. Wie hoch ist die Liquidität 1. Grades?',['0,075','0,75','7,5','0,0075'],0,'30.000 / 400.000 = 0,075, also 7,5%.','Kennzahlen'],
+['Jahresüberschuss 80.000 €, Abschreibungen 50.000 €, Rückstellungen steigen um 10.000 €. Wie hoch ist der Cash-Flow?',['140.000 €','120.000 €','130.000 €','20.000 €'],0,'80.000 + 50.000 + 10.000 = 140.000 €.','Kennzahlen'],
+['Fremdkapital 700.000 €, Cash-Flow 140.000 €. Wie hoch ist der dynamische Verschuldungsgrad?',['5 Jahre','0,2 Jahre','560.000 Jahre','840.000 Jahre'],0,'700.000 / 140.000 = 5 Jahre bis zur Entschuldung aus dem Cash-Flow.','Kennzahlen'],
+['Wofür steht der Cash-Flow zur Verfügung?',['Investitionen, Tilgung und Ausschüttung','Nur für die Steuerzahlung','Nur für Abschreibungen','Nur für Rückstellungen'],0,'Er ist ein Indikator der Finanzkraft.','Kennzahlen'],
+['Becker GmbH hat EK-Quote 25%, Schreiner GmbH 20%. Was folgt daraus für den Verschuldungsgrad?',['Becker 300%, Schreiner 400%','Becker 400%, Schreiner 300%','Beide gleich','Becker 25%, Schreiner 20%'],0,'Becker 75/25 = 300%, Schreiner 80/20 = 400%.','Kennzahlen'],
+['Warum steht die Becker GmbH laut Vergleich besser da als die Schreiner GmbH?',['Bessere EK-Quote und niedrigerer Verschuldungsgrad','Höherer Umsatz','Mehr Mitarbeiter','Höhere Abschreibungen'],0,'Beide Kennzahlen sprechen für Becker, ebenso Anlagendeckung 1,5 gegen 0,8.','Kennzahlen'],
+['Ein Anlagendeckungsgrad von 0,8 bedeutet...',['Ein Teil des Anlagevermögens ist kurzfristig finanziert','Das Anlagevermögen ist komplett durch EK gedeckt','Das Unternehmen hat keine Schulden','Die Liquidität ist ausgezeichnet'],0,'Unter 1 verstößt gegen die goldene Bilanzregel.','Kennzahlen'],
+['Was fordert die goldene Finanzierungsregel (Fristenkongruenz)?',['Langfristiges Vermögen langfristig, kurzfristiges kurzfristig finanzieren','Alles mit Eigenkapital finanzieren','Immer den billigsten Kredit wählen','Nur kurzfristige Kredite nutzen'],0,'Negativbeispiel: Auto mit 5 bis 6 Jahren Nutzung über 15 Jahre finanzieren.','Kennzahlen'],
+/* Liquidität und Insolvenz */
+['Was bedeutet zeitpunktbezogene Liquidität?',['Der Zahlungsmittelbestand zu einem bestimmten Zeitpunkt','Die Fähigkeit, Assets in Geld umzuwandeln','Das Verhältnis Assets zu Verbindlichkeiten','Die Zahlungsfähigkeit über das ganze Jahr'],0,'Die anderen Antworten sind Liquidierbarkeit, relative und dynamische Liquidität.','Liquidität und Insolvenz'],
+['Was bedeutet dynamische Liquidität?',['Zu jedem Zeitpunkt alle zwingend fälligen Zahlungen leisten können','Der aktuelle Kassenbestand','Das Verhältnis von Forderungen zu Vorräten','Schnelle Umwandlung von Vorräten in Geld'],0,'Sie entspricht dem finanziellen Gleichgewicht.','Liquidität und Insolvenz'],
+['Was bedeutet Unterliquidität?',['Das Unternehmen ist nur eingeschränkt zahlungsfähig','Das Unternehmen hat zu viele liquide Mittel','Das Unternehmen hat kein Anlagevermögen','Das Unternehmen hat zu wenig Eigenkapital'],0,'Das Gegenteil, zu viele Mittel, heißt Überliquidität.','Liquidität und Insolvenz'],
+['Warum ist Überliquidität nicht ideal?',['Die Rentabilität für die EK-Geber ist suboptimal','Das Unternehmen wird insolvent','Die Kreditwürdigkeit sinkt sofort','Es entstehen höhere Steuern'],0,'Mehr Mittel als nötig bringen kaum Rendite.','Liquidität und Insolvenz'],
+['Welcher Paragraph der InsO nennt die Zahlungsunfähigkeit als allgemeinen Eröffnungsgrund?',['§ 17','§ 16','§ 1','§ 100'],0,'§ 16: ein Eröffnungsgrund muss vorliegen. § 17: Zahlungsunfähigkeit.','Liquidität und Insolvenz'],
+['Wann ist Zahlungsunfähigkeit nach § 17 InsO in der Regel anzunehmen?',['Wenn der Schuldner seine Zahlungen eingestellt hat','Wenn die EK-Quote unter 10% liegt','Wenn ein Jahresfehlbetrag entsteht','Wenn die Bank den Kredit kündigt'],0,'Zahlungseinstellung begründet die Vermutung.','Liquidität und Insolvenz'],
+['Was sagt § 16 InsO?',['Das Verfahren wird nur eröffnet, wenn ein Eröffnungsgrund vorliegt','Jede Firma muss Insolvenz anmelden','Der Gläubiger muss Sicherheiten stellen','Insolvenz ist nur bei Aktiengesellschaften möglich'],0,'§ 16 verlangt den Eröffnungsgrund, § 17 nennt den allgemeinen.','Liquidität und Insolvenz'],
+['Wo wird ein Insolvenzantrag gestellt?',['Beim Amtsgericht','Beim Finanzamt','Bei der Hausbank','Bei der Industrie- und Handelskammer'],0,'Es besteht außerdem Meldepflicht.','Liquidität und Insolvenz'],
+/* Finanzplanung */
+['Wie lang ist der Zeitraum der langfristigen Finanzplanung (Kapitalbedarfsplan)?',['Über 5 Jahre','1 bis 5 Jahre','Unter 1 Jahr','Nur 1 Woche'],0,'Strategische Rahmenplanung, meist qualitativ.','Finanzplanung'],
+['Wie lang ist der Zeitraum des Finanzplans i.e.S. (mittelfristig)?',['1 bis 5 Jahre','Über 5 Jahre','Unter 1 Monat','Genau 10 Jahre'],0,'Kapitalstrukturplanung mit Plan-Bilanz und GuV.','Finanzplanung'],
+['Was ist der Fokus der kurzfristigen Liquiditätsplanung?',['Der Zahlungsmittelbestand, Unter- und Überliquidität vermeiden','Die Kapitalstruktur in 5 Jahren','Die Strategie des Unternehmens','Die Dividendenhöhe'],0,'Zeitraum unter 1 Jahr.','Finanzplanung'],
+['Was ist Cash Management?',['Tagesgenaue Disposition des Zahlungsverkehrs, täglich oder wöchentlich','Die jährliche Finanzplanung','Die Steuererklärung','Die Planung von Investitionen über 5 Jahre'],0,'Zum Beispiel rollierend über 4 Wochen.','Finanzplanung'],
+['Welche Maßnahme passt bei einer Unterdeckung in der Liquiditätsplanung?',['Kreditlinie nutzen oder Factoring','Dividende erhöhen','Festgeld anlegen','Schulden vorzeitig tilgen'],0,'Die anderen Maßnahmen gehören zur Überdeckung.','Finanzplanung'],
+['Welche Maßnahme passt bei einer Überdeckung in der Liquiditätsplanung?',['Tagesgeld oder Festgeld anlegen','Kredit aufnehmen','Factoring nutzen','Kosten senken, um Geld zu beschaffen'],0,'Weitere Optionen: Investition, Tilgung, Rücklagen, Ausschüttung.','Finanzplanung'],
+['Welche Anforderung gehört an die Finanzplanung?',['Vollständigkeit und Bruttoausweis','Möglichst geheim halten','Nur einmal im Jahr erstellen','Nur Gewinne planen'],0,'Weitere: Regelmäßigkeit, Zeitpunkt- und Betragsgenauigkeit, Elastizität, Kontrolle, Wirtschaftlichkeit.','Finanzplanung'],
+/* Eigenkapital und Aktie */
+['Was ist eine Aktie?',['Ein Wertpapier, das Teilhaberrechte an einer AG verbrieft','Ein Kredit an eine AG','Eine Bürgschaft','Ein Anspruch auf feste Zinsen'],0,'Sie verbrieft einen Anteil am Grundkapital.','Eigenkapital und Aktie'],
+['Welches Recht gehört zu den Aktionärsrechten?',['Teilnahme an der Hauptversammlung','Feste Verzinsung','Anspruch auf Rückzahlung zum Nennwert','Recht auf Geschäftsführung'],0,'Dazu Stimmrecht, Dividende, Liquidationserlös, Bezugsrecht, Informationsrecht.','Eigenkapital und Aktie'],
+['Was gibt das Bezugsrecht dem Aktionär?',['Das Recht, bei einer Kapitalerhöhung junge Aktien zu beziehen','Das Recht auf eine feste Dividende','Das Recht auf Rückzahlung des Grundkapitals','Das Recht, den Vorstand zu bestimmen'],0,'Ausrechnen musst du Bezugsrechte nicht.','Eigenkapital und Aktie'],
+['Woraus besteht das bilanzierte Eigenkapital einer AG?',['Grundkapital, Kapitalrücklage, Gewinnrücklagen, Gewinn-/Verlustvortrag, Jahresergebnis','Grundkapital und Verbindlichkeiten','Nur Grundkapital und Rückstellungen','Umlaufvermögen und Anlagevermögen'],0,'Das ist die Gliederung nach Bilanz einer AG.','Eigenkapital und Aktie'],
+['Wie ist die Vergütung beim Eigenkapital?',['Gewinnabhängig','Fest vereinbart','Unabhängig vom Erfolg','Immer 0'],0,'Fremdkapital wird erfolgsunabhängig verzinst.','Eigenkapital und Aktie'],
+['Wie ist die Dauer von Fremdkapital im Vergleich zu Eigenkapital?',['Fremdkapital ist befristet, Eigenkapital unbefristet','Beide unbefristet','Fremdkapital unbefristet, Eigenkapital befristet','Beide befristet'],0,'EK steht dem Unternehmen dauerhaft zur Verfügung.','Eigenkapital und Aktie'],
+['Wer haftet in voller Höhe mit seinem Kapital für Verluste?',['Der Eigenkapitalgeber','Der Fremdkapitalgeber zuerst','Der Lieferant','Die Bank'],0,'FK ist zunächst nicht am Verlust beteiligt.','Eigenkapital und Aktie'],
+['Wie wirken sich Zinsen auf FK steuerlich aus?',['Sie sind abzugsfähige Betriebsausgaben','Sie werden aus versteuertem Gewinn gezahlt','Sie sind steuerfrei für das Unternehmen und nicht absetzbar','Sie erhöhen den Gewinn'],0,'EK-Ausschüttungen kommen dagegen aus versteuertem Gewinn.','Eigenkapital und Aktie'],
+['Welcher Punkt ist ein Vorteil der Aktienfinanzierung?',['Hohe Fungibilität durch die Börse','Geringe Publizitätspflichten','Billige Kapitalerhöhungen','Einfache gesellschaftsrechtliche Regeln'],0,'Das sind eher Nachteile: Publizität, Kosten, komplizierte Regeln.','Eigenkapital und Aktie'],
+['Welche Funktion erfüllt das Eigenkapital?',['Haftungs- und Verlustausgleichsfunktion','Feste Verzinsungsfunktion','Tilgungsfunktion','Sicherungsfunktion für Lieferanten'],0,'Weitere: Gründung, Existenzsicherung, Kreditwürdigkeit, Herrschaft, Unabhängigkeit.','Eigenkapital und Aktie'],
+/* Bonität und Sicherheiten */
+['Was prüft ein Gläubiger typischerweise vor einer Kreditvergabe?',['Bonität und Sicherheiten','Nur den Zinssatz','Nur die Rechtsform','Nur die Mitarbeiterzahl'],0,'Dazu eine sichere Klausurfrage.','Bonität und Sicherheiten'],
+['Paul möchte 10.000 € für 6 Monate zu 10% p.a. leihen. Wie hoch ist dein Zinsertrag?',['500 €','1.000 €','5.000 €','100 €'],0,'10.000 × 10% × 6/12 = 500 €.','Bonität und Sicherheiten'],
+['Was solltest du Paul laut Lösungsansatz zuerst antworten?',['Ich prüfe zuerst deine Bonität und verlange Sicherheiten','Klar, ich überweise sofort','Nein, ich leihe grundsätzlich nichts','Ich verlange 0% Zinsen'],0,'Ohne Sicherheit ist es ein Blankokredit mit Ausfallrisiko.','Bonität und Sicherheiten'],
+['Was ist eine Realsicherheit?',['Rechte an Vermögensgegenständen, z.B. an einem Auto','Eine Bürgschaft durch eine Person','Ein Kredit ohne Sicherheit','Ein Rating'],0,'Bürgschaft ist eine Personalsicherheit.','Bonität und Sicherheiten'],
+['Was ist eine Personalsicherheit?',['Eine weitere Person gibt ein zweites Versprechen (Bürgschaft)','Eine Hypothek auf ein Haus','Die Sicherungsübereignung einer Maschine','Ein Kredit ohne Sicherheit'],0,'Der Bürge haftet zusätzlich zum Schuldner.','Bonität und Sicherheiten'],
+['Was ist ein Blankokredit?',['Ein Kredit ohne Besicherung','Ein Kredit mit Bürgschaft','Ein Kredit mit Grundschuld','Ein Kredit mit Rating AAA'],0,'Der Gläubiger trägt das volle Ausfallrisiko.','Bonität und Sicherheiten'],
+['Was bedeutet Kreditfähigkeit?',['Rechtswirksam Verträge abschließen zu können','Zins und Tilgung pünktlich zahlen zu können und zu wollen','Ein gutes Rating zu haben','Sicherheiten stellen zu können'],0,'Die zweite Antwort beschreibt die Kreditwürdigkeit.','Bonität und Sicherheiten'],
+['Was bedeutet Kreditwürdigkeit?',['Fähigkeit und Bereitschaft, Zins und Tilgung fristgerecht zu zahlen','Fähigkeit, Verträge abzuschließen','Besitz eines Grundstücks','Höhe des Umsatzes'],0,'Kreditfähigkeit ist dagegen die rechtliche Geschäftsfähigkeit.','Bonität und Sicherheiten'],
+['Was gehört zur Kreditwürdigkeitsprüfung?',['Jahresabschlüsse, Zukunftsprognosen, Kontoführung, öffentliche Register','Nur der Kaufvertrag','Die Anzahl der Facebook-Follower','Nur die Unternehmensgröße'],0,'Dazu auch Unternehmergespräch, Kreditverwendung, Branchenanalyse.','Bonität und Sicherheiten'],
+['Was ist ein Rating?',['Eine Beurteilung der Kreditwürdigkeit, eingestuft in Ausfallkategorien','Ein Preis für ein Darlehen','Eine Sicherheit','Eine Bilanzkennzahl'],0,'Je schlechter die Note (AAA bis CCC), desto höher der Zins.','Bonität und Sicherheiten'],
+['Wie wirkt ein schlechteres Rating auf den Kreditzins?',['Der Zins steigt','Der Zins sinkt','Keine Wirkung','Der Kredit wird immer abgelehnt'],0,'Höhere Ausfallwahrscheinlichkeit, höherer Risikoaufschlag.','Bonität und Sicherheiten'],
+['Welche vier Ebenen beeinflussen das Rating?',['Land, Branche, Geschäftsrisiko, Finanzrisiko','Umsatz, Gewinn, Kosten, Steuern','Zins, Tilgung, Laufzeit, Sicherheit','Aktiva, Passiva, GuV, Anhang'],0,'Alle vier sind Teil der Ratingbeurteilung.','Bonität und Sicherheiten'],
+['Ein Kreditvolumen beträgt 200.000 €, die Ausfallwahrscheinlichkeit 2%. Wie hoch ist der erwartete Ausfall?',['4.000 €','2.000 €','40.000 €','400 €'],0,'200.000 × 0,02 = 4.000 €.','Bonität und Sicherheiten'],
+['Was sind Covenants?',['Schutzklauseln, bei deren Verletzung Sanktionen drohen','Ein Rating-Verfahren','Eine Form des Leasings','Eine Steuerart'],0,'Zum Beispiel Informationspflichten oder Financial Covenants.','Bonität und Sicherheiten'],
+['Wie steuert man das Ausfallrisiko bei Privatpersonen und Unternehmen?',['Privat: Scoring, Unternehmen: Rating, dazu Sicherheiten','Nur über höhere Zinsen','Gar nicht','Nur über Factoring'],0,'Bonitätsprüfung und Sicherheiten sind die Hebel.','Bonität und Sicherheiten'],
+/* Darlehensarten und Instrumente */
+['Ein Darlehen über 100.000 € läuft 5 Jahre bei 10% Zinsen. Wie hoch sind die gesamten Zinsen beim endfälligen Darlehen?',['50.000 €','31.899 €','30.000 €','10.000 €'],0,'Jedes Jahr 10.000 € Zinsen, also 5 × 10.000 = 50.000 €.','Darlehensarten und Instrumente'],
+['Ein Darlehen über 100.000 € läuft 5 Jahre bei 10% Zinsen. Wie hoch sind die gesamten Zinsen beim Ratendarlehen?',['30.000 €','50.000 €','31.899 €','25.000 €'],0,'Zinsen: 10.000 + 8.000 + 6.000 + 4.000 + 2.000 = 30.000 €.','Darlehensarten und Instrumente'],
+['Welche Darlehensart ist bei gleichem Betrag, Zins und Laufzeit am teuersten?',['Endfälliges Darlehen','Annuitätendarlehen','Ratendarlehen','Alle gleich teuer'],0,'Das Kapital wird erst am Ende getilgt, daher am meisten Zinsen.','Darlehensarten und Instrumente'],
+['Welche Darlehensart ist am günstigsten?',['Ratendarlehen','Endfälliges Darlehen','Annuitätendarlehen','Kontokorrentkredit'],0,'Das Kapital sinkt am schnellsten.','Darlehensarten und Instrumente'],
+['Was kennzeichnet das Annuitätendarlehen?',['Gleich hohe Rate, Tilgungsanteil steigt, Zinsanteil sinkt','Gleich hohe Tilgung, sinkende Rate','Tilgung nur am Ende','Nur Zinszahlung'],0,'Am gängigsten. Die Annuität musst du nicht berechnen.','Darlehensarten und Instrumente'],
+['Was kennzeichnet das Ratendarlehen?',['Gleichbleibende Tilgung, sinkende Zinsen und Rate','Gleich hohe Annuität','Tilgung nur am Ende','Keine Zinsen'],0,'Bei 100.000 € über 5 Jahre: 20.000 € Tilgung pro Jahr.','Darlehensarten und Instrumente'],
+['Welches Instrument gehört zur kurzfristigen Fremdfinanzierung?',['Kontokorrentkredit','Anleihe','Schuldscheindarlehen','Leasing'],0,'Kurzfristig: Kontokorrent, Lieferantenkredit, Lombard, Commercial Paper, Aval.','Darlehensarten und Instrumente'],
+['Welche Instrumente sind langfristige Fremdfinanzierung?',['Bankkredit, Schuldscheindarlehen, Anleihe','Kontokorrent, Lombard, Aval','Leasing und Factoring','Lieferantenkredit und Commercial Paper'],0,'Leasing und Factoring sind Sonderformen.','Darlehensarten und Instrumente'],
+['Was ist ein Avalkredit?',['Die Bank übernimmt eine Bürgschaft oder Garantie für einen Kunden gegenüber Dritten','Ein Kredit gegen Verpfändung von Wertpapieren','Ein Kredit des Lieferanten','Der Ankauf von Forderungen'],0,'Beispiele: Zoll- und Prozessbürgschaften.','Darlehensarten und Instrumente'],
+['Was kennzeichnet einen Kontokorrentkredit?',['Sehr flexibel, aber relativ teuer','Sehr billig und langfristig','Grundpfandrechtlich gesichert','Nur für Aktiengesellschaften'],0,'Kreditaufnahme durch negativen Saldo auf dem Girokonto.','Darlehensarten und Instrumente'],
+['Warum ist ein Lieferantenkredit oft sehr teuer?',['Der Verzicht auf Skonto bedeutet einen hohen effektiven Jahreszins','Weil Lieferanten immer 20% Zinsen verlangen','Weil er grundpfandrechtlich gesichert ist','Weil er nur langfristig ist'],0,'Trotzdem hat er große Bedeutung im Mittelstand.','Darlehensarten und Instrumente'],
+['Was kennzeichnet einen Realkredit?',['Langfristig, grundpfandrechtlich gesichert, Mindestlaufzeit 5 Jahre','Kurzfristig ohne Sicherheit','Ankauf von Forderungen','Unbefristete Überziehung'],0,'Für Immobilien- oder Investitionsfinanzierung.','Darlehensarten und Instrumente'],
+['Was kennzeichnet Operating Leasing?',['Jederzeit kündbar, der Leasinggeber trägt das Investitionsrisiko','Feste Grundmietzeit, nicht kündbar','Das Risiko liegt beim Leasingnehmer','Kauf mit Eigentumsübergang'],0,'Beispiele: Kopierer, Computer.','Darlehensarten und Instrumente'],
+['Was kennzeichnet Finanzierungsleasing?',['Feste Grundmietzeit (meist 40 bis 90% der Nutzungsdauer), nicht kündbar','Jederzeit kündbar','Leasinggeber trägt alle Risiken','Nur für Immobilien'],0,'Die wirtschaftlichen Risiken liegen beim Leasingnehmer.','Darlehensarten und Instrumente'],
+['Was ist der häufigste Grund für Leasing?',['Es schont die Liquidität','Es ist immer billiger','Es erhöht das Eigenkapital','Es verbessert das Rating'],0,'Kein großer Kapitaleinsatz zu Beginn.','Darlehensarten und Instrumente'],
+['Was kennzeichnet Factoring?',['Laufender Ankauf von Forderungen aus Lieferungen und Leistungen durch einen Factor','Verleihen von Wertpapieren','Ankauf von Anlagevermögen','Kredit der Bank gegen Grundschuld'],0,'Inklusive Servicefunktionen und meist des Ausfallrisikos.','Darlehensarten und Instrumente'],
+['Welche Funktionen hat Factoring?',['Finanzierung, Dienstleistung, Delkredere','Haftung, Tilgung, Zins','Sicherheit, Rating, Covenant','Planung, Kontrolle, Steuerung'],0,'Delkredere = Übernahme des Ausfallrisikos.','Darlehensarten und Instrumente'],
+['Wie hoch ist die Delkredere-Gebühr beim Factoring üblicherweise?',['0,2 bis 0,5%','5 bis 10%','20 bis 30%','0%'],0,'Die Dienstleistungsgebühr liegt bei 0,5 bis 2,5%.','Darlehensarten und Instrumente'],
+['Ein Factor behält 0,4% Delkredere und 1,5% Dienstleistungsgebühr von 100.000 € Rechnungen ein (ohne Zinsen). Wie hoch sind die Gebühren?',['1.900 €','1.500 €','400 €','19.000 €'],0,'0,4% + 1,5% = 1,9% von 100.000 € = 1.900 €.','Darlehensarten und Instrumente'],
+/* Leverage-Effekt */
+['Wie lautet die Leverage-Formel?',['r_e = r + (FK / EK) × (r - i)','r_e = r + (EK / FK) × (r - i)','r_e = r - (FK / EK) × (r - i)','r_e = i + (FK / EK) × (r - i)'],0,'Die EK-Rendite steigt mit Verschuldung, solange r größer i.','Leverage-Effekt'],
+['Wofür steht i in der Leverage-Formel?',['Fremdkapitalzins','Gesamtkapitalrendite','Eigenkapitalrendite','Inflationsrate'],0,'r = Gesamtkapitalrendite, r_e = Eigenkapitalrendite.','Leverage-Effekt'],
+['Wann liegt ein positiver Leverage-Effekt vor?',['Wenn der FK-Zins kleiner als die Gesamtkapitalrendite ist','Wenn der FK-Zins größer als die Gesamtkapitalrendite ist','Wenn kein FK eingesetzt wird','Wenn die EK-Quote 50% beträgt'],0,'Dann erhöht jedes zusätzliche FK die EK-Rendite.','Leverage-Effekt'],
+['Wann liegt ein negativer Leverage-Effekt vor?',['Wenn der FK-Zins größer als die Gesamtkapitalrendite ist','Wenn der FK-Zins kleiner als die Gesamtkapitalrendite ist','Wenn das EK sehr hoch ist','Wenn r gleich i ist'],0,'Mehr FK senkt dann die EK-Rendite.','Leverage-Effekt'],
+['FK : EK = 2 : 1, FK-Zins 7%, Gesamtkapitalrendite 9%. Wie hoch ist die EK-Rendite?',['13%','11%','9%','18%'],0,'9% + 2 × (9% - 7%) = 13%.','Leverage-Effekt'],
+['FK : EK = 2 : 1, FK-Zins 10%, Gesamtkapitalrendite 9%. Wie hoch ist die EK-Rendite?',['7%','11%','9%','-2%'],0,'9% + 2 × (9% - 10%) = 7%, negativer Leverage-Effekt.','Leverage-Effekt'],
+['FK : EK = 1 : 1, FK-Zins 4%, Gesamtkapitalrendite 10%. Wie hoch ist die EK-Rendite?',['16%','14%','10%','6%'],0,'10% + 1 × (10% - 4%) = 16%.','Leverage-Effekt'],
+['Gesamtkapitalrendite und FK-Zins sind beide 8%. Was passiert mit der EK-Rendite bei mehr FK?',['Sie bleibt bei 8%','Sie steigt','Sie sinkt','Sie wird 0'],0,'Der Klammerwert (r - i) ist 0, der Leverage-Term entfällt.','Leverage-Effekt'],
+['EK 200.000 €, FK 400.000 €, Gesamtkapitalrendite 9%, FK-Zins 6%. Wie hoch ist der Gewinn nach Zinsen?',['30.000 €','54.000 €','24.000 €','18.000 €'],0,'Gewinn vor Zinsen 600.000 × 9% = 54.000 €, Zinsen 400.000 × 6% = 24.000 €, Gewinn 30.000 €.','Leverage-Effekt'],
+['EK 200.000 €, FK 400.000 €, Gewinn nach Zinsen 30.000 €. Wie hoch ist die EK-Rendite?',['15%','9%','7,5%','5%'],0,'30.000 / 200.000 = 15%. Kontrolle mit der Formel: 9% + 2 × 3% = 15%.','Leverage-Effekt'],
+['Wie ist die Herleitung des Leverage-Effekts aufgebaut?',['Gewinn vor Zinsen = (EK+FK) × r, Zinsen = FK × i, dann durch EK teilen','Gewinn = EK × i, Zinsen = FK × r','Gewinn = FK × r, dann durch FK teilen','Gewinn vor Zinsen = EK × r - FK'],0,'r_e = (Gewinn vor Zinsen - Zinsen) / EK.','Leverage-Effekt'],
+['Warum gibt es eine optimale Kapitalstruktur?',['Bei hoher Verschuldung steigen FK-Kosten und die erzielbare Rendite sinkt','Weil FK immer billiger als EK ist','Weil EK keine Kosten hat','Weil der Leverage-Effekt immer positiv bleibt'],0,'Die EK-Rendite steigt zunächst, erreicht ein Maximum und sinkt dann.','Leverage-Effekt'],
+['Was nimmt das einfache Leverage-Modell an?',['Gegebene Renditen, keine Risiken, konstante Zinsen','Steigende Zinsen mit Verschuldung','Sinkende Renditen','Ein hohes Insolvenzrisiko'],0,'Diese Annahmen gelten als naiv.','Leverage-Effekt'],
+['Was passiert in der Realität bei sehr hoher Verschuldung mit dem Leverage-Effekt?',['Aus positivem kann negativer Leverage werden','Er bleibt immer positiv','Er verschwindet nie','Er wird unendlich groß'],0,'Der Spread zwischen r und i nimmt ab.','Leverage-Effekt'],
+/* Investitionsrechnung */
+['Welches Verfahren gehört zu den statischen Verfahren?',['Kostenvergleichsrechnung','Kapitalwertmethode','Interne Zinsfußmethode','Annuitätenmethode'],0,'Statisch: Kostenvergleich, Gewinnvergleich, Rentabilitätsvergleich, Amortisationsrechnung.','Investitionsrechnung'],
+['Welches Verfahren gehört zu den dynamischen Verfahren?',['Kapitalwertmethode','Gewinnvergleichsrechnung','Kostenvergleichsrechnung','Amortisationsrechnung (statisch)'],0,'Dynamisch: Kapitalwert, interner Zinsfuß, Annuität, dynamische Amortisationszeit.','Investitionsrechnung'],
+['Worauf basieren statische Verfahren?',['Kosten und Erlöse einer Periode','Ein- und Auszahlungen über mehrere Perioden','Nur auf dem Kapitalmarktzins','Nur auf der Bilanz'],0,'Dynamische Verfahren nutzen Ein- und Auszahlungen über mehrere Perioden.','Investitionsrechnung'],
+['Nach welcher Regel entscheidet der Kostenvergleich?',['Die Alternative mit den geringsten Kosten','Die mit dem höchsten Gewinn','Die mit der kürzesten Amortisationsdauer','Die mit dem höchsten Kapitalwert'],0,'Erträge bleiben unberücksichtigt.','Investitionsrechnung'],
+['Anschaffungskosten 100.000 €, Restwert 20.000 €, Nutzungsdauer 5 Jahre. Wie hoch ist die kalkulatorische Abschreibung pro Jahr?',['16.000 €','20.000 €','24.000 €','80.000 €'],0,'(100.000 - 20.000) / 5 = 16.000 €.','Investitionsrechnung'],
+['Anschaffungskosten 100.000 €, Restwert 20.000 €. Wie hoch ist das durchschnittlich gebundene Kapital?',['60.000 €','80.000 €','50.000 €','120.000 €'],0,'(100.000 + 20.000) / 2 = 60.000 €.','Investitionsrechnung'],
+['Wann ist eine Investition nach der Kapitalwertmethode vorteilhaft?',['Wenn der Kapitalwert größer 0 ist','Wenn der Kapitalwert kleiner 0 ist','Wenn die Amortisationszeit 10 Jahre beträgt','Wenn die Kosten niedrig sind'],0,'C0 = -A0 + Summe der abgezinsten Überschüsse.','Investitionsrechnung'],
+['Eine Investition kostet 100.000 €, in einem Jahr fließen 110.000 € zurück. Kalkulationszins 7%. Wie hoch ist der Kapitalwert (Abzinsungsfaktor 0,934579)?',['ca. 2.804 €','10.000 €','-2.804 €','0 €'],0,'-100.000 + 110.000 × 0,934579 = 2.804 €, vorteilhaft.','Investitionsrechnung'],
+['Wann ist eine Investition nach der internen Zinsfußmethode vorteilhaft?',['Wenn der interne Zinsfuß über dem geforderten Mindestzins liegt','Wenn der interne Zinsfuß unter dem Mindestzins liegt','Wenn er genau 0 ist','Wenn er negativ ist'],0,'Der interne Zinsfuß ist der Zins, bei dem der Kapitalwert 0 ist.','Investitionsrechnung'],
+['Was ist die dynamische Amortisationszeit?',['Die Zeit, bis der Kapitalwert der Investition gerade 0 ist','Die Zeit bis zur ersten Einzahlung','Die Nutzungsdauer der Maschine','Die Dauer der Kreditlaufzeit'],0,'Abgezinste Rückflüsse haben die Anschaffungsauszahlung gerade gedeckt.','Investitionsrechnung']
+];
+
+/* ===== FINANZIERUNG: Übungsgeneratoren ===== */
+
+const FIN_GEN={
+bs:{t:'Becker GmbH gegen Schreiner GmbH (Klausurübung)',mk(){
+ const B={av:400000,uv:600000,liq:30000,ford:320000,vor:200000,wp:50000,ek:250000,lfr:350000,kfr:400000};
+ const S={av:500000,uv:500000,liq:100000,ford:280000,vor:100000,wp:20000,ek:200000,lfr:200000,kfr:600000};
+ const k=o=>{const bs=o.av+o.uv,fk=o.lfr+o.kfr;return[o.ek/bs*100,fk/o.ek*100,(o.ek+o.lfr)/o.av,(o.liq+o.wp+o.ford)/o.kfr]};
+ const b=k(B),s=k(S);
+ return{text:`Vergleiche zwei Unternehmen anhand der Bilanzdaten (in €).<br><table class="lzt"><tr><th></th><th>Becker GmbH</th><th>Schreiner GmbH</th></tr><tr><td>Anlagevermögen</td><td>400.000</td><td>500.000</td></tr><tr><td>Umlaufvermögen</td><td>600.000</td><td>500.000</td></tr><tr><td>davon liquide Mittel</td><td>30.000</td><td>100.000</td></tr><tr><td>davon Forderungen</td><td>320.000</td><td>280.000</td></tr><tr><td>davon Vorräte</td><td>200.000</td><td>100.000</td></tr><tr><td>davon Wertpapiere</td><td>50.000</td><td>20.000</td></tr><tr><td>Eigenkapital</td><td>250.000</td><td>200.000</td></tr><tr><td>langfristiges FK</td><td>350.000</td><td>200.000</td></tr><tr><td>kurzfristiges FK</td><td>400.000</td><td>600.000</td></tr></table>Gib Prozentwerte ohne Prozentzeichen an, Liquidität und Deckungsgrad als Zahl mit zwei Nachkommastellen.`,
+ f:[['EK-Quote Becker (%)',b[0],0.1],['EK-Quote Schreiner (%)',s[0],0.1],['Verschuldungsgrad Becker (%)',b[1],0.5],['Verschuldungsgrad Schreiner (%)',s[1],0.5],['Anlagendeckungsgrad Becker',b[2],0.011],['Anlagendeckungsgrad Schreiner',s[2],0.011],['Liquidität 2. Grades Becker',b[3],0.011],['Liquidität 2. Grades Schreiner',s[3],0.011]],
+ ex:'Fazit: Becker steht besser da, vor allem wegen der besseren EK-Quote (25% gegen 20%) und des niedrigeren Verschuldungsgrads (300% gegen 400%). Auch Anlagendeckung (1,5 gegen 0,8) und Liquidität 2. Grades (1,0 gegen 0,67) sprechen für Becker.'}}},
+kenn:{t:'Bilanzkennzahlen (neue Zahlen)',mk(){
+ const S=pick([800000,1000000,1200000,1600000]),q=pick([20,25,30,35,40]),av=Math.round(S*pick([40,50,60])/100),uv=S-av;
+ const ek=Math.round(S*q/100),fk=S-ek,lfr=Math.round(fk*pick([30,40,50,60])/100),kfr=fk-lfr;
+ const liq=Math.round(uv*pick([5,10,15])/100),ford=Math.round(uv*pick([30,40,50])/100),wp=Math.round(uv*5/100),vor=uv-liq-ford-wp;
+ return{text:`Bilanz (in €): Anlagevermögen ${eur(av)}, Umlaufvermögen ${eur(uv)} (davon liquide Mittel ${eur(liq)}, Forderungen ${eur(ford)}, Wertpapiere ${eur(wp)}, Vorräte ${eur(vor)}). Eigenkapital ${eur(ek)}, langfristiges Fremdkapital ${eur(lfr)}, kurzfristiges Fremdkapital ${eur(kfr)}. Prozentwerte ohne Zeichen, Deckungsgrad und Liquidität mit zwei Nachkommastellen.`,
+ f:[['Eigenkapitalquote (%)',ek/S*100,0.1],['Fremdkapitalquote (%)',fk/S*100,0.1],['Verschuldungsgrad (%)',fk/ek*100,0.5],['Anlagendeckungsgrad',(ek+lfr)/av,0.011],['Liquidität 1. Grades',liq/kfr,0.011],['Liquidität 2. Grades',(liq+wp+ford)/kfr,0.011],['Liquidität 3. Grades',(liq+wp+ford+vor)/kfr,0.011]],
+ ex:`EK-Quote = ${eur(ek)} / ${eur(S)}. FK-Quote = ${eur(fk)} / ${eur(S)}. Verschuldungsgrad = FK / EK × 100. Anlagendeckungsgrad = (EK + lfr. FK) / AV = ${eur(ek+lfr)} / ${eur(av)}. Liquidität 1: ${eur(liq)} / ${eur(kfr)}. Liquidität 2: (liquide Mittel + Wertpapiere + Forderungen) / kfr. FK. Liquidität 3: zusätzlich Vorräte.`}}},
+liq:{t:'Liquiditätsgrade',mk(){
+ const kfr=pick([200000,300000,400000,500000]),liq=Math.round(kfr*pick([10,20,30])/100),wp=Math.round(kfr*pick([0,5,10])/100),ford=Math.round(kfr*pick([30,40,50,60])/100),vor=Math.round(kfr*pick([20,30,50])/100);
+ return{text:`Ein Unternehmen hat kurzfristige Verbindlichkeiten von ${eur(kfr)}, liquide Mittel ${eur(liq)}, kurzfristige Wertpapiere ${eur(wp)}, kurzfristige Forderungen ${eur(ford)} und Vorräte ${eur(vor)}. Berechne die drei Liquiditätsgrade in Prozent (ohne Zeichen).`,
+ f:[['Liquidität 1. Grades (%)',liq/kfr*100,0.2],['Liquidität 2. Grades (%)',(liq+wp+ford)/kfr*100,0.2],['Liquidität 3. Grades (%)',(liq+wp+ford+vor)/kfr*100,0.2]],
+ ex:'1. Grad: liquide Mittel / kfr. Verbindlichkeiten. 2. Grad: plus Wertpapiere und Forderungen. 3. Grad: plus Vorräte.'}}},
+cf:{t:'Cash-Flow und dynamischer Verschuldungsgrad',mk(){
+ const ju=pick([60000,80000,100000,150000]),ab=pick([30000,50000,70000]),rs=pick([-10000,-5000,5000,10000,20000]),fk=pick([400000,600000,800000,1000000]);
+ const cf=ju+ab+rs;
+ return{text:`Jahresüberschuss nach Steuern ${eur(ju)}, Abschreibungen ${eur(ab)}, Rückstellungen ${rs>=0?'steigen':'sinken'} um ${eur(Math.abs(rs))}. Das Fremdkapital beträgt ${eur(fk)}.`,
+ f:[['Cash-Flow (€)',cf,1],['Dynamischer Verschuldungsgrad (Jahre)',fk/cf,0.06]],
+ ex:`Cash-Flow = Jahresüberschuss + Abschreibungen +/- Veränderung der Rückstellungen = ${eur(ju)} + ${eur(ab)} ${rs>=0?'+':'-'} ${eur(Math.abs(rs))} = ${eur(cf)}. Dynamischer Verschuldungsgrad = FK / Cash-Flow = ${fmt(fk/cf,2)} Jahre.`}}},
+lev0:{t:'Leverage-Effekt: Aufgabe II (Klausurart)',mk(){
+ return{text:'Das Verhältnis Fremdkapital zu Eigenkapital beträgt 2 : 1. Der Fremdkapitalzins liegt bei 7%, die Gesamtkapitalrendite bei 9%. Berechne die Eigenkapitalrendite. Danach steigt der Fremdkapitalzins auf 10%, die Rendite bleibt bei 9%. Berechne die Eigenkapitalrendite erneut. Prozentwerte ohne Zeichen.',
+ f:[['EK-Rendite bei i = 7% (%)',13,0.05],['EK-Rendite bei i = 10% (%)',7,0.05]],
+ ex:'r_e = 9% + 2 × (9% - 7%) = 13%, positiver Leverage-Effekt. Bei i = 10%: r_e = 9% + 2 × (9% - 10%) = 7%, negativer Leverage-Effekt (die EK-Rendite liegt unter der Gesamtkapitalrendite).'}}},
+lev:{t:'Leverage-Effekt (neue Zahlen)',mk(){
+ const v=pick([0.5,1,1.5,2,3]),r=pick([6,8,9,10,12]),i1=pick([3,4,5,6]),i2=r+pick([1,2,3]);
+ const re=(i)=>r+v*(r-i);
+ const vs=v===0.5?'1 : 2':(Number.isInteger(v)?v+' : 1':fmt(v,1)+' : 1');
+ return{text:`Das Verhältnis Fremdkapital zu Eigenkapital beträgt ${vs}. Die Gesamtkapitalrendite liegt bei ${r}%. Der Fremdkapitalzins beträgt zunächst ${i1}%, später steigt er auf ${i2}%. Berechne die Eigenkapitalrendite (Prozent ohne Zeichen).`,
+ f:[['EK-Rendite bei i = '+i1+'% (%)',re(i1),0.05],['EK-Rendite bei i = '+i2+'% (%)',re(i2),0.05],['Differenz zur Gesamtkapitalrendite bei i = '+i2+'% (Prozentpunkte, mit Vorzeichen)',re(i2)-r,0.05]],
+ ex:`r_e = r + (FK/EK) × (r - i). Bei ${i1}%: ${r} + ${v} × (${r} - ${i1}) = ${fmt(re(i1),2)}%, positiver Leverage-Effekt. Bei ${i2}%: ${r} + ${v} × (${r} - ${i2}) = ${fmt(re(i2),2)}%, negativer Leverage-Effekt (EK-Rendite liegt ${fmt(Math.abs(re(i2)-r),2)} Punkte unter der Gesamtkapitalrendite).`}}},
+lev3:{t:'Leverage-Effekt mit Beträgen (Herleitung)',mk(){
+ const ek=pick([100000,200000,250000,300000]),fk=ek*pick([1,2,3]),r=pick([8,9,10,12]),i=pick([4,5,6,7]);
+ const gv=(ek+fk)*r/100,z=fk*i/100,g=gv-z;
+ return{text:`Ein Unternehmen hat ${eur(ek)} Eigenkapital und ${eur(fk)} Fremdkapital. Die Gesamtkapitalrendite beträgt ${r}%, der Fremdkapitalzins ${i}%. Berechne Gewinn vor Zinsen, Zinsen, Gewinn nach Zinsen und die Eigenkapitalrendite (Prozent ohne Zeichen).`,
+ f:[['Gewinn vor Zinsen (€)',gv,1],['Zinsen (€)',z,1],['Gewinn nach Zinsen (€)',g,1],['EK-Rendite (%)',g/ek*100,0.05]],
+ ex:`Gewinn vor Zinsen = (EK + FK) × r = ${eur(ek+fk)} × ${r}% = ${eur(gv)}. Zinsen = FK × i = ${eur(z)}. Gewinn nach Zinsen = ${eur(g)}. EK-Rendite = ${eur(g)} / ${eur(ek)} = ${fmt(g/ek*100,2)}%. Kontrolle mit der Formel: ${r} + ${fk/ek} × (${r} - ${i}) = ${fmt(r+fk/ek*(r-i),2)}%.`}}},
+dar:{t:'Darlehensarten: Zinsen und Raten',mk(){
+ const K=pick([50000,100000,200000]),i=pick([4,5,6,8,10]),n=pick([4,5]);
+ const zEnd=K*i/100*n,zRat=K*i/100*(n+1)/2,t=K/n,r1=t+K*i/100;
+ return{text:`Ein Darlehen über ${eur(K)} läuft ${n} Jahre bei ${i}% Zinsen p.a. Berechne die Zinsen und Raten für das endfällige Darlehen und das Ratendarlehen.`,
+ f:[['Zinsen gesamt, endfällig (€)',zEnd,1],['Zinsen gesamt, Ratendarlehen (€)',zRat,1],['Jährliche Tilgung beim Ratendarlehen (€)',t,1],['Gesamtrate im 1. Jahr, Ratendarlehen (€)',r1,1]],
+ ex:`Endfällig: ${eur(K)} × ${i}% × ${n} = ${eur(zEnd)}. Ratendarlehen: Tilgung ${eur(K)} / ${n} = ${eur(t)}. Zinsen 1. Jahr ${eur(K*i/100)}, danach sinkend, insgesamt ${eur(zRat)}. Rate im 1. Jahr = ${eur(t)} + ${eur(K*i/100)} = ${eur(r1)}. Das Ratendarlehen ist am günstigsten, das endfällige am teuersten.`}}},
+paul:{t:'Paul-Beispiel und erwarteter Ausfall',mk(){
+ const K=pick([5000,10000,20000]),i=pick([8,10,12]),m=pick([3,6,9]),pd=pick([2,3,5,10]);
+ const ertrag=K*i/100*m/12,aus=K*pd/100;
+ return{text:`Paul braucht ${eur(K)} für ${m} Monate und zahlt ${i}% Zinsen p.a. Die Ausfallwahrscheinlichkeit schätzt du auf ${pd}%. Berechne den Zinsertrag, den erwarteten Ausfall und den Zinsertrag abzüglich erwartetem Ausfall.`,
+ f:[['Zinsertrag (€)',ertrag,0.5],['Erwarteter Ausfall (€)',aus,0.5],['Zinsertrag minus erwarteter Ausfall (€)',ertrag-aus,0.5]],
+ ex:`Zinsertrag = ${eur(K)} × ${i}% × ${m}/12 = ${eur(ertrag)}. Erwarteter Ausfall = Ausfallwahrscheinlichkeit × Volumen = ${pd}% × ${eur(K)} = ${eur(aus)}. Differenz ${eur(ertrag-aus)}. Antwort an Paul: erst Bonität prüfen und Sicherheiten verlangen, sonst Blankokredit.`}}},
+fact:{t:'Factoring: Kosten und Auszahlung',mk(){
+ const R=pick([50000,100000,200000]),dk=pick([0.2,0.3,0.5]),ds=pick([0.5,1,1.5,2.5]),vq=pick([80,90]);
+ const g1=R*dk/100,g2=R*ds/100;
+ return{text:`Ein Unternehmen verkauft Forderungen über ${eur(R)} an einen Factor. Delkredere-Gebühr ${fmt(dk,1)}%, Dienstleistungsgebühr ${fmt(ds,1)}% der Rechnungsbeträge. Der Factor zahlt sofort ${vq}% der Forderungen aus. Zinsen bleiben unberücksichtigt.`,
+ f:[['Delkredere-Gebühr (€)',g1,0.5],['Dienstleistungsgebühr (€)',g2,0.5],['Gebühren gesamt (€)',g1+g2,0.5],['Sofortige Auszahlung (€)',R*vq/100,0.5]],
+ ex:`Delkredere = ${eur(R)} × ${fmt(dk,1)}% = ${eur(g1)} (Übernahme des Ausfallrisikos). Dienstleistung = ${eur(R)} × ${fmt(ds,1)}% = ${eur(g2)}. Sofortauszahlung = ${vq}% von ${eur(R)}.`}}},
+kw:{t:'Kapitalwert (neue Zahlen)',mk(){
+ const i=pick([6,8,10]),A=pick([80000,100000,120000]),n=pick([3,4]);
+ const fl=[];for(let t=0;t<n;t++)fl.push(pick([20000,30000,40000,50000]));
+ let pv=0;const rows=fl.map((x,t)=>{const f=1/Math.pow(1+i/100,t+1);pv+=x*f;return `Jahr ${t+1}: ${eur(x)} × ${fmt(f,6)}`});
+ return{text:`Eine Anschaffung kostet ${eur(A)}. Erwartete Einzahlungsüberschüsse: ${fl.map((x,t)=>'Jahr '+(t+1)+': '+eur(x)).join(', ')}. Kalkulationszins ${i}%. Berechne die Summe der Barwerte und den Kapitalwert.`,
+ f:[['Summe der Barwerte (€)',pv,5],['Kapitalwert (€)',pv-A,5]],
+ ex:`Barwerte: ${rows.join('; ')}. Summe ${eur(pv)}. Kapitalwert = ${eur(pv)} - ${eur(A)} = ${eur(pv-A)}. ${pv-A>0?'Positiv, die Investition ist vorteilhaft.':'Negativ, die Investition ist nicht vorteilhaft.'}`}}},
+stat:{t:'Statische Investitionsrechnung (Kostenvergleich)',mk(){
+ const A=pick([400000,600000,850000]),RW=pick([0,50000,100000]),n=pick([5,6,8]),i=pick([8,10]),fix=pick([40000,60000,80000]),m=pick([9000,10000]),vk=pick([20,25,30]);
+ const ab=(A-RW)/n,kap=(A+RW)/2,zi=kap*i/100,vr=vk*m,ges=ab+zi+fix+vr;
+ return{text:`Eine Maschine kostet ${eur(A)}, Restwert ${eur(RW)}, Nutzungsdauer ${n} Jahre, Zinssatz ${i}%. Sonstige Fixkosten ${eur(fix)} p.a., variable Kosten ${vk} € pro Stück bei ${fmt(m,0)} Stück p.a. Berechne die Kosten pro Jahr.`,
+ f:[['Kalkulatorische Abschreibung (€)',ab,1],['Durchschnittlich gebundenes Kapital (€)',kap,1],['Kalkulatorische Zinsen (€)',zi,1],['Gesamtkosten pro Jahr (€)',ges,1]],
+ ex:`Abschreibung = (A - RW) / n = ${eur(ab)}. Gebundenes Kapital = (A + RW) / 2 = ${eur(kap)}. Zinsen = ${i}% × ${eur(kap)} = ${eur(zi)}. Variable Kosten = ${vk} × ${fmt(m,0)} = ${eur(vr)}. Gesamtkosten = ${eur(ab)} + ${eur(zi)} + ${eur(fix)} + ${eur(vr)} = ${eur(ges)}. Entscheidungsregel Kostenvergleich: die Alternative mit den geringsten Kosten.`}}}
+};
+
+const IRWD={SUM,CARDS,HIDE,QUIZ,GEN,TABS,COL,LATE,EXN,GEW,TEX,SCOL};
+const FIND={SUM:FIN_SUM,CARDS:FIN_CARDS,HIDE:FIN_HIDE,QUIZ:FIN_QUIZ,GEN:FIN_GEN,TABS:FIN_TABS,COL:FIN_COL,LATE:FIN_LATE,EXN:{},GEW:FIN_GEW,TEX:FIN_TEX,SCOL:FIN_SCOL};
+let FSUB=null;
+function useData(m){const x=m==='fin'?FIND:IRWD;SUM=x.SUM;CARDS=x.CARDS;HIDE=x.HIDE;QUIZ=x.QUIZ;GEN=x.GEN;TABS=x.TABS;COL=x.COL;LATE=x.LATE;EXN=x.EXN;GEW=x.GEW;TEX=x.TEX;SCOL=x.SCOL}
+function finStart(){
+  $('#main').innerHTML=`${einschaetzung()}${tracker()}<div class="card"><h2>Was dein Dozent als wichtig markiert hat</h2><p class="small">Klausur: 45 Minuten, 1 Punkt = 1 Minute. Nur Folien mit Stern sind relevant.</p><ol>
+  <li>${R('Leverage-Effekt')} (extrem wichtig, kommt in der Klausur): Formel rechnen, positiv und negativ erklären. <button class="btn sec" onclick="go('ueb')">Üben</button></li>
+  <li>${R('Kennzahlen')}: EK-Quote, FK-Quote, Verschuldungsgrad, Liquiditätsgrade, Anlagendeckungsgrad, Becker gegen Schreiner.</li>
+  <li>${R('Bonität und Sicherheiten')} (sicher eine Frage) und das Paul-Beispiel.</li>
+  <li>${R('Darlehensarten')} und Instrumente: beschreiben und abgrenzen können.</li>
+  <li>Wichtig: Spannungsfeld Liquidität, Rentabilität, Risiko, Insolvenz, Finanzplanung (nur definieren), Aktie und bilanziertes EK der AG, Cash-Flow, optimale Kapitalstruktur.</li>
+  <li>Mittel: Factoring, Avalkredit, Leasing. Gering: Investitionsrechnung (Entscheidungsregeln). Nicht nötig: Bezugsrechte, Annuität rechnen, Covenants.</li></ol>
+  <p class="note">Bei diesem Modul ist die Selbsteinschätzung grob, weil der Dozent keine Probeklausur herausgegeben hat. Karten, Quiz und Übungen zählen für deinen Stand.</p></div>`;
+}
+function finLernen(){
+  $('#main').innerHTML=`<div class="card small">Tippe ein Thema an. <span class="tag r">PRIO</span> = von deinem Dozenten als besonders wichtig markiert.</div>`+SUM.map((s,i)=>`<details style="--c:${SCOL[i%SCOL.length]}"><summary>${s.p===1?'<span class="tag r">PRIO</span>':'<span class="tag b">2</span>'}${s.t} <span class="small">(${s.f})</span></summary><div class="body">${s.h}</div></details>`).join('');
+}
 
 /* ---------- Start ---------- */
 const h=(location.hash||'').replace('#','');
-if(PROF&&MOD==='irw')go(TABS.some(t=>t[0]===h)?h:'start');else if(PROF&&MOD==='fin')finModule();else if(PROF)fachWahl();else profilWahl();
+if(PROF&&MOD==='irw')go(TABS.some(t=>t[0]===h)?h:'start');else if(PROF&&MOD==='fin'){if(FIN_TABS.some(t=>t[0]===h)){FSUB='fi';go(h)}else finModule()}else if(PROF)fachWahl();else profilWahl();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 syncInit();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
