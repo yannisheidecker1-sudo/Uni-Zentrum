@@ -611,20 +611,57 @@ function addProfile(){const n=($('#np').value||'').trim();if(!n)return;let id=n.
 function fachWahl(){
   if(!PROF){profilWahl();return}
   $('#nav').innerHTML='';
-  $('#main').innerHTML=`<div class="card"><h2>Was möchtest du lernen?</h2><p class="small">Profil: <b>${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</b>. Jedes Fach hat seinen eigenen Fortschritt.</p><div class="menu">${MODS.map(m=>`<button class="mi" onclick="setMod('${m[0]}')"><i>${m[2]}</i><b>${m[1]}</b><span>${m[3]}</span></button>`).join('')}</div></div>
+  $('#main').innerHTML=`<div class="card"><h2>Was möchtest du lernen?</h2><p class="small">Profil: <b>${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</b>. Jedes Fach hat seinen eigenen Fortschritt.</p><div class="menu">${MODS.map(m=>`<button class="mi" onclick="setMod('${m[0]}')"><i>${m[2]}</i><b>${m[1]}</b><span>${m[3]}</span></button>`).join('')}<button class="mi" onclick="notenView()"><i>🎓</i><b>Noten und Notenschnitt</b><span>Alle Semester, Credit Points</span></button></div></div>
   <div class="card"><h3>💾 Sicherung</h3><p class="small">${bkInfo()}</p><button class="btn sec" onclick="sicherung()">Sicherungstext erstellen oder einlesen</button></div>`;
   heroSet();window.scrollTo(0,0);
 }
 function setMod(m){MOD=m;try{localStorage.setItem('lh_mod',m)}catch(e){}showLate=store.get('late',true);heroSet();if(m==='irw')go('start');else finModule()}
-function finModule(){
+function finModule(sub){
   $('#nav').innerHTML='';
-  $('#main').innerHTML=`<div class="card"><h2>Steuern und Finanzierung</h2><p>Dieses Fach ist angelegt, aber noch leer. Schick mir deine Folien und Mitschriften (die Folien mit pinkem Stern sind klausurrelevant), dann baue ich Karteikarten, Quiz und Übungen im gleichen Aufbau wie bei Internes Rechnungswesen ein. Dein Fortschritt hier bleibt dann von Anfang an gespeichert.</p><button class="btn sec" onclick="fachWahl()">Zurück zur Fachauswahl</button></div>`;
-  heroSet();
+  if(!sub){
+    $('#main').innerHTML=`<div class="card"><h2>Steuern und Finanzierung</h2><p class="small">Die beiden Bereiche haben verschiedene Dozenten. Wähle einen Bereich.</p><div class="menu"><button class="mi" onclick="finModule('fi')"><i>💶</i><b>Finanzierung</b><span>Karten, Quiz, Übungen</span></button><button class="mi" onclick="finModule('st')"><i>🧾</i><b>Steuern</b><span>Karten, Quiz, Übungen</span></button></div></div>`;
+  }else{
+    const n=sub==='fi'?'Finanzierung':'Steuern';
+    $('#main').innerHTML=`<div class="card"><h2>${n}</h2><p>Dieser Bereich ist angelegt, aber noch leer. Schick mir die Folien und Mitschriften dazu (bei Finanzierung die Folien mit pinkem Stern) direkt in diesem Chat. Dann baue ich Karteikarten, Quiz und Übungen im gleichen Aufbau wie bei Internes Rechnungswesen ein. Dein Fortschritt wird von Anfang an gespeichert.</p><div class="row"><button class="btn sec" onclick="finModule()">Zurück</button><button class="btn sec" onclick="fachWahl()">Fachauswahl</button></div></div>`;
+  }
+  heroSet();window.scrollTo(0,0);
+}
+/* ---------- Noten ---------- */
+const nKey=()=>'lh_n_'+PROF;
+function nGet(){try{const v=JSON.parse(localStorage.getItem(nKey()));if(v&&Array.isArray(v.sems))return v}catch(e){}return {sems:[1,2,3].map(i=>({id:'s'+i,name:i+'. Semester',inc:true,subs:[]}))}}
+function nSet(d){try{localStorage.setItem(nKey(),JSON.stringify(d))}catch(e){}}
+const nId=()=>'x'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+function nNum(v){const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?null:x}
+const nFmt=x=>x===null?'–':x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function nCalc(subs){let sw=0,sc=0,sg=0,n=0;subs.forEach(f=>{const g=nNum(f.g),c=nNum(f.cp);if(f.inc!==false&&g!==null&&g>=1&&g<=5){sg+=g;n++;if(c!==null&&c>0){sw+=g*c;sc+=c}}});return{w:sc?sw/sc:null,u:n?sg/n:null,cp:sc,n}}
+function notenView(){
+  if(!PROF){profilWahl();return}
+  $('#nav').innerHTML='';const d=nGet();
+  const all=[];d.sems.forEach(se=>{if(se.inc!==false)se.subs.forEach(f=>all.push(f))});
+  const css='padding:9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;width:100%';
+  $('#main').innerHTML=`<div class="card"><h2>🎓 Noten von ${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</h2><div id="nsum"></div><p class="small">Mit dem Haken bei einem Fach oder Semester legst du fest, ob es in den Schnitt zählt. Der Schnitt nach Credit Points gewichtet jede Note mit ihren CP. Der einfache Schnitt zählt jede Note gleich. Alles wird automatisch gespeichert.</p></div>
+  ${d.sems.map((se,si)=>`<div class="card"><div class="row" style="align-items:center;justify-content:space-between"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-sc="${si}" ${se.inc!==false?'checked':''}><b>${se.name}</b></label><button class="btn sec" data-sd="${si}">Semester löschen</button></div><div class="small" id="ns${si}"></div>
+  ${se.subs.map((f,fi)=>`<div style="border-top:1px solid var(--bd);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><input style="${css};flex:1 1 100%" data-f="n" data-s="${si}" data-i="${fi}" placeholder="Fach" value="${(f.n||'').replace(/"/g,'&quot;')}"><input style="${css};flex:1 1 90px" inputmode="decimal" data-f="cp" data-s="${si}" data-i="${fi}" placeholder="CP" value="${f.cp||''}"><input style="${css};flex:1 1 90px" inputmode="decimal" data-f="g" data-s="${si}" data-i="${fi}" placeholder="Note" value="${f.g||''}"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-fc="${si}-${fi}" ${f.inc!==false?'checked':''}>zählt</label><button class="btn sec" data-fd="${si}-${fi}">✕</button></div>`).join('')}
+  <div class="row" style="margin-top:8px"><button class="btn sec" data-fa="${si}">+ Fach hinzufügen</button></div></div>`).join('')}
+  <div class="card"><div class="row"><input id="nsn" placeholder="Name, z.B. 4. Semester" style="${css};flex:1 1 160px;width:auto"><button class="btn" id="nsa">+ Semester</button></div><div class="row" style="margin-top:8px"><button class="btn sec" onclick="fachWahl()">Zurück</button></div></div>`;
+  const upd=()=>{const t=nCalc(all.length?all:[]);const a=[];d.sems.forEach(se=>{if(se.inc!==false)se.subs.forEach(f=>a.push(f))});const c=nCalc(a);
+    $('#nsum').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0"><div class="card" style="flex:1 1 150px;margin:0;text-align:center"><div class="small">Nach Credit Points gewichtet</div><div style="font-size:30px;font-weight:800">${nFmt(c.w)}</div><div class="small">${c.cp} CP</div></div><div class="card" style="flex:1 1 150px;margin:0;text-align:center"><div class="small">Einfacher Schnitt (ohne CP)</div><div style="font-size:30px;font-weight:800">${nFmt(c.u)}</div><div class="small">${c.n} Fächer</div></div></div>`;
+    d.sems.forEach((se,si)=>{const e=$('#ns'+si),r=nCalc(se.subs);if(e)e.textContent='Semester: gewichtet '+nFmt(r.w)+' · einfach '+nFmt(r.u)+' · '+r.cp+' CP'+(se.inc===false?' (zählt nicht im Gesamtschnitt)':'')})};
+  const refresh=()=>{all.length=0;d.sems.forEach(se=>{if(se.inc!==false)se.subs.forEach(f=>all.push(f))});upd()};
+  upd();
+  document.querySelectorAll('[data-f]').forEach(el=>el.oninput=()=>{d.sems[+el.dataset.s].subs[+el.dataset.i][el.dataset.f]=el.value;nSet(d);refresh()});
+  document.querySelectorAll('[data-fc]').forEach(el=>el.onchange=()=>{const [a,b]=el.dataset.fc.split('-').map(Number);d.sems[a].subs[b].inc=el.checked;nSet(d);refresh()});
+  document.querySelectorAll('[data-sc]').forEach(el=>el.onchange=()=>{d.sems[+el.dataset.sc].inc=el.checked;nSet(d);refresh()});
+  document.querySelectorAll('[data-fa]').forEach(el=>el.onclick=()=>{d.sems[+el.dataset.fa].subs.push({id:nId(),n:'',cp:'',g:'',inc:true});nSet(d);notenView()});
+  document.querySelectorAll('[data-fd]').forEach(el=>el.onclick=()=>{const [a,b]=el.dataset.fd.split('-').map(Number);if(confirm('Dieses Fach löschen?')){d.sems[a].subs.splice(b,1);nSet(d);notenView()}});
+  document.querySelectorAll('[data-sd]').forEach(el=>el.onclick=()=>{const i=+el.dataset.sd;if(confirm('Ganzes Semester mit allen Fächern löschen?')&&confirm('Wirklich löschen?')){d.sems.splice(i,1);nSet(d);notenView()}});
+  $('#nsa').onclick=()=>{const n=($('#nsn').value||'').trim()||(d.sems.length+1)+'. Semester';d.sems.push({id:nId(),name:n,inc:true,subs:[]});nSet(d);notenView()};
+  heroSet();$('#h1').textContent='Noten';window.scrollTo(0,0);
 }
 function toTxt(o){return 'LERNAPP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function fromTxt(t){t=(t||'').trim();const i=t.indexOf('LERNAPP1:');if(i<0)throw 0;return JSON.parse(decodeURIComponent(escape(atob(t.slice(i+9).replace(/\s+/g,'')))))}
 function allData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(irw_|fin_|lh_)/.test(k)&&k!=='lh_lastbackup')o[k]=localStorage.getItem(k)}return o}
-function mergeVal(k,a,b){try{const x=JSON.parse(a),y=JSON.parse(b);if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(/_quizstats$|^irw_quizstats$|^fin_quizstats$/.test(k))return JSON.stringify((x.t||0)>(y.t||0)?x:y);if(/ex$/.test(k)){const o=Object.assign({},x);Object.keys(y).forEach(i=>{if(!o[i]||(y[i].t||0)>=(o[i].t||0))o[i]=y[i]});return JSON.stringify(o)}return JSON.stringify(Object.assign({},x,y))}}catch(e){}return b}
+function mergeVal(k,a,b){try{const x=JSON.parse(a),y=JSON.parse(b);if(/^lh_n_/.test(k)&&x&&y&&x.sems&&y.sems){const o=x.sems.slice();y.sems.forEach(ys=>{const xs=o.find(q=>q.id===ys.id);if(!xs)o.push(ys);else{ys.subs.forEach(yf=>{if(!xs.subs.some(q=>q.id===yf.id))xs.subs.push(yf)})}});return JSON.stringify({sems:o})}if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(/_quizstats$|^irw_quizstats$|^fin_quizstats$/.test(k))return JSON.stringify((x.t||0)>(y.t||0)?x:y);if(/ex$/.test(k)){const o=Object.assign({},x);Object.keys(y).forEach(i=>{if(!o[i]||(y[i].t||0)>=(o[i].t||0))o[i]=y[i]});return JSON.stringify(o)}return JSON.stringify(Object.assign({},x,y))}}catch(e){}return b}
 function sicherung(){
   $('#nav').innerHTML='';const txt=toTxt(allData());
   $('#main').innerHTML=`<div class="card"><h2>💾 Sicherung</h2><p class="small">So geht dein Fortschritt nie verloren: Kopiere den Text und speichere ihn in der Notizen-App, in einer Mail an dich selbst oder in einer Datei. Wenn der Fortschritt mal weg ist, fügst du den Text unten wieder ein.</p>
@@ -639,7 +676,7 @@ function sicherung(){
   $('#br').onclick=()=>{try{const o=fromTxt($('#bi').value);let n=0;Object.keys(o).forEach(k=>{if(!/^(irw_|fin_|lh_)/.test(k)||k==='lh_lastbackup')return;const cur=localStorage.getItem(k);localStorage.setItem(k,cur===null?o[k]:mergeVal(k,cur,o[k]));n++});try{const v=JSON.parse(localStorage.getItem('lh_profiles'));if(Array.isArray(v)&&v.length)PROFS=v}catch(e){}$('#bq').innerHTML='<b style="color:#16a34a">✅ '+n+' Einträge wiederhergestellt.</b> Du siehst deinen Fortschritt jetzt in der App.';showLate=store.get('late',true)}catch(e){$('#bq').innerHTML='<b style="color:#dc2626">❌ Der Text konnte nicht gelesen werden. Bitte komplett kopieren, inklusive "LERNAPP1:" am Anfang.</b>'}};
   heroSet();window.scrollTo(0,0);
 }
-function setProf(id){PROF=id;try{localStorage.setItem('irw_profile',id)}catch(e){}if(MOD){showLate=store.get('late',true);heroSet();if(MOD==='irw')go('start');else finModule()}else fachWahl()}
+function setProf(id){PROF=id;try{localStorage.setItem('irw_profile',id)}catch(e){}if(!MOD){MOD='irw';try{localStorage.setItem('lh_mod','irw')}catch(e){}}showLate=store.get('late',true);heroSet();if(MOD==='irw')go('start');else finModule()}
 function nav(){heroSet();$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-t="${t[0]}"><i>${t[2]}</i>${t[1]}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
 function go(t){if(!PROF){profilWahl();return}if(MOD!=='irw'){fachWahl();return}cur=t;nav();({start,lernen,karten,ueb,quiz,kurven})[t]();window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
 
