@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernbegleiter</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lernen"><meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#18202f;--mu:#64708a;--bd:#e3e8f2;--ac:#4f46e5;--ac2:#06b6d4;--acs:#eef0ff;--red:#e11d48;--rds:#ffe8ed;--ok:#059669;--oks:#dcfce9;--bl:#2563eb;--wa:#b45309;--was:#fff4de;--sh:0 4px 18px rgba(30,41,90,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d111c;--card:#171d2b;--tx:#e9edf7;--mu:#97a3bd;--bd:#26304a;--ac:#8b93ff;--ac2:#4fd1e8;--acs:#222a4d;--red:#ff6b86;--rds:#3b1a26;--ok:#4ade9b;--oks:#13352a;--bl:#79a8ff;--wa:#ffb454;--was:#3a2d14;--sh:0 4px 18px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.hero{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#06b6d4 130%);color:#fff;padding:22px 18px 38px;border-radius:0 0 28px 28px;box-shadow:var(--sh)}
+.hero .in{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+h1{font-size:26px;line-height:1.15;margin:4px 0 4px;font-weight:800}
+.sub{opacity:.9;font-size:14px}
+.cdb{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:10px 16px;text-align:center;min-width:84px}
+.cdb b{display:block;font-size:30px;line-height:1}.cdb span{font-size:12px;opacity:.9}
+main{max-width:980px;margin:-22px auto 0;padding:0 14px 110px;position:relative}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--bd)}
+nav .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+nav button{border:0;background:transparent;color:var(--mu);padding:6px 2px;border-radius:12px;font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:.15s}
+nav button i{font-style:normal;font-size:20px;line-height:1.1}
+nav button.on{background:var(--acs);color:var(--ac);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh)}
+h2{font-size:19px;margin:0 0 8px;font-weight:800}h3{font-size:15px;margin:16px 0 6px;font-weight:700}
+.k{background:var(--rds);color:var(--red);border-radius:6px;padding:1px 6px;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:middle;letter-spacing:.03em}
+.tag.r{background:var(--red);color:#fff}.tag.b{background:var(--acs);color:var(--ac)}.tag.n{background:var(--was);color:var(--wa)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:8px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
+tr:last-child td,tr:last-child th{border-bottom:0}th:last-child,td:last-child{border-right:0}
+th{background:var(--acs);color:var(--ac);font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.btn{border:0;background:linear-gradient(135deg,var(--ac),#7c3aed);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;margin:4px 6px 4px 0;box-shadow:0 3px 10px rgba(79,70,229,.3);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--acs);color:var(--ac);box-shadow:none}
+.btn.ok{background:linear-gradient(135deg,#059669,#10b981)}.btn.no{background:linear-gradient(135deg,#e11d48,#f43f5e)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 11px}
+input.f{width:130px}input.f.good{border-color:var(--ok);background:var(--oks)}input.f.bad{border-color:var(--red);background:var(--rds)}
+details{border:1px solid var(--bd);border-left:6px solid var(--c,var(--ac));border-radius:14px;margin-bottom:10px;background:var(--card);box-shadow:var(--sh)}
+summary{cursor:pointer;padding:13px 14px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";float:right;color:var(--mu)}details[open] summary:after{content:"－"}
+details>.body{padding:0 18px 14px}
+.scene{perspective:1200px;margin:10px 0}
+.inner{position:relative;min-height:240px;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;cursor:pointer}
+.inner.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--sh);overflow:auto}
+.face.front{background:var(--card);border:2px solid var(--c,var(--ac));font-size:20px;font-weight:600;text-align:center;align-items:center}
+.face.backf{background:linear-gradient(160deg,var(--c,var(--ac)),#312e81);color:#fff;transform:rotateY(180deg);font-size:17px}
+.face .ft{position:absolute;top:12px;left:16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.bar{height:10px;background:var(--bd);border-radius:8px;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#34d399);border-radius:8px;transition:width .4s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.good{background:var(--oks);border-color:var(--ok)}.opt.bad{background:var(--rds);border-color:var(--red)}
+.expl{background:var(--acs);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cv{border:1px solid var(--bd);border-radius:16px;padding:10px;background:var(--card);box-shadow:var(--sh)}
+.cv svg{width:100%;height:auto;color:var(--tx)}
+.small{font-size:13px;color:var(--mu)}
+.note{background:var(--was);border-left:4px solid var(--wa);padding:10px 14px;border-radius:10px;margin:10px 0;font-size:14px}
+.chipt{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--c,var(--ac));color:#fff}
+.pchip{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.pt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd);cursor:pointer}.pt input{margin-top:4px;width:18px;height:18px}
+.trow{margin:8px 0}.trow .tl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}.trow2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:26px;line-height:1.1;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--mu)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mi{border:0;text-align:left;padding:14px;border-radius:16px;background:var(--acs);color:var(--tx);font:inherit;cursor:pointer;transition:.15s}
+.mi:hover{transform:translateY(-2px)}.mi i{font-style:normal;font-size:22px;display:block}.mi b{display:block;font-size:14px;margin-top:2px}.mi span{font-size:12px;color:var(--mu)}
+.chk{display:grid;grid-template-columns:1fr repeat(8,34px);gap:2px;align-items:center;font-size:13px;min-width:560px}
+.chk .h{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;height:78px;color:var(--mu)}
+.chk label{text-align:center}.chk .good{background:var(--oks);border-radius:6px}.chk .bad{background:var(--rds);border-radius:6px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in"><div><div class="eyebrow">THM StudiumPlus · 3. Semester</div><h1 id="h1">Lernbegleiter</h1><div class="sub" id="hsub">Dein Lernbegleiter</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="pchip" id="pf" onclick="profilWahl()">👤 Profil</button><button class="pchip" id="fb" onclick="fachWahl()">📚 Fach</button></div></div></div>
+<main id="main"></main>
+<nav><div class="in" id="nav"></div></nav>
+
+<script>
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+let PROFS=(()=>{try{const v=JSON.parse(localStorage.getItem('lh_profiles'));if(Array.isArray(v)&&v.length)return v}catch(e){}return [['yannis','Yannis','🧑‍🎓'],['basti','Basti','🧑‍💻'],['gast','Gast','👤']]})();
+let MOD=null;try{MOD=localStorage.getItem('lh_mod')}catch(e){}
+if(MOD!=='irw'&&MOD!=='fin')MOD=null;
+const MODS=[['irw','Internes Rechnungswesen','📊','Dozent Donges · Klausur 15.12.2026'],['fin','Steuern und Finanzierung','💶','Finanzierung und Steuern']];
+let PROF=null;try{PROF=localStorage.getItem('irw_profile')}catch(e){}
+if(!PROFS.some(x=>x[0]===PROF))PROF=null;
+const pre=()=>(MOD==='fin'?'fin_':'irw_')+(PROF&&PROF!=='yannis'?PROF+'_':'');
+const store={get(k,d){try{const v=localStorage.getItem(pre()+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(pre()+k,JSON.stringify(v))}catch(e){}try{SYNC.push()}catch(e){}}};
+
+/* ---------- Online-Sicherung (zusätzlich zum Browser-Speicher) ---------- */
+const SYNC={col:null,ready:false,msg:'Sicherung wird verbunden ...',last:{},tm:null,busy:Promise.resolve()};
+const SKEYS=['known','qres','ex','quizstats','late','pt','exflag'];
+const ppre=id=>'irw_'+(id!=='yannis'?id+'_':'');
+function snapOf(id){const o={};SKEYS.forEach(k=>{try{const v=localStorage.getItem(ppre(id)+k);if(v)o[k]=JSON.parse(v)}catch(e){}});return o}
+function mergeState(a,b){const r={};
+  SKEYS.forEach(k=>{const x=a[k],y=b[k];
+    if(x===undefined&&y===undefined)return;
+    if(x===undefined){r[k]=y;return}if(y===undefined){r[k]=x;return}
+    if(k==='known'||k==='qres'||k==='exflag')r[k]=Object.assign({},y,x);
+    else if(k==='ex'){const o=Object.assign({},y);Object.keys(x).forEach(i=>{const m=o[i];if(!m||(x[i].t||0)>=(m.t||0))o[i]=x[i]});r[k]=o}
+    else if(k==='quizstats')r[k]=((x.t||0)>=(y.t||0))?x:y;
+    else r[k]=x});
+  return r}
+SYNC.push=function(){
+  if(!SYNC.ready||!SYNC.col||!PROF)return;
+  clearTimeout(SYNC.tm);
+  SYNC.tm=setTimeout(()=>{const id=PROF,js=JSON.stringify(snapOf(id));if(SYNC.last[id]===js)return;
+    SYNC.busy=SYNC.busy.then(()=>SYNC.col.doc('irw_'+id).set({json:js,t:Date.now()})).then(()=>{SYNC.last[id]=js;SYNC.msg='✅ Online gesichert ('+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+')'}).catch(()=>{SYNC.msg='⚠️ Online-Sicherung gerade nicht erreichbar'})},700)};
+async function syncInit(){
+  try{
+    if(typeof claude==='undefined'||!claude.use){SYNC.msg='Gespeichert in diesem Browser. Erstelle regelmäßig einen Sicherungstext.';return}
+    const to=new Promise(r=>setTimeout(()=>r(null),10000));
+    const db=await Promise.race([claude.use('db'),to]),user=await Promise.race([claude.use('user'),to]);
+    if(!db||!user){SYNC.msg='Nur im Browser gespeichert (Online-Sicherung nicht verfügbar)';return}
+    const uid=await user.id();if(!uid){SYNC.msg='Nur im Browser gespeichert (nicht angemeldet)';return}
+    const col=db.collection('data/users/'+uid);let changed=false;
+    for(const x of PROFS){const id=x[0],doc=col.doc('irw_'+id);
+      const sn=await doc.get();let rem={};if(sn.exists){try{rem=JSON.parse(sn.data().json)||{}}catch(e){rem={}}}
+      const loc=snapOf(id),m=mergeState(loc,rem),mj=JSON.stringify(m);
+      if(mj!==JSON.stringify(loc)){SKEYS.forEach(k=>{if(m[k]!==undefined){try{localStorage.setItem(ppre(id)+k,JSON.stringify(m[k]))}catch(e){}}});if(id===PROF)changed=true}
+      if(Object.keys(m).length&&mj!==JSON.stringify(rem))await doc.set({json:mj,t:Date.now()});
+      SYNC.last[id]=Object.keys(m).length?mj:JSON.stringify(rem)}
+    SYNC.col=col;SYNC.ready=true;SYNC.msg='✅ Online gesichert';
+    if(changed&&PROF){showLate=store.get('late',true);go(cur)}
+  }catch(e){SYNC.msg='⚠️ Online-Sicherung nicht erreichbar, Fortschritt liegt nur im Browser'}
+}
+const fmt=(n,d=2)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=(n,d=0)=>fmt(n,d)+' €';
+function parseNum(s){s=String(s).trim().replace(/\s|€|%/g,'');if(s==='')return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)}
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const R=t=>'<span class="k">'+t+'</span>';
+
+/* ---------- Zusammenfassung ---------- */
+const SUM=[
+{id:'s1',t:'1. Grundbegriffe',p:1,f:'Folien 9 bis 14',h:`
+<p><span class="tag r">KLAUSUR</span>Dozent: "7 bis 8 Vorgänge in der Klausur", genau wie die Übung zu den Geschäftsvorfällen. Buchungssätze werden nicht bewertet, nur die Zuordnung.</p>
+<table><tr><th>Paar</th><th>Bezugsgröße</th><th>Merkhilfe</th></tr>
+<tr><td><b>Einzahlung / Auszahlung</b></td><td>Zahlungsmittelbestand = Kasse + Bank</td><td>Steht <b>Kasse oder Bank</b> im Buchungssatz? Dann Ein- oder Auszahlung. Zahlung auf Ziel ist keine Zahlung, erst die Überweisung.</td></tr>
+<tr><td><b>Einnahme / Ausgabe</b></td><td>Geldvermögen = Zahlungsmittel + kurzfr. Forderungen − kurzfr. Verbindlichkeiten</td><td>Kauf auf Rechnung: Ausgabe, aber keine Auszahlung. Kauf bar: beides.</td></tr>
+<tr><td><b>Ertrag / Aufwand</b></td><td>Eigenkapital (Reinvermögen) ändert sich <b>aus eigener Kraft</b></td><td>Kauf eines Schreibtischs (Tausch Geld gegen Tisch) ist kein Aufwand, die Abschreibung schon.</td></tr>
+<tr><td><b>Leistung / Kosten</b></td><td>betriebsbezogene Erträge / Aufwendungen</td><td>Betriebsbezogen heißt: hat mit Beschaffung, Produktion oder Absatz zu tun.</td></tr></table>
+<h3>Eigenkapital und Gewinn</h3>
+<ul><li>Gewinn = Erhöhung des EK, Verlust = Reduktion des EK, <b>nur aus eigener Kraft</b>.</li>
+<li>Bilanzgleichung: AV + UV − FK = EK. Reinvermögen: AV + Vorräte + Geldvermögen − FK.</li>
+<li>Privateinlagen und Privatentnahmen sind <b>Privattransfers</b> (nicht aus eigener Kraft): sie verändern das EK, sind aber kein Ertrag und kein Aufwand.</li>
+<li>Leistungen / Kosten = Erträge / Aufwendungen − neutrale Erträge / Aufwendungen (unternehmensbezogen).</li></ul>`},
+{id:'s2',t:'2. Ergebnistabelle',p:1,f:'Folien 15 bis 19',h:`
+<p><span class="tag r">KLAUSURSCHWERPUNKT</span>Kommt als Rechenaufgabe, in der Klausur kürzer als die Sanitärkönig-Aufgabe.</p>
+<h3>Aufbau</h3>
+<div class="scroll"><table><tr><th colspan="3">Finanzbuchhaltung (extern)</th><th colspan="6">Kosten- und Leistungsrechnung (intern)</th></tr>
+<tr><td>Konto</td><td colspan="2"><b>RK1</b>: Aufwendungen | Erträge</td><td><b>RK2</b>: ntr. Aufw. | ntr. Erträge</td><td colspan="2">bet. Aufw. | verr. Kosten</td><td colspan="2">Kosten | Leistungen</td></tr>
+<tr><td></td><td colspan="2">Summe = Gesamtergebnis (Saldo GuV)</td><td>neutrales Ergebnis</td><td colspan="2">kalkulatorisches Ergebnis</td><td colspan="2">Betriebsergebnis</td></tr></table></div>
+<p>${R('Gesamtergebnis = neutrales Ergebnis + kalk. Ergebnis + Betriebsergebnis')}: beide Seiten <b>müssen gleich hoch sein</b> (Kontrolle!).</p>
+<h3>Vorgehen</h3>
+<ol><li>${R('Beschriftung übernehmen:')} erst alle Erträge (Aufwendungen frei lassen), dann alle Aufwendungen (Erträge frei lassen).</li>
+<li>${R('Bestandskonten weglassen')} (Anschaffungskosten gehören nicht in die Kostenspalte: die Maschine hat den Wert und macht mich nicht ärmer). Bestandsveränderung (BV) bleibt als Begriff drin.</li>
+<li>Pro Position eine Zeile, Saldo bilden = Gesamtergebnis.</li>
+<li>Prüfen: <b>Gehört es zu den Kernprozessen</b> (Beschaffung, Produktion, Absatz)? Nein: neutral (z.B. Verkauf alte Maschine, Wertpapiere, Dividende, Zinserträge, Mieterträge aus Wohnhaus, periodenfremde Posten, Reparatur Dach vermietete Halle). Ja: betrieblich.</li>
+<li>Betrieblich und <b>Grundkosten</b>: Aufwand direkt in die Spalte Kosten. Erträge aus Umsatz und Bestandsmehrung in Leistungen.</li>
+<li>Betrieblich mit <b>kalkulatorischem Wert</b>: bilanziellen Aufwand in bet. Aufw., kalk. Wert in verr. Kosten und in Kosten. Kalk. Ergebnis = verr. Kosten − bet. Aufw.</li>
+<li>Betriebsergebnis = Leistungen − Kosten. Gegenprobe machen.</li></ol>
+<h3>Grundkosten, Anderskosten, Zusatzkosten ${R('für Klausur unterscheiden können')}</h3>
+<table><tr><th>Art</th><th>Bedeutung</th><th>Beispiel (kalk. AfA)</th></tr>
+<tr><td><b>Grundkosten</b></td><td>Aufwand = Kosten</td><td>kalkulatorisch gleich viel abgeschrieben wie bilanziell</td></tr>
+<tr><td><b>Anderskosten</b></td><td>Aufwand ≠ Kosten (anderer Wert)</td><td>Buchhalter schreibt 700 € ab, Controller 750 €</td></tr>
+<tr><td><b>Zusatzkosten</b></td><td>Kosten ohne Aufwand</td><td>kalk. wird weiter abgeschrieben, obwohl bilanziell schon voll abgeschrieben</td></tr></table>
+<p class="small">Aus der Übung: Grund-, Anders- und Zusatzkosten gibt es nur im KLR-Bereich (immer betriebsbezogen).</p>`},
+{id:'s3',t:'3. Kalkulatorische Kosten',p:1,f:'Folien 20 bis 48',h:`
+<p><span class="tag r">KLAUSURSCHWERPUNKT</span>${R('Für Klausur alle kennen')} (Controller-Sicht). Ziel: realistischer, periodengerecht, vergleichbar (Benchmark). Prinzip: das Betriebsergebnis wird erst durch kalk. Werte <b>vergleichbar</b>, weil Schwankungen herausgerechnet werden.</p>
+<table><tr><th>Kostenart</th><th>Problem bei bilanziellem Wert</th><th>Lösung / Rechnung</th><th>Art</th></tr>
+<tr><td><b>kalk. Abschreibung</b></td><td>Bilanz-AfA schwankt (z.B. 28.000 dann 21.000), Ergebnis scheint besser</td><td>Wiederbeschaffungskosten statt Anschaffungskosten, gleichbleibende Beträge, reale Nutzung, nur betriebsnotwendiges Vermögen</td><td>Anders / Zusatz / Grund</td></tr>
+<tr><td><b>kalk. Zinsen</b></td><td>Nur FK-Zinsen werden gebucht, EK-Verzinsung fehlt (entgangene Anlage am Kapitalmarkt)</td><td>Zins auf <b>betriebsnotwendiges Kapital</b> mit langfristigem marktüblichem Satz</td><td>Anderskosten (Mischung EK/FK), Zusatz bei 100% EK, Grund nur bei 100% FK</td></tr>
+<tr><td><b>kalk. Miete</b></td><td>Nur angemietete Fläche kostet, eigene Fläche nicht</td><td>betriebsnotwendige Fläche × marktüblicher Mietsatz</td><td>Anders (Mischung), Zusatz bei 100% Eigentum</td></tr>
+<tr><td><b>kalk. Wagnisse</b></td><td>Schadensfälle treten sporadisch auf (<span class="k">schlechter Controller</span> bucht nur im Schadensjahr)</td><td>Durchschnittlicher Wert jede Periode als Rücklage für Schadensfälle. Einzelwagnisse: Anlage, Bestände, Produktion, Absatz, Forderung</td><td>Anderskosten</td></tr>
+<tr><td><b>Verrechnungspreise</b></td><td>Rohstoffpreise schwanken</td><td>Durchschnittspreise (aus Vergangenheit, Hochrechnung/Trendlinie, Marktwerte), regelmäßig prüfen. "Gleiche Preise für gleiche Güter"</td><td>Anders (bei schwankenden Preisen), Grund bei stabilen</td></tr>
+<tr><td><b>kalk. Unternehmerlohn</b></td><td>Kapitalgesellschaft (AG, GmbH) zahlt Gehalt, Personengesellschaft (KG, OHG) klassisch nicht</td><td>Gehalt einer vergleichbaren Position ansetzen</td><td>AG/GmbH: Grundkosten. KG/OHG: <b>Zusatzkosten</b></td></tr></table>
+<h3>Formeln</h3>
+<ul><li>Lineare AfA: Satz = 100% / Nutzungsdauer, Betrag = AK × Satz.</li>
+<li>Degressiv: Betrag = Restwert × Satz (Satz max. 2,5 × linear, max. 25%).</li>
+<li>Digital (nach Leistungseinheiten): Satz = AK / geplante Leistungseinheiten, Betrag = geleistete Einheiten × Satz.</li>
+<li><b>Betriebsnotwendiges Kapital</b> = AV (kalk. Restwerte, ohne Vermietetes) + UV (Mittelwerte, ohne Wertpapiere) − Abzugskapital (Lieferantenkredite, Kundenanzahlungen). Kalk. Zinsen = BNK × Zinssatz.</li>
+<li><b>Betriebsnotwendige Fläche</b> = Gesamtfläche − vermietete − privat/anderweitig genutzte. Kalk. Miete = Fläche × Mietsatz.</li></ul>
+<p class="small">Beispiel Folie 28: AV 8,3 Mio + UV 1,7 Mio = 10 Mio, minus Abzugskapital 30.000 = 9,97 Mio. Folie 33: 97.000 − 10.000 − 4.000 = 83.000 qm × 3,50 = 290.500 €.</p>
+<h3>Bilanzielle vs. kalkulatorische Abschreibung</h3>
+<table><tr><th>bilanziell</th><th>kalkulatorisch</th></tr><tr><td>gesamtes AV</td><td>nur betriebsnotwendiges Vermögen</td></tr><tr><td>Anschaffungskosten</td><td>(erhöhte) Wiederbeschaffungskosten</td></tr><tr><td>teils schwankende Beträge</td><td>gleichbleibende Beträge</td></tr><tr><td>Plannutzung</td><td>reale Nutzung</td></tr></table>
+<h3>Grund-, Anders-, Zusatzkosten: die typischen Fälle ${R('(aus den Mitschriften)')}</h3>
+<table><tr><th>Fall</th><th>Grundkosten</th><th>Anderskosten</th><th>Zusatzkosten</th></tr>
+<tr><td><b>AfA</b></td><td>bilanziell = kalkulatorisch (gleicher Betrag)</td><td>Beträge unterscheiden sich (Wiederbeschaffungswert statt Anschaffungskosten)</td><td>Anlage ist bilanziell voll abgeschrieben, wird aber weiter genutzt (Aufwand 0, Kosten &gt; 0)</td></tr>
+<tr><td><b>Zinsen</b></td><td>nur bei 100% Fremdkapital</td><td>Mischung aus EK und FK (Teil gebucht, Rest kalkulatorisch)</td><td>100% Eigenkapital (kein Zinsaufwand gebucht)</td></tr>
+<tr><td><b>Verrechnungspreise</b></td><td>Preise stabil, Buchwert = Verrechnungspreis</td><td>Preise schwanken, Durchschnittspreis weicht vom Buchwert ab</td><td>kommt nicht vor</td></tr></table>
+<h3>Auswertung der vollständigen Ergebnistabelle (Folie 49)</h3>
+<p>Neutraler Gewinn: Aktivitäten außerhalb der Kernprozesse. Kalk. Gewinn: kalk. Wertansätze waren höher als Aufwendungen, in die Preise einkalkuliert. Betriebsgewinn: alle eingerechneten Kosten wurden durch Leistungen überkompensiert.</p>`},
+{id:'s4',t:'4. Kostenartenrechnung',p:1,f:'Folien 50 bis 67',h:`
+<p><span class="tag r">SEHR KLAUSURRELEVANT</span>Dozent zu Folie 54: ${R('"geschenkt für die Klausur"')}. Frage: <i>"An welcher Stellschraube der Kosten kann man als Controller drehen?"</i></p>
+<h3>Vier Gliederungen der Kosten</h3>
+<table><tr><th>Ziel</th><th>Kriterium</th><th>Unterteilung</th></tr>
+<tr><td>Verbrauch kontrollieren</td><td>Verbrauchsart</td><td>Werkstoff, Personal, Dienstleistung, Abgaben, Umwelt</td></tr>
+<tr><td>${R('Kalkulation erstellen (sehr klausurrelevant)')}</td><td>Zurechnung auf Kostenträger</td><td>Einzelkosten, Gemeinkosten, Sondereinzelkosten der Fertigung / des Vertriebs</td></tr>
+<tr><td>Marktorientierte Entscheidung</td><td>Änderung bei Beschäftigung</td><td>variabel, fix, Mischkosten</td></tr>
+<tr><td>Archiv</td><td>Kontonummer</td><td>Klassen 0 bis 4 Bestandskonten, <b>5 Erträge, 6 betriebliche Aufwendungen, 7 sonstige Aufwendungen</b> (hier relevant)</td></tr></table>
+<h3>Einzelkosten vs. Gemeinkosten ${R('Definition von beiden können')}</h3>
+<ul><li><b>Einzelkosten</b>: direkt zurechenbar, <b>gleichbleibendes Kosten-Stück-Verhältnis</b>. Je höher ihr Anteil, desto präziser die Kalkulation.</li>
+<li><b>Gemeinkosten</b>: nur indirekt zurechenbar (über BAB), Kosten-Stück-Verhältnis variiert.</li>
+<li>${R('Klausurfrage:')} "Schreibt der Buchhalter <b>digital</b> ab? Und wie schreibt der Controller ab?" Das ist eine <b>Fangfrage</b>: Bilanziell darf er digital abschreiben, der Controller schreibt kalkulatorisch aber immer <b>linear</b> ab, also bleiben Abschreibungen <b>Gemeinkosten</b>. Einzelkosten brauchen <b>beide</b> Voraussetzungen (direkt zurechenbar UND gleichbleibendes Kosten-Stück-Verhältnis). Vergleich: Akkordlohn (feste Summe je Stück) = Einzelkosten, Stundenlohn = Gemeinkosten.</li></ul>
+<table><tr><th>Einzelkosten</th><th>Gemeinkosten</th></tr><tr><td>Rohstoffe (Fertigungsmaterial), Akkordlöhne (Fertigungslöhne), Provisionen, Sondereinzelkosten (Modell, Spezialwerkzeug, Lizenz, Spezialverpackung)</td><td>Hilfs- und Betriebsstoffe, Gehälter, Hilfslöhne, soziale Abgaben, <b>Abschreibungen</b>, Miete, <b>Strom und Energie</b>, Büro, Werbung, Steuern, kalk. Kosten</td></tr></table>
+<p class="note">Richtwert im Gewerbe: ca. 70% Gemeinkosten, 30% Einzelkosten. Material ca. 50%, Personal 20 bis 30%, Sonstiges 10 bis 20%.</p>
+<h3>Fertigungsverfahren</h3>
+<table><tr><th>Verfahren</th><th>Kostenträger</th><th>Beispiel</th><th>Kalkulation</th></tr>
+<tr><td>Einzelfertigung</td><td>einzelnes Produkt</td><td>Großmaschine</td><td>problemlos, alles zurechenbar</td></tr>
+<tr><td>Serienfertigung</td><td>definierte Menge der Serie</td><td>Autos</td><td><b>Zuschlagskalkulation</b></td></tr>
+<tr><td>Sortenfertigung</td><td>definierte Menge der Sorte</td><td>Joghurt (90% gleich, 10% Unterschied)</td><td><b>Äquivalenzziffern</b></td></tr>
+<tr><td>Massenfertigung</td><td>Menge im Zeitkorridor</td><td>A4-Papier (selten in echter Wirtschaft)</td><td><b>Division</b></td></tr></table>
+<h3>Kapazität und Beschäftigungsgrad</h3>
+<ul><li>Beschäftigungsgrad = tatsächliche Produktion / Kapazität. Kapazität = Menge / Beschäftigungsgrad. Beispiel: 38.000 Stück bei 54,28% = 70.000 Stück.</li>
+<li>${R('Für Klausur: wenn nicht angegeben, von der technischen Kapazität ausgehen.')}</li>
+<li>Wirtschaftliche (kostengünstige) Auslastung ist etwa 0,8 × technische. Technische 100% Dauerauslastung ist "Unsinn" (120 fahren zum Spritsparen statt 250).</li></ul>
+<h3>Kostenverläufe ${R('zeichnen können')}</h3>
+<p>Siehe Reiter <b>Kurven</b>. Regeln: Stückkostenkurven <b>fangen bei Menge 1 an</b> (nie bei 0, durch 0 teilen geht nicht), <b>berühren die x-Achse nie</b>, werden nie negativ. Fixe Gesamtkosten setzen bei 0 an. Typische Beispiele: fix = Gehalt Verkäufer, Abschreibung, Zinsen; variabel proportional = Rohstoffe; unterproportional = Mengenrabatt; überproportional = Überstundenzuschläge.</p>
+<h3>Mischkosten ${R('sehr wichtig, in Klausur rechnen')}</h3>
+<p><b>Fix bleibt fix, variabel bleibt proportional.</b> Beispiel: 38.000 Stück, fix 5.400 €, variabel 14.060 € = 0,37 €/Stück. Bei 58.100 Stück: fix 5.400 € (0,09 €/Stück), variabel 58.100 × 0,37 = 21.497 €, gesamt 26.897 € = 0,46 €/Stück. Beispiele: Telefon, Instandhaltung, Energie (Hallenlicht fix, Maschinen variabel). ${R('Schlimmer wird es in der Klausur nicht')} (siehe Übung Fixe und variable Kosten).</p>`},
+{id:'s5',t:'5. Kostenstellenrechnung und BAB',p:1,f:'Folien 68 bis 90',h:`
+<p><span class="tag r">SCHWERPUNKT KLAUSUR</span> Laut Dozent sind <b>BAB und Ergebnistabelle</b> die Schwerpunkte. Der BAB kommt ${R('100%')} dran, die Musteraufgaben aus Moodle sind 1:1 auf Klausurniveau. Dazu gibt es einen <b>Vokabeltest</b>: Was sind Grundkosten? Was ist ein einfacher BAB? Was ist ein mehrfacher BAB? Kann ein einfacher BAB auch mehrfach oder mehrstufig sein? Was sind Einzelkosten?</p>
+<h3>Ablauf (Folie 69)</h3>
+<p>Ergebnistabelle (Spalte Kosten) → <b>Kostenartenrechnung</b> → Einzelkosten (direkt auf Produkt) und Gemeinkosten (indirekt über <b>BAB</b> = Betriebsabrechnungsbogen, <b>Kostenstellenrechnung</b>) → Produkt (<b>Kostenträgerrechnung</b>). Kalk. rechnet man mit dem Durchschnittspreis (Verrechnungspreise).</p>
+<h3>Kostenstellen und Kostenbereiche</h3>
+<ul><li><b>Hauptkostenstellen</b>: direkt wertschöpfend (Stanzerei, Bohrerei, Polieren, Montage).</li>
+<li><b>Hilfskostenstellen</b>: indirekt wertschöpfend (Arbeitsvorbereitung, Instandhaltung).</li>
+<li><b>Allgemeiner Bereich (AKS)</b>: Sammelkostenstelle (Fuhrpark).</li>
+<li>Jedes Unternehmen hat <b>4 Kostenbereiche</b>, die Minimallösung sind 4 Kostenstellen: <b>MGK</b> = Einkauf (Annahme, Lagerung, Ausgabe, Versicherung der Werkstoffe), <b>FGK</b> = Produktion, <b>VwGK</b> = Querschnittsfunktion (Leitung, Verwaltung), <b>VtGK</b> = Absatz.</li>
+<li>${R('Zwischen heterogenen und homogenen Kostenstellen unterscheiden können.')}</li>
+<li>60 bis 70% der Kosten sind Gemeinkosten. Alles, was ich als Kosten ins Produkt einrechne (z.B. Tänzerin auf der Weihnachtsfeier für die Mitarbeiterzufriedenheit), muss der Kunde als Produktkosten tragen.</li>
+<li>${R('In der Klausur:')} Löhne als <b>Akkordlöhne</b> (gleichbleibendes Kosten-Stück-Verhältnis, Einzelkosten). Gehälter sind <b>Grundkosten und Gemeinkosten</b>, weil ich das gleiche Gehalt bekomme, egal wie viel ich produziere (Kosten-Stück-Verhältnis variiert).</li>
+<li>Miete und lineare AfA sind Fixkosten (Fixkostendegression der Grundkosten), Einzelkosten steigen der Menge entsprechend.</li></ul>
+<h3>Einfacher BAB: so rechnest du (Folien 76 bis 78)</h3>
+<ul><li>Die Gemeinkosten kommen aus der Ergebnistabelle (<b>Zeile Kosten</b>) und werden per <b>Verteilerschlüssel</b> auf die Kostenstellen aufgeteilt. Schlüssel je nach Nutzung, bei geänderten Rahmenbedingungen anpassen (z.B. 1x im Jahr überprüfen): Miete nach qm, AfA nach AfA-Summe aus der Buchhaltung, Kantine oder Weihnachtsfeier nach Mitarbeiterzahl. Es gibt so viele Verteilelemente wie Kostenstellen (z.B. 1:4:1:1).</li>
+<li>Die Summe aller Gemeinkosten (z.B. 3.493.000) ist die Summe der vier Kostenstellen (98.000 + 2.100.000 + 1.080.000 + 215.000).</li>
+<li><b>Zuschlagsgrundlagen:</b> Material = MEK (Ergebnistabelle: Zeile Rohstoffaufwendungen, Spalte Kosten). Fertigung = FEK (Zeile Löhne bzw. Produktionsaufwendungen, Akkordlöhne, Spalte Kosten). Verwaltung und Vertrieb = HKdU (aus der Herstellkostenrechnung).</li>
+<li>${R('Klausurfrage: Was macht eine geeignete Zuschlagsgrundlage aus?')} Sie ist <b>korrelativ / proportional</b> zu den Gemeinkosten, die Grundlage ist 100%. Steigen die Einzelkosten um 8,7% und die Gemeinkosten auch, wäre es 100% korrelativ, das ist aber unrealistisch (z.B. Fixkosten).</li>
+<li>Zuschlagssatz per <b>Dreisatz</b>: Grundlage / 100% = Gemeinkosten / X, also X = Gemeinkosten × 100 / Grundlage. ${R('Rechnen!')}</li>
+<li>Den BAB <b>von links nach rechts</b> abarbeiten.</li></ul>
+<table><tr><th>Beispiel Folie 76</th><th>MGK</th><th>FGK</th><th>VwGK</th><th>VtGK</th></tr><tr><td>Gemeinkosten</td><td>98.000</td><td>2.100.000</td><td>1.080.000</td><td>215.000</td></tr><tr><td>Grundlage</td><td>MEK 1.980.700</td><td>FEK 2.900.000</td><td>HKdU 7.078.700</td><td>HKdU 7.078.700</td></tr><tr><td>Satz</td><td>4,95%</td><td>72,40%</td><td>15,26%</td><td>3,04%</td></tr></table>
+<h3>Kalkulationsschema und Bestandsveränderung</h3>
+<table><tr><td>MEK</td><td>+ MGK</td><td>= <b>Materialkosten</b></td></tr><tr><td>FEK</td><td>+ FGK</td><td>= <b>Fertigungskosten</b></td></tr><tr><td colspan="3">MK + FK = <b>HKdE</b> (Herstellkosten der Erzeugung), + Minderbestand, − Mehrbestand = <b>HKdU</b></td></tr><tr><td colspan="3">HKdU + VwGK + VtGK = <b>Selbstkosten des Umsatzes (SKdU)</b></td></tr></table>
+<ul><li><b>Mehrbestand</b>: mehr produziert als verkauft, man fühlt sich reicher. <b>Minderbestand</b>: mehr verkauft als produziert, man fühlt sich ärmer. Ablesen aus der Ergebnistabelle (Bestandsveränderung, ein Hybridkonto).</li>
+<li>Ergebnistabelle: Mehrertrag aus Bestandsveränderung steht in der Spalte <b>Leistungen</b>, Minderbestand (Bestandsveränderung als Minderertrag) in der Spalte <b>Kosten</b>.</li>
+<li>Beispiel Folie 76: MEK 1.980.700 + MGK 98.000 = MK 2.078.700. FEK 2.900.000 + FGK 2.100.000 = FK 5.000.000. HKdE 7.078.700, kein Bestand, HKdU 7.078.700 (aus dem BAB ablesen).</li>
+<li>${R('"Was ist in den Selbstkosten enthalten?" ist Definitionssache.')} SKdU = 118,30% der HKdU (100 + 15,26 + 3,04). SKdU = Summe aller Kosten der Ergebnistabelle (nur der Mehrbestand steht dort nicht in der Kostenspalte).</li></ul>
+<h3>Klausurtyp: Aufgabe BAB (12 bis 13 Minuten Zeit)</h3>
+<p>Aufgabe: Ergebnistabelle aufstellen, einfachen BAB erstellen, Zuschlagssätze auf 2 Nachkommastellen runden. Verteilerschlüssel hier 3:4:2:1. ${R('Bestandskonten werden generell nicht berücksichtigt (hier Rohstoffe und TAM), nur Leistungen und Kosten.')} In der Ergebnistabelle: Mieten Aufwand 280, kalk. Kosten 310. Zinsaufwendungen 70, kalk. Kosten 370. Verluste aus Abgang TAM 10 sind neutraler Aufwand, Zinserträge 11.000 neutraler Ertrag, Umsatzerlöse 83.000 Leistungen.</p>
+<table><tr><th>Gemeinkostenart</th><th>Höhe</th><th>Schlüssel</th><th>Material</th><th>Fertigung</th><th>Verwaltung</th><th>Vertrieb</th></tr>
+<tr><td>Gehälter</td><td>3.790</td><td>3:4:2:1</td><td>1.137</td><td>1.516</td><td>758</td><td>379</td></tr>
+<tr><td>Miete</td><td>310</td><td>3:4:2:1</td><td>93</td><td>124</td><td>62</td><td>31</td></tr>
+<tr><td>AfA</td><td>700</td><td>3:4:2:1</td><td>210</td><td>280</td><td>140</td><td>70</td></tr>
+<tr><td>Verpackung</td><td>30</td><td>3:4:2:1</td><td>9</td><td>12</td><td>6</td><td>3</td></tr>
+<tr><td>Werbung</td><td>90</td><td>3:4:2:1</td><td>27</td><td>36</td><td>18</td><td>9</td></tr>
+<tr><td>Energie</td><td>70</td><td>3:4:2:1</td><td>21</td><td>28</td><td>14</td><td>7</td></tr>
+<tr><td>Zinsen</td><td>370</td><td>3:4:2:1</td><td>111</td><td>148</td><td>74</td><td>37</td></tr>
+<tr><td><b>Summe</b></td><td><b>5.360</b></td><td></td><td><b>MGK 1.608</b></td><td><b>FGK 2.144</b></td><td><b>VwGK 1.072</b></td><td><b>VtGK 536</b></td></tr>
+<tr><td>Grundlage</td><td></td><td></td><td>MEK 14.000</td><td>FEK 3.500</td><td>HKdU 21.352</td><td>HKdU 21.352</td></tr>
+<tr><td>Zuschlagssatz</td><td></td><td></td><td>11,49%</td><td>61,26%</td><td>5,02%</td><td>2,51%</td></tr></table>
+<p>MK = 14.000 + 1.608 = 15.608. FK = 3.500 + 2.144 = 5.644. HKdE = 21.252. + Minderbestand 100 = <b>HKdU 21.352</b>. + VwGK 1.072 + VtGK 536 = <b>SKdU 22.960</b>.</p>
+<h3>Erweiterter und mehrstufiger BAB (Folien 80 bis 82)</h3>
+<ul><li><b>Erweitert</b>: mehr als 4 Kostenstellen (z.B. mehrere Fabriken F1 bis F4). <b>Mehrstufig</b>: eine Sammelkostenstelle ist dabei (AKS, MHS, FHS = Fertigungshilfsstelle). Ein BAB kann beides sein.</li>
+<li>Je <b>heterogener</b> die Kostenstruktur in einem Bereich, desto mehr Kostenstellen (z.B. Stundenlohn 77 € vs. 10 €). Je <b>homogener</b>, desto weniger (27 € vs. 25 €).</li>
+<li>3 Fälle: Aufwand <b>nicht zuordenbar</b> = alles auf die AKS (Allgemeinkostenstelle, auf keinen Bereich verteilt). Aufwand <b>gut zuordenbar</b> = nichts auf die AKS. Aufwand innerhalb der Produktion <b>schwer zuordenbar</b> = alles auf die FHS, nicht auf F1, F2 usw.</li>
+<li>Beispiel Folie 82: 7 Material- + 10 Fertigungs- + 8 Verwaltungs- + 5 Vertriebsbereiche = 30 Kostenstellen, dazu 4 Hilfsstellen (MHS, FHS, VwHS, VtHS) und 1 AKS = 35 Kostenstellen.</li>
+<li>Schritte: Gerüst, Gemeinkosten nach Verteilerschlüssel, Zwischensummen, <b>AKS umlegen</b>, neue Zwischensummen, <b>Fertigungshilfsstellen auf Fertigungshauptstellen umlegen</b>, Endsummen, Zuschläge berechnen. Vorteil: genauer. Nachteil: aufwendiger, unübersichtlicher.</li>
+<li>Kalkulationsschema erweitert: Fertigungskosten je Stelle (Stanzerei FGK 72,40%, Bohrerei 60%, Polieren 80%, Montage 70%), Summe FK 1 bis 4 = HKdE, dann wie gehabt bis SKdU = 118,30%.</li></ul>
+<h3>Maschinenplatzrechnung (Folien 85 bis 89)</h3>
+<p>Bei hoher Automatisierung (mehr Miete, Energie, AfA = FGK steigen, weniger Akkordlöhne = FEK sinken) steigt FGK/FEK stark, der Zuschlagssatz explodiert (Gefahr von "Mondpreisen", z.B. 770%). Lösung: eigene Kostenstelle für die Maschine, <b>Maschinenstundensatz = maschinenabhängige FGK / Laufdauer</b>. Die FGK der Maschine (z.B. F4) werden in maschinenabhängige FGK (variabel und fix, die AfA ist beides) und <b>Restgemeinkosten</b> aufgeteilt. Zuschlagsgrundlage: Maschinenlaufzeit in Stunden bzw. für die Restgemeinkosten die Fertigungslöhne.</p>
+<ul><li>Beispiel Folie 87: 40.540 € / 1.900 Std. = 21,34 €/Std. (fix 21.755 €, variabel 18.785 €). Mehr Laufzeit senkt den Satz. Bei geänderter Laufdauer ändern sich nur die variablen Kosten, die fixen bleiben.</li>
+<li>${R('Klausur: Variable Kosten sind immer proportional, falls man rechnen muss.')} Darauf achten, ob ein Jahres-BAB oder Monats-BAB gemeint ist (Zahlen aus Folie 87).</li>
+<li>Der <b>Mindeststundensatz</b> (wie teuer ist die Maschine, wenn sie durchläuft) enthält nur die variablen Kosten: 18.785 / 1.900 = 9,89 €/Std. (selbst gerechnet).</li></ul>`},
+{id:'s6',t:'6. Kostenträgerrechnung',p:2,f:'Folien 91 bis 109',h:`<p><span class="tag r">KLAUSUR</span> <b>Zuschlagskalkulation</b> (Serienfertigung): komplett können, am allerwichtigsten (die meisten Unternehmen arbeiten damit). <b>Divisionskalkulation</b> (Massenfertigung): ebenso. <b>Äquivalenzziffern</b> (Sortenfertigung): kommt in der nächsten Vorlesung. ${R('Kostenüber- und Kostenunterdeckung: unbedingt wissen und erklären können.')}</p>
+<h3>Kostenträgerzeitrechnung (Kostenträgerblatt, BAB II)</h3>
+<ul><li>Bezieht sich auf einen Zeitraum. Erstmals können Selbstkosten und Betriebsergebnisbeitrag <b>je Produkt(gruppe)</b> ermittelt werden. Umsatzerlöse kommen aus der FB.</li>
+<li><b>Istkosten</b> (erst nach der Produktion bekannt, für Nachkalkulation) mit Abweichungen: <b>Preisabweichung</b> (Einkaufspreise, Gehälter), <b>Beschäftigungsabweichung</b> (Produktionsschwankungen), <b>Verbrauchsabweichung</b> (Material und Zeiten über/unterschritten, intern zu suchen).</li>
+<li><b>Normalkosten</b> mit Normalzuschlagssätzen (Durchschnitt der Vergangenheit) für Vorkalkulation und Angebote.</li>
+<li>${R('Klausurfrage zum Kostenträgerblatt: Welchen BAB vermuten Sie dahinter, einfach oder erweitert und mehrstufig?')} Herkunft der Zeilen: MEK und FEK aus der Ergebnistabelle (Zeile Rohstoffaufwendungen bzw. Löhne, Spalte Kosten), MGK, FGK, VwGK und VtGK aus dem BAB, Minderbestand aus der Ergebnistabelle (Bestandsveränderung, Kosten), Mehrbestand berechnet (Mehrbestandsmenge × Herstellkosten je Stück), Nettoumsatzerlöse aus der Ergebnistabelle (Umsatzerlöse). Betriebsergebnis = Nettoumsatzerlöse − SKdU. SKdU = Summe aller Kosten aus der Ergebnistabelle (ohne Mehrbestand).</li>
+<li><b>Kostenüberdeckung</b> (Normal &gt; Ist) erhöht, <b>Kostenunterdeckung</b> (Normal &lt; Ist) senkt das Betriebsergebnis. Betriebsergebnis = Umsatzergebnis (Nettoerlöse − SKdU) + Überdeckung − Unterdeckung.</li></ul>
+<h3>Kostenträgerstückrechnung (Kalkulation)</h3>
+<p>Selbstkostenkalkulation eines Produkts. Vorkalkulation (Angebotspreise) anhand des <b>Normalzustands</b> (Normalzuschläge), Nachkalkulation (Kontrolle der Stellengemeinkosten) anhand der <b>Istkosten</b>. Istzuschläge können schwanken (z.B. Energiekosten) und eignen sich nur für die Nachkalkulation. ${R('Minder- und Mehrbestand müssen hier null sein, da es eine Stückrechnung ist.')} Das Schema muss sitzen.</p>
+<table><tr><th>Beispiel Tisch</th><th>in %</th><th>in €</th></tr>
+<tr><td>MEK</td><td>100</td><td>38,75</td></tr><tr><td>+ MGK (4,95%)</td><td>4,95</td><td>1,92</td></tr><tr><td>= MK</td><td>104,95</td><td>40,67</td></tr>
+<tr><td>FEK (z.B. Akkordlohn)</td><td>100</td><td>5,00</td></tr><tr><td>+ FGK (72,4%)</td><td>72,4</td><td>3,62</td></tr><tr><td>= FK</td><td>172,4</td><td>8,62</td></tr>
+<tr><td>MK + FK = HKdE = HKdU</td><td>100</td><td>49,29</td></tr><tr><td>+ VwGK (15,26%)</td><td>15,26</td><td>7,52</td></tr><tr><td>+ VtGK (3,04%)</td><td>3,04</td><td>1,50</td></tr>
+<tr><td>= SKdU</td><td>118,30</td><td>58,31</td></tr><tr><td>Verkaufspreis</td><td></td><td>120,00</td></tr><tr><td>Gewinn pro Stück</td><td></td><td>61,69</td></tr></table>
+<ul><li>${R('Verkaufspreis größer als Selbstkosten:')} kurz- und langfristig überleben plus Gewinn. <b>Gleich</b>: kurz- und langfristig überleben, aber kein ausgewiesener Gewinn. <b>Kleiner</b>: kurzfristig überleben, langfristig schwer abzuschätzen, wie lange es möglich ist.</li>
+<li><b>3 Preisuntergrenzen</b> (Folie 98): <b>langfristig</b> = Deckung aller Kosten. <b>Kurzfristig</b> = alle variablen Kosten müssen gedeckt sein. <b>Liquiditätsorientiert</b> = alle variablen Kosten plus alle ausgabewirksamen Kosten müssen gedeckt sein.</li></ul>
+<table><tr><th>Verfahren</th><th>Fertigung</th><th>Prinzip</th></tr>
+<tr><td>Zuschlagskalkulation</td><td>Serie</td><td>Einzelkosten + Zuschlagssätze für Gemeinkosten</td></tr>
+<tr><td>Äquivalenzziffern</td><td>Sorte</td><td>Umrechnungszahl = Menge × ÄZ. Stückkosten Hauptprodukt = Gesamtkosten / Summe Umrechnungszahlen. Kosten je Typ = Stückkosten × ÄZ × Menge</td></tr>
+<tr><td>Division</td><td>Masse</td><td>einfach: Gesamtkosten / Menge. Mit Lager: Selbstkosten = HK / Produktionsmenge + VtGK / Absatzmenge</td></tr></table>
+<h3>Angebotskalkulation (Folie 103)</h3>
+<p>SK des Kostenträgers (100%) + Gewinnzuschlag (z.B. 9%) = Barverkaufspreis (auf Folie 103 steht hier "Bezugspreis"; die Logik: SK + Gewinn). Dann bottom-up: Barverkaufspreis = 96% des Zielverkaufspreises (− 2% Kundenskonto − 2% Vertriebsprovision), Zielverkaufspreis = 90% des Listenverkaufspreises (− 10% Kundenrabatt).</p>
+<p>Nachkalkulation: Vergleich Normal- mit Istzuschlägen, Abweichungen analysieren (Gewinnsteigerung durch Kostenreduktion).</p>
+<table><tr><th>Äquivalenzziffern Beispiel (Folie 107)</th><th>Menge</th><th>ÄZ</th><th>Umrechnungszahl</th></tr><tr><td>P1</td><td>80.000</td><td>1,00</td><td>80.000</td></tr><tr><td>P2</td><td>70.000</td><td>0,80</td><td>56.000</td></tr><tr><td>P3</td><td>35.000</td><td>0,75</td><td>26.250</td></tr><tr><td>P4</td><td>25.000</td><td>0,70</td><td>17.500</td></tr><tr><td colspan="3">Summe (Gesamtkosten 19.000 €)</td><td>179.750, Stückkosten P1: 0,1057 €</td></tr></table>`},
+{id:'s7',t:'7. Deckungsbeitragsrechnung',p:2,f:'Folien 110 bis 133',h:`<p><span class="tag n">noch offen: ob der Deckungsbeitrag drankommt, wurde noch nicht gesagt</span> Inhalt aus Skript und Lernzettel (höheres Semester). Teilkostenrechnung: Entscheidungen zu Preis, Menge, Sortiment (kurzfristig). Eine Mitschrift nennt hier "Schwerpunkt Klausur" (Zusatzaufträge, Preisuntergrenzen, Make or Buy), laut Dozent in Vorlesung 7 sind die Schwerpunkte aber BAB und Ergebnistabelle.</p>
+<h3>Grundprinzip</h3>
+<p>Umsatz/Stück − variable Kosten/Stück = <b>DB/Stück</b>. Gesamt-DB − fixe Kosten = <b>Betriebsergebnis</b>. Fixe Kosten sind kurzfristig unvermeidbar und bleiben auch bei Wegfall eines Produkts bestehen.</p>
+<ul><li>${R('Merke: Dumping-Preise (Preis unter variablen Kosten) sind verboten.')} Fixe Kosten bleiben bestehen, auch wenn ein Produkt wegfällt.</li>
+<li><b>Gewinnschwelle</b> herleiten: Gewinn = 0 → p·x − kv·x = Kf → (p − kv)·x = Kf → <b>x = Kf / DB je Stück</b>. ${R('Auf die Fragestellung achten:')} "Ab wann mache ich Gewinn?" (ab Gewinnschwelle) oder "Bis wann mache ich Verlust?" (unterhalb der Gewinnschwelle).</li>
+<li>DB &gt; 0: im Sortiment lassen. DB &lt; 0: evtl. streichen (Sortimentsverbund beachten!).</li>
+<li><b>Gewinnschwelle (Break-even)</b> = fixe Kosten / DB pro Stück, aufrunden. Beispiel: 7.300 / 4,80 = 1.520,83 → 1.521 Stück.</li>
+<li>Mehrproduktunternehmen (Folie 121): P4 hat in Vollkosten −3.100 €, aber DB +10.000 €. Streichen würde das Ergebnis von 82.000 auf 72.000 € <b>senken</b>.</li>
+<li>Gestufte DB: Umsatz − variable Kosten = DB I; − erzeugnisfixe = DB II; − erzeugnisgruppenfixe = DB III; − unternehmensfixe = Betriebsgewinn.</li></ul>
+<h3>Preisuntergrenzen</h3>
+<table><tr><th>Art</th><th>Regel</th></tr>
+<tr><td><b>kurzfristig</b> (absolut)</td><td>Preis ≥ variable Stückkosten (DB ≥ 0). Keine Dauerlösung. Für Einstiegsangebote, Marktanteile, Zusatzaufträge.</td></tr>
+<tr><td><b>langfristig</b></td><td>Preis deckt alle Kosten (Betriebsergebnis ≥ 0), Ersatzinvestitionen finanzierbar.</td></tr>
+<tr><td><b>liquiditätsorientiert</b></td><td>(variable Kosten + ausgabewirksame fixe Kosten) / Menge. Nicht ausgabewirksam sind z.B. AfA und kalk. Kosten.</td></tr></table>
+<p><b>Zusatzauftrag</b> (Auftrag unterhalb der normalen Verkaufspreise, z.B. Sonderaktion mit Sonderpreis oder Sonderzeitraum). Ziele: Kapazität und Mitarbeiter auslasten, Betriebserfolg verbessern, Markteintritt, Marktanteile. Darf den Normalabsatz nicht beeinflussen, Intransparenz zu anderen Kunden vermeiden. Annehmen, wenn Preis &gt; variable Stückkosten, solange Kapazität frei ist und der Normalabsatz nicht leidet. Dumpingpreise sind in Deutschland gesetzlich verboten (Monopolbildung vermeiden), das Produkt muss sich zum Preis auch verkaufen.</p>
+<h3>Ideales Produktionsprogramm</h3>
+<ul><li>Freie Kapazität: alle Produkte mit DB &gt; 0 produzieren.</li>
+<li><b>Engpass</b>: Rangfolge nach <b>relativem DB</b> = DB pro Engpasseinheit (z.B. pro Minute). Beispiel Folie 133: DB/Min P3 12,00 &gt; P1 8,50 &gt; P4 8,00 &gt; P2 5,00. Nach absolutem DB wäre P2 vorn (falsch bei Engpass).</li>
+<li>Kapazitäten nur nachhaltig erhöhen (mit jeder Kapazitätserhöhung steigen die Fixkosten). Make or Buy: nie Kernkompetenzen abgeben.</li></ul>`}
+];
+
+/* ---------- Karteikarten ---------- */
+const CARDS=[
+['Woran erkennst du Einzahlung und Auszahlung?','Der Zahlungsmittelbestand (Kasse + Bank) ändert sich. Eine Zahlung auf Ziel ist noch keine Zahlung, erst die Überweisung.',1,'Grundbegriffe'],
+['Woran erkennst du Einnahme und Ausgabe?','Das Geldvermögen ändert sich. Geldvermögen = Zahlungsmittelbestand + kurzfristige Forderungen − kurzfristige Verbindlichkeiten.',1,'Grundbegriffe'],
+['Woran erkennst du Ertrag und Aufwand?','Das Eigenkapital (Reinvermögen) verändert sich aus eigener Kraft.',1,'Grundbegriffe'],
+['Was sind Leistungen und Kosten?','Betriebsbezogene Erträge bzw. Aufwendungen, also alles mit Bezug zu Beschaffung, Produktion oder Absatz.',1,'Grundbegriffe'],
+['Du kaufst einen Schreibtisch auf Ziel. Welcher Begriff passt: Auszahlung, Ausgabe oder Aufwand?','Nur Ausgabe. Die Verbindlichkeit steigt, das Geldvermögen sinkt. Kein Geld fließt (keine Auszahlung) und das Eigenkapital bleibt gleich (kein Aufwand).',1,'Grundbegriffe'],
+['Sind Privateinlagen und Privatentnahmen Erträge bzw. Aufwendungen?','Nein. Sie sind Privattransfers (nicht aus eigener Kraft), verändern aber das Eigenkapital.',1,'Grundbegriffe'],
+['Wie lautet die Kontrollgleichung der Ergebnistabelle?','Gesamtergebnis = neutrales Ergebnis + kalkulatorisches Ergebnis + Betriebsergebnis. Beide Seiten müssen gleich hoch sein.',1,'Ergebnistabelle'],
+['In welcher Reihenfolge übernimmst du die Positionen in die Ergebnistabelle?','Erst alle Erträge (Aufwendungen frei lassen), dann alle Aufwendungen (Erträge frei lassen). Bestandskonten lässt du weg.',1,'Ergebnistabelle'],
+['Wann ist ein Posten in der Ergebnistabelle neutral?','Wenn er nicht zu den Kernprozessen Beschaffung, Produktion, Absatz gehört. Beispiele: Anlagenverkauf, Wertpapiere, Dividende, Zinserträge, vermietetes Wohnhaus, periodenfremde Posten.',1,'Ergebnistabelle'],
+['Was sind Grundkosten?','Aufwendungen sind gleich hoch wie die Kosten. Sie gehen direkt in die Spalte Kosten.',1,'Ergebnistabelle'],
+['Was sind Anderskosten? Gib ein Beispiel.','Aufwendungen sind ungleich (anders) wie die Kosten. Beispiel: Der Buchhalter schreibt 700 € ab, der Controller 750 €.',1,'Ergebnistabelle'],
+['Was sind Zusatzkosten? Gib ein Beispiel.','Kosten sind vorhanden, Aufwendungen nicht. Beispiel: kalkulatorisch wird weiter abgeschrieben, obwohl bilanziell schon voll abgeschrieben. Auch der kalk. Unternehmerlohn bei der KG.',1,'Ergebnistabelle'],
+['Wie berechnest du das kalkulatorische Ergebnis in der Ergebnistabelle?','Verrechnete Kosten − betriebliche Aufwendungen (bilanzielle Werte).',1,'Ergebnistabelle'],
+['Wie berechnest du das Betriebsergebnis in der Ergebnistabelle?','Leistungen − Kosten. In der Spalte Kosten stehen Grundkosten plus verrechnete Kosten.',1,'Ergebnistabelle'],
+['Welche sechs kalkulatorischen Kosten gibt es?','Kalk. Abschreibung, kalk. Zinsen, kalk. Miete, kalk. Wagnisse, Verrechnungspreise, kalk. Unternehmerlohn.',1,'Kalkulatorische Kosten'],
+['Warum rechnet man mit kalkulatorischer statt bilanzieller Abschreibung?','Die Bilanz-AfA schwankt von Periode zu Periode. Kalk. AfA nutzt Wiederbeschaffungskosten, gleichbleibende Beträge und reale Nutzung. So werden Perioden und Unternehmen vergleichbar.',1,'Kalkulatorische Kosten'],
+['Wie berechnest du die lineare Abschreibung?','AfA-Satz = 100% / Nutzungsdauer. AfA-Betrag = Anschaffungskosten × AfA-Satz.',1,'Kalkulatorische Kosten'],
+['Wie berechnest du die degressive Abschreibung?','AfA-Betrag = Restwert × AfA-Satz. Der Satz ist höchstens das 2,5-fache der linearen AfA und höchstens 25%.',2,'Kalkulatorische Kosten'],
+['Wie berechnest du die digitale Abschreibung?','AfA-Satz = Anschaffungskosten / geplante Leistungseinheiten. AfA-Betrag = geleistete Leistungseinheiten × AfA-Satz.',1,'Kalkulatorische Kosten'],
+['Wie berechnest du das betriebsnotwendige Kapital?','Anlagevermögen (kalk. Restwerte, ohne Vermietetes) + Umlaufvermögen (Mittelwerte, ohne Wertpapiere) − Abzugskapital (Lieferantenkredite, Kundenanzahlungen).',1,'Kalkulatorische Kosten'],
+['Warum gibt es kalkulatorische Zinsen, wenn es schon Zinsaufwendungen gibt?','Gebucht werden nur Fremdkapitalzinsen. Die entgangene Verzinsung des Eigenkapitals fehlt. Kalk. Zinsen auf das gesamte betriebsnotwendige Kapital machen Unternehmen vergleichbar.',1,'Kalkulatorische Kosten'],
+['Kalk. Zinsen: Wann sind sie Grundkosten, Anderskosten, Zusatzkosten?','Grundkosten nur bei 100% Fremdkapital. Zusatzkosten bei 100% Eigenkapital. Normalfall (Mischung aus EK und FK): Anderskosten.',1,'Kalkulatorische Kosten'],
+['Wie berechnest du die kalkulatorische Miete?','Betriebsnotwendige Fläche × marktüblicher Mietsatz. Fläche = Gesamtfläche − vermietete − privat oder anderweitig genutzte Fläche.',1,'Kalkulatorische Kosten'],
+['Was sind kalkulatorische Wagnisse und warum setzt man sie an?','Einzelwagnisse (Anlage, Bestände, Produktion, Absatz, Forderung) werden jede Periode als Durchschnitt angesetzt, nicht nur im Schadensjahr. Sonst Ergebnisverzerrung (schlechter Controller). Es sind Anderskosten.',1,'Kalkulatorische Kosten'],
+['Was sind Verrechnungspreise?','Durchschnittspreise für den Rohstoffverbrauch (aus Vergangenheit, Hochrechnung oder Marktwerten). Gleiche Preise für gleiche Güter, regelmäßig anpassen. Verhindert schwankende Kalkulation.',1,'Kalkulatorische Kosten'],
+['Kalk. Unternehmerlohn: Wie wird er bei Kapitalgesellschaften und bei Personengesellschaften eingeordnet?','Kapitalgesellschaft (AG, GmbH): Der Unternehmer bekommt ein festes Gehalt, das ist Aufwand, also Grundkosten. Personengesellschaft (KG, OHG): Klassischerweise wird kein Gehalt gezahlt, also kein Aufwand. Kalkulatorisch setzt man aber das Gehalt einer vergleichbaren Position an, das sind Zusatzkosten.',1,'Kalkulatorische Kosten'],
+['Was sind Einzelkosten (Definition) und nenne zwei Beispiele?','Dem Produkt direkt zurechenbar, das Kosten-Stück-Verhältnis bleibt gleich. Beispiele: Rohstoffe, Akkordlöhne, Provisionen.',1,'Kostenarten'],
+['Was sind Gemeinkosten (Definition) und nenne zwei Beispiele?','Nur indirekt (über den BAB) zurechenbar, das Kosten-Stück-Verhältnis variiert. Beispiele: Abschreibung, Strom und Energie, Gehälter, Miete.',1,'Kostenarten'],
+['Einzel- oder Gemeinkosten: Abschreibung, Akkordlohn, Strom?','Abschreibung: Gemeinkosten. Akkordlohn: Einzelkosten. Strom und Energie: Gemeinkosten.',1,'Kostenarten'],
+['Welche Kontenklasse enthält Erträge, welche betriebliche Aufwendungen, welche sonstige Aufwendungen?','Klasse 5 Erträge, Klasse 6 betriebliche Aufwendungen, Klasse 7 sonstige Aufwendungen (Klassen 0 bis 4 sind Bestandskonten).',1,'Kostenarten'],
+['Welches Kalkulationsverfahren gehört zu Einzel-, Serien-, Sorten- und Massenfertigung?','Einzel: direkte Zurechnung. Serie: Zuschlagskalkulation. Sorte: Äquivalenzziffernkalkulation. Masse: Divisionskalkulation.',1,'Kostenarten'],
+['Wie berechnest du Kapazität und Beschäftigungsgrad? Welche Kapazität gilt ohne Angabe?','Beschäftigungsgrad = Produktion / Kapazität. Kapazität = Menge / Beschäftigungsgrad. Ohne Angabe: technische Kapazität.',1,'Kostenarten'],
+['Wie verlaufen die fixen Stückkosten in der Kurve?','Fixkostendegression: fallende Kurve, beginnt bei Menge 1 (nie bei 0), nähert sich der x-Achse an und berührt sie nie.',1,'Kostenarten'],
+['Nenne drei Beispiele für fixe Kosten.','Gehalt (z.B. Verkäufer), Abschreibung, Zinsaufwendungen. Auch Miete und Versicherung.',2,'Kostenarten'],
+['Welche drei Verläufe variabler Kosten gibt es und je ein Beispiel?','Proportional (Rohstoffe), unterproportional (Mengenrabatt beim Einkauf), überproportional (Überstundenzuschläge).',1,'Kostenarten'],
+['Was sind sprungfixe Kosten?','Fixe Kosten, die ab einer Kapazitätsgrenze sprunghaft steigen, z.B. ein zusätzlicher Verkäufer. Gesamtkosten als Treppe, Stückkosten als Sägezahn.',2,'Kostenarten'],
+['Wie rechnest du bei Mischkosten, wenn sich die Menge ändert?','Fix bleibt fix, variabel bleibt proportional. Variable Kosten pro Stück bleiben gleich, die fixen Kosten pro Stück sinken.',1,'Kostenarten'],
+['Nenne Beispiele für Mischkosten.','Telefonkosten, Instandhaltung, Energiekosten (Hallenlicht fix, Maschinen variabel).',2,'Kostenarten'],
+['Wie laufen die Kosten von der Ergebnistabelle bis zum Produkt?','Die Kosten stammen aus der Ergebnistabelle (Spalte Kosten). Einzelkosten gehen direkt aufs Produkt. Gemeinkosten werden im BAB (Kostenstellenrechnung) auf die Kostenstellen verteilt und als Zuschläge aufs Produkt gerechnet (Kostenträgerrechnung).',1,'Kostenstellen'],
+['Was unterscheidet Haupt-, Hilfs- und allgemeine Kostenstellen?','Haupt: direkt wertschöpfend (Stanzerei, Montage). Hilfs: indirekt wertschöpfend (Arbeitsvorbereitung, Instandhaltung). Allgemein (AKS): Sammelkostenstelle, z.B. Fuhrpark.',1,'Kostenstellen'],
+['Welche vier Kostenbereiche hat ein Industrieunternehmen?','Material (Beschaffung), Fertigung (Produktion), Verwaltung (Querschnittsfunktion), Vertrieb (Absatz).',1,'Kostenstellen'],
+['Welche Zuschlagsgrundlage hat welcher Bereich im BAB?','Material: MEK. Fertigung: FEK. Verwaltung und Vertrieb: Herstellkosten des Umsatzes (HKdU).',1,'Kostenstellen'],
+['Wie berechnest du einen Zuschlagssatz?','Kostenstellengemeinkosten × 100% / Zuschlagsgrundlage.',1,'Kostenstellen'],
+['Wie lautet das Kalkulationsschema von MEK bis zu den Selbstkosten des Umsatzes?','MEK + MGK = MK. FEK + FGK = FK. MK + FK = HKdE, + Minderbestand − Mehrbestand = HKdU. HKdU + VwGK + VtGK = SKdU.',1,'Kostenstellen'],
+['Welche Schritte hat der erweiterte, mehrstufige BAB?','Gerüst, Gemeinkosten verteilen, Zwischensummen, AKS umlegen, Hilfsstellen auf Hauptstellen umlegen, Endsummen, Zuschläge berechnen.',2,'Kostenstellen'],
+['Wie berechnest du den Maschinenstundensatz und wozu?','Maschinenabhängige FGK / Laufdauer in Stunden. Er verhindert riesige FGK-Zuschläge ("Mondpreise") bei hoher Automatisierung.',2,'Kostenstellen'],
+['Die Istkosten weichen von den geplanten Kosten ab. Welche drei Arten von Abweichung gibt es?','Preisabweichung (der Einkaufspreis weicht ab), Beschäftigungsabweichung (die Auslastung weicht ab, die Fixkosten verteilen sich anders), Verbrauchsabweichung (es wird mehr oder weniger Material oder Zeit verbraucht).',2,'Kostenträger'],
+['Was bedeuten Kostenüberdeckung und Kostenunterdeckung?','Überdeckung: Normalzuschläge sind höher als Istzuschläge (Ergebnis steigt). Unterdeckung: Normal ist niedriger als Ist (Ergebnis sinkt).',2,'Kostenträger'],
+['Äquivalenzziffernkalkulation: Wofür brauchst du sie und wie rechnest du (einfaches Beispiel)?','Wofür: Sortenfertigung, z.B. Joghurt 150 g und 500 g. Die Sorten sind fast gleich, kosten aber unterschiedlich viel. Die ÄZ sagt, wie viel mehr oder weniger eine Sorte kostet als die Basissorte (ÄZ 1). Rechnung (eigenes Beispiel): Gesamtkosten 100.000 €. Sorte A: 1.000 Stück, ÄZ 1. Sorte B: 500 Stück, ÄZ 2. 1) Umrechnungszahl = Menge × ÄZ: A 1.000, B 1.000, Summe 2.000. 2) Kosten je Umrechnungszahl = 100.000 / 2.000 = 50 €. 3) Stückkosten = 50 € × ÄZ: A 50 €, B 100 €. Probe: 1.000 × 50 + 500 × 100 = 100.000 €.',2,'Kostenträger'],
+['Wie rechnest du bei der Divisionskalkulation (Massenfertigung)?','Selbstkosten je Stück = Gesamtkosten / Menge. Beispiel: 50.000 € Gesamtkosten, 10.000 Stück: 50.000 / 10.000 = 5 € je Stück. Ändert sich der Lagerbestand, rechnest du getrennt: Herstellkosten / Produktionsmenge + Vertriebskosten / Absatzmenge.',2,'Kostenträger'],
+['In welcher Reihenfolge läuft die Angebotskalkulation vom Selbstkostenpreis zum Listenpreis?','Selbstkosten + Gewinn = Barverkaufspreis. + Skonto + Provision = Zielverkaufspreis. + Rabatt = Listenverkaufspreis.',2,'Kostenträger'],
+['Wie berechnest du den Deckungsbeitrag?','Umsatz − variable Kosten (pro Stück oder gesamt). Er ist der Beitrag zur Deckung der fixen Kosten.',1,'Deckungsbeitrag'],
+['Wie berechnest du die Gewinnschwelle (Break-even)?','Menge = fixe Kosten / DB pro Stück, aufrunden.',1,'Deckungsbeitrag'],
+['Wie hoch ist die kurzfristige Preisuntergrenze?','Die variablen Stückkosten (DB ≥ 0). Keine Dauerlösung.',1,'Deckungsbeitrag'],
+['Was gilt für die langfristige Preisuntergrenze?','Alle Kosten sind gedeckt, das Betriebsergebnis ist ≥ 0 und Ersatzinvestitionen sind finanzierbar.',1,'Deckungsbeitrag'],
+['Wie berechnest du die liquiditätsorientierte Preisuntergrenze?','(Variable Kosten + ausgabewirksame fixe Kosten) / Menge.',1,'Deckungsbeitrag'],
+['Wann nimmst du einen Zusatzauftrag an?','Wenn der Preis über den variablen Stückkosten liegt, freie Kapazität da ist und der Normalabsatz nicht leidet.',1,'Deckungsbeitrag'],
+['Ein Produkt hat im Vollkostenergebnis −3.100 €. Streichst du es?','Nur wenn sein Deckungsbeitrag negativ ist. Die Fixkosten bleiben bestehen, bei positivem DB würde das Ergebnis sinken.',1,'Deckungsbeitrag'],
+['Du hast einen Engpass (z.B. nur 100 Maschinenminuten) und mehrere Produkte. Welches stellst du zuerst her?','Das mit dem höchsten Deckungsbeitrag pro Engpasseinheit (relativer DB, z.B. € pro Minute), nicht das mit dem höchsten DB pro Stück.',1,'Deckungsbeitrag'],
+['Schreibt der Buchhalter digital ab? Und wie schreibt der Controller ab? Einzel- oder Gemeinkosten?','Fangfrage: Abschreibungen bleiben Gemeinkosten. Bilanziell darf digital abgeschrieben werden, der Controller schreibt kalkulatorisch immer linear ab. Einzelkosten brauchen direkte Zurechenbarkeit UND gleichbleibendes Kosten-Stück-Verhältnis.',1,'Kostenarten'],
+['Wann ist die kalkulatorische AfA eine Zusatzkostenart?','Wenn die Anlage bilanziell schon voll abgeschrieben ist (Aufwand 0), aber weiter genutzt wird. Dann gibt es Kosten ohne Aufwand.',1,'Kalkulatorische Kosten'],
+['Wann sind kalkulatorische Zinsen Zusatzkosten, wann Anderskosten, wann Grundkosten?','Zusatzkosten bei 100% Eigenkapital, Anderskosten bei Mischfinanzierung (EK und FK), Grundkosten nur bei 100% Fremdkapital.',1,'Kalkulatorische Kosten'],
+['Was gehört nicht in die Ergebnistabelle?','Bestandskonten (z.B. der Kauf einer Maschine ist nur ein Aktivtausch). Es zählen nur Erträge und Aufwendungen, also Leistungen und Kosten. Jede Zeile prüfen, es können Fehler eingebaut sein.',1,'Ergebnistabelle'],
+['Wofür steht GUSL im Zusammenhang mit der Ergebnistabelle?','Gegenstände und sonstige Leistungen: Entnahme von Waren oder betrieblichen Leistungen durch den Unternehmer für private Zwecke. Im Skript nicht behandelt, Einordnung in der Tabelle in der Vorlesung klären.',2,'Ergebnistabelle'],
+['Wie berechnest du die Gewinnschwelle und worauf achtest du in der Aufgabe?','x = fixe Kosten / DB je Stück, aufrunden. Fragestellung beachten: "ab wann Gewinn" (ab der Gewinnschwelle) oder "bis wann Verlust" (darunter).',1,'Deckungsbeitrag'],
+['Was kennzeichnet einen Zusatzauftrag und wann nimmst du ihn an?','Auftrag unter normalem Verkaufspreis (Sonderaktion). Annahme, wenn Preis > variable Stückkosten, freie Kapazität vorhanden und der Normalabsatz nicht leidet. Dumping (Preis unter variablen Kosten) ist verboten.',1,'Deckungsbeitrag'],
+['Was zeigt der Abstand zwischen Gesamtkosten und variablen Kosten im Kostendiagramm?','Die fixen Kosten. Im Gesamtkostendiagramm überall gleich groß, im Stückkostendiagramm als fixe Stückkosten immer kleiner (Fixkostendegression).',1,'Kostenarten'],
+['Was gilt laut Dozent als Schwerpunkt der Klausur und was kommt zusätzlich?','Schwerpunkte: BAB und Ergebnistabelle. Der BAB kommt zu 100% dran, die Moodle-Musteraufgaben sind 1:1 Klausurniveau. Dazu ein Vokabeltest (z.B. Grundkosten, einfacher und mehrfacher BAB, Einzelkosten).',1,'Kostenstellen'],
+['Woher kommen die Zahlen im einfachen BAB?','Die Gemeinkosten stehen in der Ergebnistabelle (Spalte Kosten). Auch MEK (Zeile Rohstoffaufwendungen) und FEK (Zeile Löhne, Akkordlöhne) liest du dort in der Spalte Kosten ab. Nur die Zuschlagsgrundlage für Verwaltung und Vertrieb ist die HKdU, die kommt aus der Herstellkostenrechnung.',1,'Kostenstellen'],
+['Welche Verteilerschlüssel nutzt du typischerweise im BAB?','Nach Nutzung: Miete nach Quadratmetern, AfA nach AfA-Summe aus der Buchhaltung, Kantine oder Weihnachtsfeier nach Mitarbeiterzahl. Es gibt so viele Verteilelemente wie Kostenstellen (z.B. 3:4:2:1 bei vier Kostenstellen).',2,'Kostenstellen'],
+['Was macht eine geeignete Zuschlagsgrundlage aus?','Sie ist korrelativ bzw. proportional zu den Gemeinkosten der Kostenstelle (Grundlage = 100%). Vollständig proportional ist unrealistisch, z.B. wegen Fixkosten.',1,'Kostenstellen'],
+['Was ist der Unterschied zwischen Mehrbestand und Minderbestand?','Mehrbestand: mehr produziert als verkauft, man fühlt sich reicher (Spalte Leistungen der Ergebnistabelle). Minderbestand: mehr verkauft als produziert, man fühlt sich ärmer (Spalte Kosten). HKdU = HKdE + Minderbestand − Mehrbestand.',1,'Kostenstellen'],
+['Wann ist ein BAB erweitert und wann mehrstufig?','Erweitert: mehr als 4 Kostenstellen (z.B. mehrere Fabriken). Mehrstufig: eine Sammelkostenstelle ist dabei (AKS, FHS). Ein BAB kann beides gleichzeitig sein.',1,'Kostenstellen'],
+['Wann braucht ein Bereich mehrere Kostenstellen?','Je heterogener die Kostenstruktur in einem Bereich (z.B. Stundenlohn 77 € vs. 10 €), desto mehr Kostenstellen. Je homogener (27 € vs. 25 €), desto weniger.',2,'Kostenstellen'],
+['Wann buchst du auf die AKS, wann auf die FHS?','Aufwand nicht zuordenbar: alles auf die AKS. Aufwand gut zuordenbar: nichts auf die AKS. Aufwand innerhalb der Produktion schwer zuordenbar: alles auf die FHS (Fertigungshilfsstelle) statt auf F1, F2 usw.',2,'Kostenstellen'],
+['Wie viele Kostenstellen hat ein Unternehmen mit 7 Material-, 10 Fertigungs-, 8 Verwaltungs- und 5 Vertriebsbereichen, plus Hilfsstellen?','7 + 10 + 8 + 5 = 30 Kostenstellen. Dazu 4 Hilfsstellen (MHS, FHS, VwHS, VtHS) und 1 AKS, also 35.',2,'Kostenstellen'],
+['Was passiert mit dem FGK-Zuschlagssatz bei starker Automatisierung?','Mehr Miete, Energie und AfA erhöhen die FGK, weniger Akkordlöhne senken die FEK. FGK/FEK steigt stark, der Zuschlagssatz explodiert. Deshalb die Maschinenplatzrechnung.',2,'Kostenstellen'],
+['Was ist bei der Maschinenplatzrechnung in der Klausur wichtig?','Variable Kosten sind immer proportional zur Laufzeit. Jahres- oder Monats-BAB beachten. Zuschlagsgrundlage der maschinenabhängigen FGK ist die Maschinenlaufzeit in Stunden, die der Restgemeinkosten sind die Fertigungslöhne.',1,'Kostenstellen'],
+['Welche Besonderheit gilt für Minder- und Mehrbestand in der Kostenträgerstückrechnung?','Beide müssen null sein, weil die Stückrechnung ein einzelnes Produkt kalkuliert.',2,'Kostenträger'],
+['Verkaufspreis größer, gleich oder kleiner als die Selbstkosten: was bedeutet das?','Größer: kurz- und langfristig überleben plus Gewinn. Gleich: kurz- und langfristig überleben, aber kein ausgewiesener Gewinn. Kleiner: kurzfristig überleben, langfristig schwer abzuschätzen, wie lange es möglich ist.',1,'Kostenträger'],
+['Nenne die drei Preisuntergrenzen.','Langfristig: Deckung aller Kosten. Kurzfristig: alle variablen Kosten gedeckt. Liquiditätsorientiert: alle variablen Kosten plus alle ausgabewirksamen Kosten gedeckt.',1,'Kostenträger'],
+['Wofür nutzt du Normalzuschläge und wofür Istzuschläge?','Normalzuschläge (Normalzustand) für Vorkalkulation und Angebote. Istzuschläge (Istkosten) für die Nachkalkulation, sie können schwanken (z.B. Energiekosten).',1,'Kostenträger'],
+['Wann liegt Kostenüberdeckung vor, wann Kostenunterdeckung?','Normalzuschlag größer als Istzuschlag: mit mehr berechnet als angefallen, Überdeckung (erhöht das Betriebsergebnis). Normalzuschlag kleiner als Istzuschlag: mit weniger berechnet, Unterdeckung (senkt es). Unbedingt erklären können.',1,'Kostenträger'],
+['Welches Kalkulationsverfahren gehört zu welcher Fertigungsart?','Zuschlagskalkulation: Serienfertigung (am wichtigsten). Divisionskalkulation: Massenfertigung. Äquivalenzziffernkalkulation: Sortenfertigung (kommt in der nächsten Vorlesung).',1,'Kostenträger'],
+['Wie hängen SKdU und die Ergebnistabelle zusammen?','SKdU = Summe aller Kosten aus der Ergebnistabelle. Nur der Mehrbestand steht dort nicht in der Kostenspalte.',1,'Kostenträger'],
+['Wie ermittelst du das Betriebsergebnis im Kostenträgerblatt (BAB II)?','Nettoumsatzerlöse (aus der Ergebnistabelle) minus SKdU. Bis zum SKdU sind es Kosten, ab den Nettoumsatzerlösen siehst du es als Plus.',2,'Kostenträger'],
+];
+/* Ausgeblendete Karten (Index bleibt erhalten, damit der Fortschritt stimmt): 44 erw. BAB Schritte, 46 Abweichungen, 50 Angebotskalkulation, 58 Engpass, 63 GUSL, 64 und 65 Duplikate, 67 Dozenten-Schwerpunkt, 75 Kostenstellen zählen, 77 Maschinenplatz Klausur */
+const HIDE=new Set([44,49,50,63,64,65,67,75,77]);
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+['Kauf eines Schreibtischs auf Ziel. Was trifft zu?',['Ausgabe','Auszahlung und Ausgabe','Aufwand','Einzahlung'],0,'Verbindlichkeit steigt (Geldvermögen sinkt), aber kein Geld fließt und das EK ändert sich nicht.','Grundbegriffe'],
+['Überweisung einer Ausgangsrechnung (Kunde zahlt). Was trifft zu?',['nur Einzahlung','Einzahlung und Einnahme','Ertrag','Einnahme und Ertrag'],0,'Forderung wird zu Bank: Zahlungsmittel steigen, Geldvermögen bleibt gleich (Tausch).','Grundbegriffe'],
+['Privatentnahme per Kasse ist...',['Auszahlung und Ausgabe','nur Aufwand','Auszahlung und Aufwand','Kosten'],0,'Privattransfer: Geldabfluss, aber kein Aufwand (nicht aus eigener Kraft).','Grundbegriffe'],
+['Verbrauch von Rohstoffen ist...',['Aufwand und Kosten','Ausgabe','Auszahlung','nur Aufwand'],0,'Bestandsminderung (Vorräte) aus eigener Kraft und betriebsbezogen.','Grundbegriffe'],
+['Verkauf von Aktien mit Gewinn bringt...',['Einzahlung, Einnahme, Ertrag (neutral)','Einzahlung, Einnahme, Leistung','nur Einnahme','Ertrag und Leistung'],0,'Wertpapiere gehören nicht zu den Kernprozessen: Ertrag, aber keine Leistung.','Grundbegriffe'],
+['Wie lautet die Kontrollgleichung der Ergebnistabelle?',['Gesamtergebnis = neutrales + kalk. + Betriebsergebnis','Gesamtergebnis = Betriebsergebnis − neutrales','Betriebsergebnis = Erträge − Aufwendungen','Kalk. Ergebnis = Kosten − Leistungen'],0,'Beide Seiten müssen gleich hoch sein.','Ergebnistabelle'],
+['Was gehört NICHT in die Ergebnistabelle?',['Bestandskonten (z.B. Kauf einer Maschine)','Rohstoffaufwendungen','Zinserträge','Mehrbestand an Fertigprodukten'],0,'Anschaffungskosten gehören nicht in die Kostenspalte, die Maschine hat den Wert.','Ergebnistabelle'],
+['Verlust aus dem Abgang von Anlagevermögen ist...',['neutraler Aufwand','Kosten','Leistung','betrieblicher Aufwand'],0,'Kein Kernprozess, daher neutral.','Ergebnistabelle'],
+['Mehrbestand an Fertigprodukten ist in der Ergebnistabelle...',['Leistung','neutraler Ertrag','Kosten','Aufwand'],0,'Betriebsbezogener Ertrag.','Ergebnistabelle'],
+['Aufwand = Kosten. Das nennt man...',['Grundkosten','Anderskosten','Zusatzkosten','Wagniskosten'],0,'','Ergebnistabelle'],
+['Weiter kalk. abschreiben, obwohl bilanziell schon voll abgeschrieben, ist...',['Zusatzkosten','Anderskosten','Grundkosten','neutraler Aufwand'],0,'Kosten sind vorhanden, Aufwendungen nicht.','Ergebnistabelle'],
+['Kalk. Unternehmerlohn bei einer KG ist...',['Zusatzkosten','Grundkosten','neutraler Aufwand','Anderskosten'],0,'Personengesellschafter erhalten kein Gehalt (kein Aufwand), kalk. wird eines angesetzt.','Kalkulatorische Kosten'],
+['Controller schreibt 750 € ab, Buchhalter 700 €. Das sind...',['Anderskosten','Grundkosten','Zusatzkosten','neutrale Aufwendungen'],0,'Aufwand ungleich Kosten.','Kalkulatorische Kosten'],
+['Kalkulatorische Zinsen werden berechnet auf...',['betriebsnotwendiges Kapital','nur Fremdkapital','nur Eigenkapital','das Gesamtvermögen inklusive Wertpapieren'],0,'Mit langfristigem marktüblichem Zinssatz.','Kalkulatorische Kosten'],
+['Zum Abzugskapital gehören...',['Lieferantenkredite und Kundenanzahlungen','Bankdarlehen','Eigenkapital','Rückstellungen für Wagnisse'],0,'','Kalkulatorische Kosten'],
+['Kalk. Wagnisse sollen...',['jede Periode einen Durchschnittswert ansetzen','nur im Schadensjahr gebucht werden','das allgemeine Unternehmerwagnis abbilden','Zinsen ersetzen'],0,'Sonst: schlechter Controller, Ergebnisverzerrung.','Kalkulatorische Kosten'],
+['Kalk. Abschreibung rechnet mit...',['Wiederbeschaffungskosten','Anschaffungskosten','Marktwert des Unternehmens','Buchwert'],0,'','Kalkulatorische Kosten'],
+['Welche Kosten sind typische Einzelkosten?',['Rohstoffe und Akkordlöhne','Abschreibungen','Strom und Energie','Gehälter'],0,'Strom ist Gemeinkosten, Abschreibung ebenfalls.','Kostenarten'],
+['Einzelkosten zeichnen sich aus durch...',['Zurechenbarkeit und gleichbleibendes Kosten-Stück-Verhältnis','Zurechnung über den BAB','schwankendes Kosten-Stück-Verhältnis','Kontenklasse 7'],0,'','Kostenarten'],
+['Welche Kontenklasse enthält betriebliche Aufwendungen?',['6','5','7','4'],0,'0 bis 4 Bestand, 5 Erträge, 6 betriebliche Aufwendungen, 7 sonstige Aufwendungen.','Kostenarten'],
+['Welches Verfahren passt zur Sortenfertigung (z.B. Joghurt)?',['Äquivalenzziffernkalkulation','Zuschlagskalkulation','Divisionskalkulation','Maschinenstundensatz'],0,'','Kostenarten'],
+['Welches Verfahren passt zur Serienfertigung (z.B. Autos)?',['Zuschlagskalkulation','Äquivalenzziffern','Division','Deckungsbeitrag'],0,'','Kostenarten'],
+['Fixe Stückkosten verlaufen...',['degressiv (Hyperbel), berühren die x-Achse nie','linear steigend','konstant','bei Menge 0 beginnend'],0,'Fixkostendegression, Start bei Menge 1.','Kostenarten'],
+['Mengenrabatt beim Einkauf erzeugt...',['unterproportional variable Kosten','überproportionale Kosten','sprungfixe Kosten','fixe Kosten'],0,'','Kostenarten'],
+['Zuschläge für Überstunden erzeugen...',['überproportional variable Kosten','unterproportionale Kosten','fixe Kosten','Mischkosten ohne variablen Teil'],0,'','Kostenarten'],
+['Ohne Angabe der Kapazitätsart rechnet man mit...',['technischer Kapazität','wirtschaftlicher Kapazität','80% der Kapazität','Normalkapazität'],0,'Hinweis des Dozenten für die Klausur.','Kostenarten'],
+['Bei höherer Produktionsmenge ändert sich bei Mischkosten...',['nur der variable Teil gesamt (fix bleibt gleich)','alles proportional','nur der fixe Teil','nichts'],0,'Fix bleibt fix, variabel bleibt proportional.','Kostenarten'],
+['Welche Zuschlagsgrundlage hat die Verwaltung?',['Herstellkosten des Umsatzes','Materialeinzelkosten','Fertigungseinzelkosten','Selbstkosten'],0,'','Kostenstellen'],
+['Wie viele Kostenstellen mindestens?',['4 (je Bereich eine)','2','1','10'],0,'Mindestens eine pro Kostenbereich, sonst unsinnig.','Kostenstellen'],
+['Allgemeine Kostenstelle (AKS) ist z.B....',['Fuhrpark','Stanzerei','Montage','Polieren'],0,'Sammelkostenstelle, wird auf andere Stellen umgelegt.','Kostenstellen'],
+['Mehr Laufzeit der Maschine führt zu...',['niedrigerem Maschinenstundensatz','höherem Satz','unverändertem Satz','Wegfall variabler Kosten'],0,'Fixe Kosten werden auf mehr Stunden verteilt.','Kostenstellen'],
+['Preisuntergrenze kurzfristig ist...',['variable Stückkosten','Vollkosten','Selbstkosten plus Gewinn','fixe Stückkosten'],0,'','Deckungsbeitrag'],
+['Zusatzauftrag annehmen, wenn...',['Preis höher als variable Stückkosten ist und Kapazität frei ist','Preis höher als Selbstkosten ist','immer','Preis niedriger als Listenpreis'],0,'','Deckungsbeitrag'],
+['Bei Engpass entscheidet...',['der relative DB (pro Engpasseinheit)','der absolute DB','der Umsatz','die Fixkostenhöhe'],0,'','Deckungsbeitrag'],
+['Der Buchhalter schreibt digital ab. Sind Abschreibungen deshalb Einzelkosten?',['Ja, immer','Nein, der Controller schreibt kalkulatorisch linear ab, es bleiben Gemeinkosten','Ja, wegen des Leistungsbezugs','Nur bei Einzelfertigung'],1,'Fangfrage: Einzelkosten brauchen direkte Zurechenbarkeit UND gleichbleibendes Kosten-Stück-Verhältnis.','Kostenarten'],
+['Anlage bilanziell voll abgeschrieben, wird weiter genutzt. Was ist die kalk. AfA?',['Grundkosten','Anderskosten','Zusatzkosten','neutraler Aufwand'],2,'Kosten ohne Aufwand sind Zusatzkosten.','Kalkulatorische Kosten'],
+['Kauf einer Maschine gegen Bank. Was steht in der Ergebnistabelle?',['betrieblicher Aufwand','verrechnete Kosten','nichts, es ist ein Aktivtausch','neutraler Aufwand'],2,'Bestandskonten stehen nie in der Ergebnistabelle.','Ergebnistabelle'],
+['Fixe Kosten 7.300 €, DB je Stück 4,80 €. Gewinnschwelle?',['1.520 Stück','1.521 Stück','1.600 Stück','2.280 Stück'],1,'7.300 / 4,80 = 1.520,83, aufrunden auf 1.521.','Deckungsbeitrag'],
+['In welcher Reihenfolge arbeitest du den BAB ab?',['Von links nach rechts','Von rechts nach links','Beliebig','Nur die Summenzeile'],0,'Der BAB wird von links nach rechts abgearbeitet.','Kostenstellen'],
+['Welche Zuschlagsgrundlage hat die Fertigung?',['Fertigungseinzelkosten (Akkordlöhne)','Materialeinzelkosten','Herstellkosten des Umsatzes','Selbstkosten'],0,'Fertigung: FEK. Material: MEK. Verwaltung und Vertrieb: HKdU.','Kostenstellen'],
+['Ein BAB enthält eine Fertigungshilfsstelle (FHS). Wie heißt er?',['mehrstufig','einfach','nur erweitert','Kostenträgerblatt'],0,'Eine Sammelkostenstelle (AKS, FHS) macht den BAB mehrstufig.','Kostenstellen'],
+['Ein Unternehmen hat vier Fabriken (F1 bis F4) und mehr als 4 Kostenstellen. Wie heißt der BAB?',['erweitert','einfach','Kostenträgerblatt','Maschinenplatzrechnung'],0,'Mehr als 4 Kostenstellen: erweiterter BAB.','Kostenstellen'],
+['Es wurde mehr verkauft als produziert. Was liegt vor?',['Minderbestand','Mehrbestand','kein Bestand','Überdeckung'],0,'Minderbestand: man fühlt sich ärmer. Er wird bei den HKdU addiert.','Kostenstellen'],
+['Normalzuschlag 6%, Istzuschlag 5%. Was liegt vor?',['Kostenüberdeckung','Kostenunterdeckung','Preisabweichung','keine Abweichung'],0,'Mit mehr berechnet als angefallen: Überdeckung, das Betriebsergebnis steigt.','Kostenträger'],
+['Der Verkaufspreis liegt unter den Selbstkosten. Was gilt?',['kurzfristig überleben, langfristig schwer abzuschätzen','kurz- und langfristig überleben mit Gewinn','sofort insolvent','nichts Besonderes'],0,'Unter den Selbstkosten ist das Überleben nur kurzfristig gesichert.','Kostenträger'],
+['Welche Preisuntergrenze verlangt nur die Deckung aller variablen Kosten?',['kurzfristige','langfristige','liquiditätsorientierte','keine'],0,'Langfristig: alle Kosten. Liquiditätsorientiert: variable plus ausgabewirksame Kosten.','Kostenträger'],
+['Welches Verfahren gehört zur Serienfertigung?',['Zuschlagskalkulation','Divisionskalkulation','Äquivalenzziffernkalkulation','Deckungsbeitragsrechnung'],0,'Zuschlagskalkulation: Serie. Division: Masse. Äquivalenzziffern: Sorte.','Kostenträger'],
+['Was gilt für Minder- und Mehrbestand in der Kostenträgerstückrechnung?',['Beide sind null','Minderbestand wird addiert','Mehrbestand wird subtrahiert','Sie werden geschätzt'],0,'Eine Stückrechnung kalkuliert ein einzelnes Produkt, daher gibt es keine Bestandsveränderung.','Kostenträger'],
+['Die Gesamtkosten sind eine waagerechte Linie ab der y-Achse. Um welche Kosten handelt es sich?',['fixe Kosten','variable Kosten proportional','Mischkosten','sprungfixe Kosten'],0,'Fixe Kosten ändern sich mit der Menge nicht, daher waagerecht.','Kostenarten'],
+['Die Gesamtkosten sind eine Gerade durch den Ursprung. Was ist das?',['variable Kosten proportional','fixe Kosten','Mischkosten','überproportional variable Kosten'],0,'Ohne Menge keine Kosten, und jede Einheit kostet gleich viel.','Kostenarten'],
+['Die Stückkosten fallen ab Menge 1 und berühren die x-Achse nie. Was ist das?',['fixe Kosten (Fixkostendegression)','proportional variable Kosten','überproportional variable Kosten','sprungfixe Kosten'],0,'Fixe Kosten werden auf immer mehr Stück verteilt, werden aber nie 0.','Kostenarten'],
+['Die Stückkosten verlaufen waagerecht. Was ist das?',['proportional variable Kosten','fixe Kosten','unterproportional variable Kosten','Mischkosten'],0,'Jede Einheit kostet gleich viel, daher konstante Stückkosten.','Kostenarten'],
+['Im Gesamtkostendiagramm: Was zeigt der Abstand zwischen Gesamtkosten und variablen Kosten?',['die fixen Kosten','die variablen Kosten','den Gewinn','die Stückkosten'],0,'Gesamt minus variabel = fix, der Abstand ist überall gleich groß.','Kostenarten'],
+['Im Gesamtkostendiagramm: Was zeigt der Abstand zwischen Gesamtkosten und fixen Kosten?',['die variablen Kosten','die fixen Kosten','die Fixkostendegression','den Break-even'],0,'Gesamt minus fix = variabel, der Abstand wächst mit der Menge.','Kostenarten'],
+['Die Gesamtkosten verlaufen wie eine Treppe plus Gerade. Was ist das?',['sprungfixe Kosten mit variablem Anteil','Mischkosten','unterproportional variable Kosten','fixe Kosten'],0,'Bei jeder Kapazitätsgrenze springen die Fixkosten nach oben.','Kostenarten'],
+['Die Stückkosten fallen zuerst und steigen dann wieder (U-Form). Was ist das?',['fixe plus überproportional variable Kosten','fixe Kosten','proportional variable Kosten','unterproportional variable Kosten'],0,'Erst überwiegt die Fixkostendegression, dann die steigenden variablen Stückkosten.','Kostenarten'],
+['Die Gesamtkosten steigen, aber immer flacher (Mengenrabatt). Was ist das?',['unterproportional variable Kosten','überproportional variable Kosten','fixe Kosten','proportional variable Kosten'],0,'Die Kosten steigen schwächer als die Menge.','Kostenarten'],
+['Die Gesamtkosten steigen immer steiler (Überstundenzuschläge). Was ist das?',['überproportional variable Kosten','unterproportional variable Kosten','fixe Kosten','proportional variable Kosten'],0,'Die Kosten steigen stärker als die Menge.','Kostenarten']
+];
+
+const QFIX={"Aufwand = Kosten. Das nennt man...": ["Ein Betrag ist in der Buchhaltung Aufwand und in der KLR Kosten, und zwar in gleicher Höhe (z.B. Rohstoffverbrauch). Wie heißen solche Kosten?", null], "Zum Abzugskapital gehören...": ["Für die kalkulatorischen Zinsen wird vom betriebsnotwendigen Vermögen das Abzugskapital abgezogen. Was gehört zum Abzugskapital?", null], "Kalk. Wagnisse sollen...": ["Wie werden kalkulatorische Wagnisse angesetzt?", ["in jeder Periode mit einem Durchschnittswert", "nur in dem Jahr, in dem der Schaden eintritt", "als Ersatz für die kalkulatorischen Zinsen", "als allgemeines Unternehmerwagnis"]], "Kalk. Abschreibung rechnet mit...": ["Von welchem Wert geht die kalkulatorische Abschreibung aus?", ["Wiederbeschaffungskosten", "Anschaffungskosten (wie in der Buchhaltung)", "Marktwert des Unternehmens", "Buchwert"]], "Kalkulatorische Zinsen werden berechnet auf...": ["Auf welches Kapital werden die kalkulatorischen Zinsen berechnet?", null], "Einzelkosten zeichnen sich aus durch...": ["Was kennzeichnet Einzelkosten?", null], "Fixe Stückkosten verlaufen...": ["Wie verlaufen die fixen Stückkosten, wenn die Menge steigt?", ["sie fallen (Hyperbel) und berühren die x-Achse nie", "sie steigen linear", "sie bleiben konstant", "sie beginnen bei Menge 0"]], "Ohne Angabe der Kapazitätsart rechnet man mit...": ["In der Aufgabe steht keine Kapazitätsart. Mit welcher rechnest du laut Dozent?", null], "Bei höherer Produktionsmenge ändert sich bei Mischkosten...": ["Die Produktionsmenge steigt. Was passiert bei Mischkosten mit den Gesamtkosten?", ["nur der variable Teil steigt, der fixe Teil bleibt gleich", "alles steigt proportional", "nur der fixe Teil steigt", "es ändert sich nichts"]], "Wie viele Kostenstellen mindestens?": ["Wie viele Kostenstellen hat ein BAB mindestens?", ["4 (eine je Kostenbereich: Material, Fertigung, Verwaltung, Vertrieb)", "2", "1", "10"]], "Allgemeine Kostenstelle (AKS) ist z.B....": ["Welche dieser Stellen ist eine Allgemeine Kostenstelle (AKS), die auf andere Stellen umgelegt wird?", null], "Mehr Laufzeit der Maschine führt zu...": ["Die Maschine läuft mehr Stunden pro Jahr. Was passiert mit dem Maschinenstundensatz?", ["er sinkt (Fixkosten verteilen sich auf mehr Stunden)", "er steigt", "er bleibt gleich", "die variablen Kosten fallen weg"]], "Preisuntergrenze kurzfristig ist...": ["Was ist die kurzfristige Preisuntergrenze?", null], "Zusatzauftrag annehmen, wenn...": ["Wann lohnt sich ein Zusatzauftrag kurzfristig?", ["wenn der Preis über den variablen Stückkosten liegt und Kapazität frei ist", "wenn der Preis über den Selbstkosten liegt", "immer", "wenn der Preis niedriger als der Listenpreis ist"]], "Bei Engpass entscheidet...": ["Eine Maschine ist der Engpass. Nach welcher Kennzahl entscheidest du, welches Produkt Vorrang hat?", ["relativer DB (DB pro Engpasseinheit, z.B. pro Maschinenstunde)", "absoluter DB pro Stück", "Umsatz", "Höhe der Fixkosten"]], "In welcher Reihenfolge arbeitest du den BAB ab?": ["In welcher Richtung arbeitest du den BAB ab?", null], "Ein BAB enthält eine Fertigungshilfsstelle (FHS). Wie heißt er?": ["Ein BAB enthält eine Fertigungshilfsstelle (FHS). Welche Art BAB ist das?", ["mehrstufiger BAB", "einfacher BAB", "nur erweiterter BAB", "Kostenträgerblatt"]], "Ein Unternehmen hat vier Fabriken (F1 bis F4) und mehr als 4 Kostenstellen. Wie heißt der BAB?": ["Ein BAB hat mehr als 4 Kostenstellen (z.B. mehrere Fertigungsstellen). Welche Art BAB ist das?", ["erweiterter BAB", "einfacher BAB", "Kostenträgerblatt", "Maschinenplatzrechnung"]], "Es wurde mehr verkauft als produziert. Was liegt vor?": ["Ein Unternehmen hat in der Periode mehr Stück verkauft als produziert (das Lager schrumpft). Was liegt vor?", null], "Der Verkaufspreis liegt unter den Selbstkosten. Was gilt?": ["Ein Unternehmen verkauft zu einem Preis unter den Selbstkosten. Wie lange kann es so bestehen?", ["nur kurzfristig, langfristig kaum", "kurz- und langfristig, es macht Gewinn", "es ist sofort insolvent", "es ergibt sich nichts Besonderes"]], "Was gilt für Minder- und Mehrbestand in der Kostenträgerstückrechnung?": ["Wie hoch sind Minder- und Mehrbestand in der Kostenträgerstückrechnung (Kalkulation eines einzelnen Produkts)?", ["beide sind null", "der Minderbestand wird addiert", "der Mehrbestand wird subtrahiert", "sie werden geschätzt"]], "Controller schreibt 750 € ab, Buchhalter 700 €. Das sind...": ["Die Buchhaltung schreibt 700 € ab, der Controller setzt in der KLR 750 € an. Welche Kostenart ist das?", null], "Verbrauch von Rohstoffen ist...": ["Welche Begriffe treffen auf den Verbrauch von Rohstoffen zu?", null], "Privatentnahme per Kasse ist...": ["Welche Begriffe treffen auf eine Privatentnahme aus der Kasse zu?", null], "Verlust aus dem Abgang von Anlagevermögen ist...": ["Wie wird ein Verlust aus dem Abgang von Anlagevermögen eingeordnet?", null], "Mehrbestand an Fertigprodukten ist in der Ergebnistabelle...": ["Wie wird ein Mehrbestand an Fertigprodukten in der Ergebnistabelle eingeordnet?", null], "Weiter kalk. abschreiben, obwohl bilanziell schon voll abgeschrieben, ist...": ["Eine Anlage ist bilanziell voll abgeschrieben, wird aber kalkulatorisch weiter abgeschrieben. Welche Kostenart ist das?", null], "Kalk. Unternehmerlohn bei einer KG ist...": ["Welche Kostenart ist der kalkulatorische Unternehmerlohn bei einer KG?", null], "Mengenrabatt beim Einkauf erzeugt...": ["Ein Mengenrabatt beim Einkauf erzeugt welche Kostenart?", null], "Zuschläge für Überstunden erzeugen...": ["Zuschläge für Überstunden erzeugen welche Kostenart?", null], "Normalzuschlag 6%, Istzuschlag 5%. Was liegt vor?": ["Der Normalzuschlag (verrechnet) beträgt 6 %, der Istzuschlag (tatsächlich angefallen) 5 %. Was liegt vor?", null], "Fixe Kosten 7.300 €, DB je Stück 4,80 €. Gewinnschwelle?": ["Fixe Kosten 7.300 €, Deckungsbeitrag je Stück 4,80 €. Wie hoch ist die Gewinnschwelle (Break-even-Menge)?", null], "Welche Kontenklasse enthält betriebliche Aufwendungen?": ["In welcher Kontenklasse des Kontenrahmens (Industriekontenrahmen) werden die betrieblichen Aufwendungen gebucht?", null], "Welche Kosten sind typische Einzelkosten?": ["Welche dieser Kosten kannst du einem Produkt direkt zurechnen (typische Einzelkosten)?", null], "Welches Verfahren passt zur Sortenfertigung (z.B. Joghurt)?": ["Ein Unternehmen stellt ähnliche Produkte in verschiedenen Sorten her (z.B. Joghurt in mehreren Geschmacksrichtungen). Welches Kalkulationsverfahren passt?", null], "Welches Verfahren passt zur Serienfertigung (z.B. Autos)?": ["Ein Unternehmen fertigt verschiedene Produkte in Serie (z.B. Autos). Welches Kalkulationsverfahren passt?", null], "Welche Zuschlagsgrundlage hat die Verwaltung?": ["Auf welche Grundlage wird der Zuschlagssatz für die Verwaltungsgemeinkosten bezogen?", null], "Welche Zuschlagsgrundlage hat die Fertigung?": ["Auf welche Grundlage wird der Zuschlagssatz für die Fertigungsgemeinkosten bezogen?", null], "Welches Verfahren gehört zur Serienfertigung?": ["Welches Kalkulationsverfahren gehört zur Serienfertigung?", null], "Wie lautet die Kontrollgleichung der Ergebnistabelle?": ["Wie lautet die Kontrollgleichung der Ergebnistabelle (womit prüfst du, ob die Tabelle stimmt)?", null], "Was gehört NICHT in die Ergebnistabelle?": ["Welcher dieser Vorgänge steht NICHT in der Ergebnistabelle?", null], "Kauf eines Schreibtischs auf Ziel. Was trifft zu?": ["Ein Schreibtisch wird auf Ziel gekauft (bezahlt wird erst später). Welche Begriffe treffen zu?", null], "Überweisung einer Ausgangsrechnung (Kunde zahlt). Was trifft zu?": ["Ein Kunde überweist eine offene Ausgangsrechnung. Welche Begriffe treffen zu?", null], "Verkauf von Aktien mit Gewinn bringt...": ["Das Unternehmen verkauft Aktien mit Gewinn. Welche Begriffe treffen zu?", null], "Welche Preisuntergrenze verlangt nur die Deckung aller variablen Kosten?": ["Bei welcher Preisuntergrenze müssen nur alle variablen Kosten gedeckt sein?", null]};
+QUIZ.forEach(q=>{const f=QFIX[q[0]];if(f){q[5]=f[0];if(f[1]&&q[2]===0)q[1]=f[1]}});
+
+/* ---------- Kurven ---------- */
+const CURVES=[
+['Fixe Kosten','Gesamt: waagerecht ab 0. Stück: fällt (Fixkostendegression), startet bei 1, berührt x-Achse nie.',x=>10,x=>10/x,null],
+['Variable Kosten proportional','Gesamt: Gerade durch den Ursprung. Stück: waagerecht, startet bei 1. Beispiel Rohstoffe.',x=>x,x=>1,null],
+['Variable Kosten unterproportional','Gesamt: steigt, flacht ab (Mengenrabatt). Stück: fällt, flacht ab, nie 0.',x=>3.2*Math.sqrt(x),x=>3.2/Math.sqrt(x),null],
+['Variable Kosten überproportional','Gesamt: steigt immer steiler (Überstundenzuschläge). Stück: steigt.',x=>0.14*x*x,x=>0.14*x,null],
+['Mischkosten (fix + variabel proportional)','Gesamt (orange): Gerade mit Achsenabschnitt, Abstand zur variablen Linie bleibt gleich. Stück: Gesamt nähert sich der variablen Linie an, berührt sie nie.',x=>10+x,x=>10/x+1,[x=>x,x=>1,x=>10,x=>10/x]],
+['Fix + unterproportional variabel','Gesamt flacht ab. Stückkosten sinken stark, Abstand der Kurven bleibt gleich (= fixe Stückkosten).',x=>10+3.2*Math.sqrt(x),x=>10/x+3.2/Math.sqrt(x),[x=>3.2*Math.sqrt(x),x=>3.2/Math.sqrt(x),x=>10,x=>10/x]],
+['Fix + überproportional variabel','Gesamt steigt steil. Stückkosten fallen erst, steigen dann wieder: Minimum = Gleichgewichtspunkt, Abstände werden größer.',x=>10+0.14*x*x,x=>10/x+0.14*x,[x=>0.14*x*x,x=>0.14*x,x=>10,x=>10/x]],
+['Sprungfixe Kosten (+ proportional variabel)','Gesamt: Treppe plus Gerade. Stück: Sägezahn nach unten. "Skizzieren für Klausur üben, ganz so kompliziert wird die Klausur nicht."',x=>{const s=Math.ceil(x/3.5);return 6*s+x},x=>{const s=Math.ceil(x/3.5);return 6*s/x+1},[x=>x,x=>1,x=>6*Math.ceil(x/3.5),x=>6*Math.ceil(x/3.5)/x]]
+];
+function curveSVG(c,o){o=o||{};
+  const W=240,H=170,L=26,B=18,T=8,Rr=6,xs=[];for(let i=0;i<=200;i++)xs.push(i*10/200);
+  const one=(fn,uni)=>{const x0=uni?1:0.0;const ys=[];xs.forEach(x=>{if(uni&&x<1)return;if(!uni&&x<0)return;ys.push([x,fn(Math.max(x,uni?1:0.001))])});return ys};
+  const tot=one(c[2],false),stu=one(c[3],true);
+  const allG=[...tot],allS=[...stu];
+  const draw=(arr,col,w,ymax)=>{const px=x=>L+x/10*(W-L-Rr),py=y=>H-B-(y/ymax)*(H-B-T);return '<path d="'+arr.map((p,i)=>(i?'L':'M')+px(p[0]).toFixed(1)+' '+py(Math.min(p[1],ymax)).toFixed(1)).join('')+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'};
+  const mk=(main,extra,uni,title)=>{
+    let ymax=Math.max(...main.map(p=>p[1]));
+    let ex=[];if(extra){extra.forEach(f=>ex.push(one(f,uni)));ex.forEach(a=>{ymax=Math.max(ymax,...a.map(p=>p[1]))})}
+    ymax=Math.min(ymax,uni?25:60)*1.05;
+    let s='<svg viewBox="0 0 '+W+' '+H+'"><text x="'+L+'" y="8" font-size="9" fill="currentColor">'+title+'</text><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-Rr)+'" y2="'+(H-B)+'" stroke="currentColor"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="currentColor"/><text x="'+(W-26)+'" y="'+(H-5)+'" font-size="9" fill="currentColor">Menge</text><text x="2" y="'+(T+8)+'" font-size="9" fill="currentColor">€</text>';
+    if(uni)s+='<line x1="'+(L+1/10*(W-L-Rr))+'" y1="'+T+'" x2="'+(L+1/10*(W-L-Rr))+'" y2="'+(H-B)+'" stroke="currentColor" stroke-dasharray="3 3" opacity=".4"/><text x="'+(L+1/10*(W-L-Rr)-3)+'" y="'+(H-6)+'" font-size="8" fill="currentColor">1</text>';
+    const CV='#16a34a',CF='#dc2626',CG='#e08a00';
+    const px2=x=>L+x/10*(W-L-Rr),py2=y=>H-B-(Math.min(y,ymax)/ymax)*(H-B-T);
+    const at=(a,x)=>{let b=a[0];a.forEach(p=>{if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p});return b};
+    const lab=(a,x,txt,col,dy)=>{if(!a||!a.length)return '';const p=at(a,x);return '<text x="'+px2(p[0]).toFixed(1)+'" y="'+(py2(p[1])+dy).toFixed(1)+'" font-size="9" font-weight="bold" fill="'+col+'">'+txt+'</text>'};
+    // ex[0] = variabel, ex[1] = fix (siehe unten bei g und s2)
+    if(o.plain){
+      if(ex[0]&&o.bracket)s+=draw(ex[0],'#94a3b8',2,ymax).replace('/>','stroke-dasharray="4 3"/>');
+      s+=draw(main,'#334155',2.8,ymax);
+      if(ex[0]&&o.bracket){const xa=uni?5:5,pa=at(main,xa),pb=at(ex[0],xa),X=px2(pa[0]),y1=py2(pa[1]),y2=py2(pb[1]);
+        s+='<line x1="'+X+'" y1="'+y1+'" x2="'+X+'" y2="'+y2+'" stroke="#7c3aed" stroke-width="2.4"/><line x1="'+(X-4)+'" y1="'+y1+'" x2="'+(X+4)+'" y2="'+y1+'" stroke="#7c3aed" stroke-width="2.4"/><line x1="'+(X-4)+'" y1="'+y2+'" x2="'+(X+4)+'" y2="'+y2+'" stroke="#7c3aed" stroke-width="2.4"/>'}
+      return s+'</svg>'}
+    if(ex[1])s+=draw(ex[1],CF,2,ymax);
+    if(ex[0])s+=draw(ex[0],CV,2,ymax);
+    const pure=!c[4],isFix=pure&&c[0].indexOf('Fixe')===0;
+    s+=draw(main,pure?(isFix?CF:CV):CG,2.6,ymax);
+    if(pure)s+=lab(main,uni?6:3,isFix?'fix':'variabel',isFix?CF:CV,-4);
+    else{s+=lab(main,uni?3:2.5,'gesamt',CG,-5);s+=lab(ex[0],uni?8:8,'variabel',CV,uni?-4:10);s+=lab(ex[1],uni?2.5:1.5,'fix',CF,-4)}
+    return s+'</svg>'};
+  const ex1=c[4]?[c[4][0],c[4][1]]:null,ex2=c[4]?[c[4][2],c[4][3]]:null;
+  // zweite Reihe: fix (blau) und variabel (blau) getrennt anzeigen
+  const g=c[4]?[c[4][0],c[4][2]]:null, s2=c[4]?[c[4][1],c[4][3]]:null;
+  const leg='<div class="small" style="margin:2px 0 4px"><b style="color:#16a34a">━ variable Kosten</b> &nbsp; <b style="color:#dc2626">━ fixe Kosten</b>'+(c[4]?' &nbsp; <b style="color:#e08a00">━ Gesamtkosten</b>':'')+'</div>';
+  if(o.only==='tot')return mk(tot,o.bracket?[o.bracket]:null,false,'Gesamtkosten');
+  if(o.only==='stu')return mk(stu,null,true,'Stückkosten');
+  return leg+mk(tot,g,false,'Gesamtkosten')+mk(stu,s2,true,'Stückkosten');
+}
+
+/* ---------- Übungs-Generatoren ---------- */
+function babMk(sch,arten,MEK,FEK,mind,vor){
+  const sum=sch.reduce((a,b)=>a+b,0);
+  const g=[0,1,2,3].map(i=>arten.reduce((a,x)=>a+x[1]*sch[i]/sum,0));
+  const HKE=MEK+g[0]+FEK+g[1],HKU=HKE+mind,SK=HKU+g[2]+g[3];
+  const sz=[g[0]/MEK*100,g[1]/FEK*100,g[2]/HKU*100,g[3]/HKU*100];
+  const lst=arten.map(x=>x[0]+' '+eur(x[1])).join(', ');
+  return{text:`${vor}Gemeinkosten (Spalte Kosten der Ergebnistabelle): ${lst}. Verteilerschlüssel Material:Fertigung:Verwaltung:Vertrieb = ${sch.join(':')}. MEK (Rohstoffaufwendungen) ${eur(MEK)}, FEK (Akkordlöhne) ${eur(FEK)}, Minderbestand an fertigen Erzeugnissen ${eur(mind)}. Berechne die Gemeinkosten je Kostenstelle, die Zuschlagssätze (in %, 2 Nachkommastellen) sowie HKdE, HKdU und SKdU.`,
+  f:[['MGK (€)',g[0],0.6],['FGK (€)',g[1],0.6],['VwGK (€)',g[2],0.6],['VtGK (€)',g[3],0.6],['Zuschlagssatz MGK (%)',sz[0],0.011],['Zuschlagssatz FGK (%)',sz[1],0.011],['Zuschlagssatz VwGK (%)',sz[2],0.011],['Zuschlagssatz VtGK (%)',sz[3],0.011],['HKdE (€)',HKE,0.6],['HKdU (€)',HKU,0.6],['SKdU (€)',SK,0.6]],
+  ex:`Jede Gemeinkostenart wird im Verhältnis ${sch.join(':')} verteilt (Summe ${sum}). MGK ${fmt(g[0],0)}, FGK ${fmt(g[1],0)}, VwGK ${fmt(g[2],0)}, VtGK ${fmt(g[3],0)}. Zuschlagssatz = Gemeinkosten × 100 / Grundlage: MGK/MEK = ${fmt(sz[0],2)}%, FGK/FEK = ${fmt(sz[1],2)}%. HKdE = MEK + MGK + FEK + FGK = ${fmt(HKE,0)}. HKdU = HKdE + Minderbestand = ${fmt(HKU,0)}. VwGK/HKdU = ${fmt(sz[2],2)}%, VtGK/HKdU = ${fmt(sz[3],2)}%. SKdU = HKdU + VwGK + VtGK = ${fmt(SK,0)}.`};
+}
+const GEN={
+bab0:{t:'BAB Aufgabe aus der Vorlesung (Klausurart)',mk(){return babMk([3,4,2,1],[['Gehälter',3790],['Miete (kalk.)',310],['Abschreibungen',700],['Verpackung',30],['Werbung',90],['Energie',70],['Zinsen (kalk.)',370]],14000,3500,100,'Aufgabe 5 aus der Vorlesung, in der Klausur etwa 12 bis 13 Minuten Zeit. Bestandskonten werden generell nicht berücksichtigt (hier Rohstoffe und TAM), nur Leistungen und Kosten. ')}},
+bab:{t:'BAB und Zuschlagssätze (neue Zahlen)',mk(){const sch=pick([[3,4,2,1],[2,5,2,1],[4,3,2,1],[3,5,1,1]]);const arten=[['Gehälter',pick([3000,3500,3790,4200])],['Miete (kalk.)',pick([200,310,400])],['Abschreibungen',pick([500,700,900])],['Verpackung',pick([30,40,60])],['Energie',pick([50,70,90])],['Zinsen (kalk.)',pick([200,370,450])]];return babMk(sch,arten,pick([12000,14000,16000]),pick([3000,3500,4000]),pick([0,100,200]),'')}},
+kalk:{t:'Zuschlagskalkulation (Stückrechnung)',mk(){const mek=pick([13.88,25,38.75,42.5]),fek=pick([3,5,6.5,8]),mg=pick([4.95,5.2,6]),fg=pick([60,72.4,80]),vw=pick([12,15.26,18]),vt=pick([2.5,3.04,4]),vp=pick([90,120,150]);const mk=mek*(1+mg/100),fk=fek*(1+fg/100),hk=mk+fk,sk=hk*(1+(vw+vt)/100);return{text:`MEK ${fmt(mek,2)} €, FEK ${fmt(fek,2)} €. Zuschlagssätze: MGK ${fmt(mg,2)}%, FGK ${fmt(fg,2)}%, VwGK ${fmt(vw,2)}%, VtGK ${fmt(vt,2)}% (Verwaltung und Vertrieb auf die HKdU). Mehr- und Minderbestand sind null. Verkaufspreis ${fmt(vp,2)} €. Berechne MK, FK, HKdU, SKdU und den Gewinn pro Stück.`,f:[['MK (€)',mk,0.03],['FK (€)',fk,0.03],['HKdU (€)',hk,0.03],['SKdU (€)',sk,0.03],['Gewinn pro Stück (€)',vp-sk,0.04]],ex:`MK = MEK × (1 + MGK%) = ${fmt(mk,2)}. FK = FEK × (1 + FGK%) = ${fmt(fk,2)}. HKdU = MK + FK = ${fmt(hk,2)}. SKdU = HKdU × (1 + (VwGK% + VtGK%)/100) = ${fmt(sk,2)}. Gewinn = Verkaufspreis − SKdU = ${fmt(vp-sk,2)} €.`}}},
+ueber:{t:'Kostenüber- und Kostenunterdeckung',mk(){const gl=pick([800000,1000000,1200000]),ns=pick([4,5,6,8]),ist=Math.round(gl*ns/100*pick([0.9,0.95,1.05,1.1])/1000)*1000,verr=gl*ns/100,d=verr-ist;return{text:`Zuschlagsgrundlage ${eur(gl)}, Normalzuschlagssatz ${ns}%, tatsächlich angefallene Istgemeinkosten ${eur(ist)}. Wie hoch sind die verrechneten (Normal-)Gemeinkosten und die Über- bzw. Unterdeckung? Überdeckung als positive, Unterdeckung als negative Zahl eingeben.`,f:[['Verrechnete Gemeinkosten (€)',verr,0.6],['Über-(+) / Unterdeckung (−) in €',d,0.6]],ex:`Verrechnet = ${fmt(gl,0)} × ${ns}% = ${fmt(verr,0)} €. Differenz zu den Istkosten: ${fmt(verr,0)} − ${fmt(ist,0)} = ${fmt(d,0)} €. ${d>0?'Es wurde mit mehr berechnet als angefallen: Kostenüberdeckung.':'Es wurde mit weniger berechnet als angefallen: Kostenunterdeckung.'}`}}},
+kap:{t:'Kapazität und Beschäftigungsgrad',mk(){const k=pick([40,50,80,100])*1000,bg=pick([50,60,75,80]);const m=k*bg/100;return{text:`Ein Betrieb produziert ${fmt(m,0)} Stück. Der Beschäftigungsgrad beträgt ${bg}%. Wie hoch ist die Kapazität (Stück)?`,f:[['Kapazität (Stück)',k,0.5]],ex:`Kapazität = Produktionsmenge / Beschäftigungsgrad = ${fmt(m,0)} / ${bg/100} = ${fmt(k,0)} Stück.`}}},
+misch:{t:'Mischkosten bei Mengenänderung',mk(){const m=pick([20000,40000]),v=pick([0.25,0.5]),fix=pick([4000,6000,8000]);const mn=m*1.5,var0=m*v,vtot=mn*v,tot=fix+vtot;return{text:`Bei ${fmt(m,0)} Stück betragen die fixen Gesamtkosten ${eur(fix)} und die variablen Gesamtkosten ${eur(var0)}. Die Produktion steigt auf ${fmt(mn,0)} Stück. Wie hoch sind die neuen Gesamtkosten (€) und die Gesamtkosten pro Stück (€, 2 Nachkommastellen)?`,f:[['Gesamtkosten neu (€)',tot,0.6],['Kosten pro Stück (€)',tot/mn,0.011]],ex:`Variabel pro Stück bleibt ${fmt(v,2)} €. Neu variabel: ${fmt(mn,0)} × ${fmt(v,2)} = ${fmt(vtot,0)} €. Fix bleibt ${eur(fix)}. Gesamt ${fmt(tot,0)} €, geteilt durch ${fmt(mn,0)} Stück.`}}},
+zins:{t:'Kalkulatorische Zinsen',mk(){const av=pick([6,8,10])*1000000,uv=pick([1,2,3])*1000000,ak=pick([50,100,200])*1000,z=pick([5,8,10]);const bnk=av+uv-ak;return{text:`Anlagevermögen (kalk. Restwerte, ohne Vermietetes) ${eur(av)}, Umlaufvermögen (Mittelwerte, ohne Wertpapiere) ${eur(uv)}, Abzugskapital ${eur(ak)}. Zinssatz ${z}%. Wie hoch sind das betriebsnotwendige Kapital und die kalkulatorischen Zinsen (€)?`,f:[['Betriebsnotw. Kapital (€)',bnk,1],['kalk. Zinsen (€)',bnk*z/100,1]],ex:`BNK = ${fmt(av,0)} + ${fmt(uv,0)} − ${fmt(ak,0)} = ${fmt(bnk,0)}. Zinsen = BNK × ${z}% = ${fmt(bnk*z/100,0)} €.`}}},
+afa:{t:'Kalkulatorische Abschreibung',mk(){const nd=pick([5,8,10]),wb=nd*pick([20000,30000,50000]),ak=wb*0.8;return{text:`Eine Maschine hat Anschaffungskosten von ${eur(ak)}, Wiederbeschaffungskosten von ${eur(wb)} und eine Nutzungsdauer von ${nd} Jahren (linear). Wie hoch ist die kalkulatorische und wie hoch die bilanzielle AfA pro Jahr (€)?`,f:[['kalk. AfA (€)',wb/nd,1],['bilanzielle AfA (€)',ak/nd,1]],ex:`Kalk. AfA = Wiederbeschaffungskosten / Nutzungsdauer = ${fmt(wb,0)} / ${nd} = ${fmt(wb/nd,0)}. Bilanz: ${fmt(ak,0)} / ${nd} = ${fmt(ak/nd,0)}. Die Differenz sind Anderskosten.`}}},
+zus:{t:'Zuschlagssätze',mk(){const mek=pick([1,2,4])*1000000,mp=pick([4,5,8]),fek=pick([1,2,5])*1000000,fp=pick([60,80,120]);return{text:`MEK ${eur(mek)}, MGK ${eur(mek*mp/100)}, FEK ${eur(fek)}, FGK ${eur(fek*fp/100)}. Wie hoch sind der Materialgemeinkostenzuschlag und der Fertigungsgemeinkostenzuschlag (%)?`,f:[['MGK-Satz (%)',mp,0.01],['FGK-Satz (%)',fp,0.01]],ex:`Zuschlagssatz = Gemeinkosten × 100% / Zuschlagsgrundlage. Material: ${fmt(mek*mp/100,0)} / ${fmt(mek,0)}. Fertigung: ${fmt(fek*fp/100,0)} / ${fmt(fek,0)}.`}}},
+aeq:{t:'Äquivalenzziffernkalkulation',mk(){const az=[1,pick([0.5,0.8]),pick([1.5,2])],mg=[pick([1000,2000]),pick([1000,2000]),pick([1000,2000])];const ur=mg.map((m,i)=>m*az[i]);const sum=ur.reduce((a,b)=>a+b,0);const sk=pick([0.5,1,2]);return{text:`Sorte A (ÄZ 1,0) ${fmt(mg[0],0)} Stück, Sorte B (ÄZ ${fmt(az[1],1)}) ${fmt(mg[1],0)} Stück, Sorte C (ÄZ ${fmt(az[2],1)}) ${fmt(mg[2],0)} Stück. Gesamtkosten ${eur(sum*sk)}. Wie hoch ist die Summe der Umrechnungszahlen und wie hoch sind die Stückkosten von Sorte A (€)?`,f:[['Summe Umrechnungszahlen',sum,0.5],['Stückkosten A (€)',sk,0.011]],ex:`Umrechnungszahl = Menge × ÄZ. Summe = ${fmt(sum,0)}. Stückkosten A = Gesamtkosten / Summe = ${fmt(sum*sk,0)} / ${fmt(sum,0)} = ${fmt(sk,2)} €.`}}},
+be:{t:'Gewinnschwelle',mk(){const db=pick([2,4,5]),q=pick([500,1000,2000]),v=pick([3,6,10]),fk=db*q;return{text:`Verkaufspreis ${eur(v+db,2)} pro Stück, variable Kosten ${eur(v,2)} pro Stück, fixe Kosten ${eur(fk)}. Wie hoch ist der Deckungsbeitrag pro Stück (€) und bei wie vielen Stück liegt die Gewinnschwelle?`,f:[['DB pro Stück (€)',db,0.011],['Gewinnschwelle (Stück)',q,0.5]],ex:`DB = ${fmt(v+db,2)} − ${fmt(v,2)} = ${fmt(db,2)} €. Gewinnschwelle = fixe Kosten / DB = ${fmt(fk,0)} / ${fmt(db,2)} = ${fmt(q,0)} Stück.`}}},
+preis:{t:'Preisuntergrenzen',mk(){const m=pick([1000,2000]),vk=pick([20,30,40]),add=pick([2,5]),af=add*m;return{text:`Ein Betrieb stellt ${fmt(m,0)} Stück her. Variable Stückkosten ${eur(vk)}, ausgabewirksame fixe Kosten ${eur(af)}. Wie hoch sind die kurzfristige und die liquiditätsorientierte Preisuntergrenze? Gib den Preis <b>pro Stück</b> an, nicht die Summe für alle Stück.`,f:[['kurzfristige Preisuntergrenze (€ pro Stück)',vk,0.011],['liquiditätsorientierte Preisuntergrenze (€ pro Stück)',vk+add,0.011]],ex:`Kurzfristig: variable Stückkosten = ${vk} €. Liquidität: (variable Kosten + ausgabewirksame Fixkosten) / Menge = ${vk} + ${fmt(af,0)} / ${fmt(m,0)} = ${vk+add} €.`}}},
+eng:{t:'Engpass: relativer Deckungsbeitrag',mk(){const t=[pick([2,4]),pick([2,5]),pick([4,5])],r=shuffle([5,6,8,10,12]).slice(0,3);const db=r.map((x,i)=>x*t[i]);const best=r.indexOf(Math.max(...r))+1;return{text:`Engpass ist die Montagezeit. P1: DB ${fmt(db[0],0)} € pro Stück, ${t[0]} Min. P2: DB ${fmt(db[1],0)} €, ${t[1]} Min. P3: DB ${fmt(db[2],0)} €, ${t[2]} Min. Wie hoch ist der DB pro Minute von P1 (€) und welches Produkt (1, 2 oder 3) hat die höchste Priorität?`,f:[['DB pro Minute P1 (€)',r[0],0.011],['höchste Priorität: P',best,0.01]],ex:`DB pro Minute = DB / Minuten: P1 ${fmt(r[0],2)}, P2 ${fmt(r[1],2)}, P3 ${fmt(r[2],2)}. Das Produkt mit dem höchsten relativen DB kommt zuerst.`}}},
+mss:{t:'Maschinenstundensatz',mk(){const std=pick([1000,2000]),sat=pick([20,25,30]),tot=std*sat;return{text:`Maschinenabhängige Fertigungsgemeinkosten: ${eur(tot)} pro Jahr bei einer Laufzeit von ${fmt(std,0)} Stunden. Wie hoch ist der Maschinenstundensatz (€ pro Stunde)?`,f:[['Maschinenstundensatz (€/Std.)',sat,0.011]],ex:`Maschinenstundensatz = maschinenabhängige FGK / Laufdauer = ${fmt(tot,0)} / ${fmt(std,0)} = ${sat} € pro Stunde.`}}},
+ang:{t:'Angebotskalkulation',mk(){const k=pick([1,2,5]),lv=10000*k;return{text:`Listenverkaufspreis ${eur(lv)}. Kundenrabatt 10%, Kundenskonto 2%, Vertriebsprovision 2% (jeweils vom Zielverkaufspreis bzw. Listenpreis wie im Skript), Gewinnzuschlag 8% auf die Selbstkosten. Wie hoch sind Zielverkaufspreis, Barverkaufspreis und Selbstkosten (€)?`,f:[['Zielverkaufspreis (€)',lv*0.9,0.6],['Barverkaufspreis (€)',lv*0.9*0.96,0.6],['Selbstkosten (€)',lv*0.9*0.96/1.08,0.6]],ex:`Ziel = Liste − 10% Rabatt = ${fmt(lv*0.9,0)}. Bar = Ziel × 96% (− 2% Skonto − 2% Provision) = ${fmt(lv*0.9*0.96,0)}. Selbstkosten = Bar / 1,08 = ${fmt(lv*0.9*0.96/1.08,0)}. Rückwärts rechnen (bottom-up) ist wie auf Folie 103.`}}}
+};
+
+/* ---------- feste Übungen ---------- */
+const VORGAENGE=[
+['Kauf eines Schreibtisches auf Ziel',['A']],
+['Mieteinnahme für eine Produktionshalle',['E','I','Ert']],
+['Überweisung einer Ausgangsrechnung',['E']],
+['Überweisung einer Eingangsrechnung',['Z']],
+['Umfinanzierung von Giroüberziehung zu Darlehen',['I']],
+['Abtragszahlung für ein Darlehen',['Z']],
+['Verkauf von Aktien mit Gewinn',['E','I','Ert']],
+['Grundstück als Privateinlage',[]],
+['Privatentnahme per Kasse',['Z','A']],
+['Verkauf eines Produktes, Rechnung',['I','Ert','L']],
+['AfA Fuhrpark',['Auf','K']],
+['Rechnung für eine Werbeannonce',['A','Auf','K']],
+['Kauf von Rohstoffen per Rechnung',['A']],
+['Verbrauch von Rohstoffen',['Auf','K']],
+['Kauf einer Computermaus, bar',['Z','A']],
+['Erhalt eines Zinsertrages',['E','I','Ert']],
+['Privateinlage per Bank',['E','I']],
+['Maschinenverkauf über Buchwert, Rechnung',['I','Ert']],
+['Kauf von Werbeartikeln, bar',['Z','A','Auf','K']]
+];
+const SPALTEN=[['E','Einzahlung'],['Z','Auszahlung'],['I','Einnahme'],['A','Ausgabe'],['Ert','Ertrag'],['Auf','Aufwand'],['L','Leistung'],['K','Kosten']];
+
+/* ---------- Navigation ---------- */
+const TABS=[['start','Start','🏠'],['lernen','Lernen','📖'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['kurven','Kurven','📈']];
+const COL={'Grundbegriffe':'#6366f1','Ergebnistabelle':'#e11d48','Kalkulatorische Kosten':'#f59e0b','Kostenarten':'#10b981','Kostenstellen':'#0ea5e9','Kostenträger':'#8b5cf6','Deckungsbeitrag':'#14b8a6'};
+const SCOL=['#6366f1','#e11d48','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#14b8a6'];
+const LATE=['Deckungsbeitrag'];
+let showLate=store.get('late',true);
+function toggleLate(){showLate=!showLate;store.set('late',showLate);go(cur)}
+const lateBtn=()=>`<button class="btn sec" onclick="toggleLate()">${showLate?'Deckungsbeitrag ausblenden':'Deckungsbeitrag wieder einblenden'}</button>`;
+let curEx=null;
+function track(k,full){if(!k)return;const e=store.get('ex',{});const o=e[k]||{ok:0,t:0};o.t++;if(full)o.ok++;e[k]=o;store.set('ex',e)}
+let cur='start';
+function heroSet(){const m=MODS.find(x=>x[0]===MOD);$('#h1').textContent=m?m[1]:'Lernbegleiter';$('#hsub').textContent=m?'Dein Lernbegleiter':'Wähle Profil und Fach';const pb=$('#pf');if(pb)pb.textContent='👤 '+((PROFS.find(x=>x[0]===PROF)||[0,'Profil'])[1])+' ▾';const fb=$('#fb');if(fb)fb.textContent='📚 '+(m?m[1].split(' ')[0]:'Fach')}
+function bkInfo(){let t=0;try{t=+localStorage.getItem('lh_lastbackup')||0}catch(e){}if(!t)return '⚠️ Du hast noch keinen Sicherungstext erstellt.';const d=Math.floor((Date.now()-t)/864e5);return 'Letzter Sicherungstext: '+(d<1?'heute':d===1?'gestern':'vor '+d+' Tagen')}
+function profilWahl(){
+  $('#nav').innerHTML='';
+  $('#main').innerHTML=`<div class="card"><h2>Wer lernt gerade?</h2><p class="small">Jedes Profil hat seinen eigenen Fortschritt pro Fach. Die Daten bleiben in diesem Browser gespeichert. Zusätzlich kannst du jederzeit einen Sicherungstext erstellen.</p><div class="menu">${PROFS.map(x=>`<button class="mi" onclick="setProf('${x[0]}')"><i>${x[2]}</i><b>${x[1]}</b><span>${x[0]===PROF?'aktuell aktiv':'Profil öffnen'}</span></button>`).join('')}</div></div>
+  <div class="card"><h3>Neues Profil anlegen</h3><div class="row"><input id="np" placeholder="Name" style="flex:1;min-width:140px;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="btn" onclick="addProfile()">Anlegen</button></div></div>
+  <div class="card"><h3>💾 Sicherung</h3><p class="small">${bkInfo()}</p><button class="btn sec" onclick="sicherung()">Sicherungstext erstellen oder einlesen</button></div>`;
+  heroSet();window.scrollTo(0,0);
+}
+function addProfile(){const n=($('#np').value||'').trim();if(!n)return;let id=n.toLowerCase().replace(/[^a-z0-9]+/g,'')||'p'+Date.now();while(PROFS.some(x=>x[0]===id))id+='x';PROFS.push([id,n,'🙂']);try{localStorage.setItem('lh_profiles',JSON.stringify(PROFS))}catch(e){}setProf(id)}
+function fachWahl(){
+  if(!PROF){profilWahl();return}
+  $('#nav').innerHTML='';
+  $('#main').innerHTML=`<div class="card"><h2>Was möchtest du lernen?</h2><p class="small">Profil: <b>${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</b>. Jedes Fach hat seinen eigenen Fortschritt.</p><div class="menu">${MODS.map(m=>`<button class="mi" onclick="setMod('${m[0]}')"><i>${m[2]}</i><b>${m[1]}</b><span>${m[3]}</span></button>`).join('')}</div></div>
+  <div class="card"><h3>💾 Sicherung</h3><p class="small">${bkInfo()}</p><button class="btn sec" onclick="sicherung()">Sicherungstext erstellen oder einlesen</button></div>`;
+  heroSet();window.scrollTo(0,0);
+}
+function setMod(m){MOD=m;try{localStorage.setItem('lh_mod',m)}catch(e){}showLate=store.get('late',true);heroSet();if(m==='irw')go('start');else finModule()}
+function finModule(){
+  $('#nav').innerHTML='';
+  $('#main').innerHTML=`<div class="card"><h2>Steuern und Finanzierung</h2><p>Dieses Fach ist angelegt, aber noch leer. Schick mir deine Folien und Mitschriften (die Folien mit pinkem Stern sind klausurrelevant), dann baue ich Karteikarten, Quiz und Übungen im gleichen Aufbau wie bei Internes Rechnungswesen ein. Dein Fortschritt hier bleibt dann von Anfang an gespeichert.</p><button class="btn sec" onclick="fachWahl()">Zurück zur Fachauswahl</button></div>`;
+  heroSet();
+}
+function toTxt(o){return 'LERNAPP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function fromTxt(t){t=(t||'').trim();const i=t.indexOf('LERNAPP1:');if(i<0)throw 0;return JSON.parse(decodeURIComponent(escape(atob(t.slice(i+9).replace(/\s+/g,'')))))}
+function allData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(irw_|fin_|lh_)/.test(k)&&k!=='lh_lastbackup')o[k]=localStorage.getItem(k)}return o}
+function mergeVal(k,a,b){try{const x=JSON.parse(a),y=JSON.parse(b);if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(/_quizstats$|^irw_quizstats$|^fin_quizstats$/.test(k))return JSON.stringify((x.t||0)>(y.t||0)?x:y);if(/ex$/.test(k)){const o=Object.assign({},x);Object.keys(y).forEach(i=>{if(!o[i]||(y[i].t||0)>=(o[i].t||0))o[i]=y[i]});return JSON.stringify(o)}return JSON.stringify(Object.assign({},x,y))}}catch(e){}return b}
+function sicherung(){
+  $('#nav').innerHTML='';const txt=toTxt(allData());
+  $('#main').innerHTML=`<div class="card"><h2>💾 Sicherung</h2><p class="small">So geht dein Fortschritt nie verloren: Kopiere den Text und speichere ihn in der Notizen-App, in einer Mail an dich selbst oder in einer Datei. Wenn der Fortschritt mal weg ist, fügst du den Text unten wieder ein.</p>
+  <h3>1. Sicherungstext erstellen</h3><textarea id="bt" readonly style="width:100%;height:110px;font:12px monospace;padding:8px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)">${txt}</textarea>
+  <div class="row"><button class="btn" id="bc">Text kopieren</button><button class="btn sec" id="bd">Als Datei laden</button></div><div id="bm" class="small"></div>
+  <h3>2. Sicherungstext einlesen</h3><textarea id="bi" placeholder="Hier den kompletten Sicherungstext einfügen" style="width:100%;height:90px;font:12px monospace;padding:8px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)"></textarea>
+  <div class="row"><button class="btn" id="br">Wiederherstellen</button></div><div id="bq" class="small">Vorhandener Fortschritt wird nicht gelöscht, sondern ergänzt.</div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" onclick="fachWahl()">Zurück</button></div></div>`;
+  const mark=()=>{try{localStorage.setItem('lh_lastbackup',String(Date.now()))}catch(e){}$('#bm').textContent='✅ Gesichert. Speichere den Text jetzt an einem sicheren Ort.'};
+  $('#bc').onclick=()=>{const t=$('#bt');t.select();t.setSelectionRange(0,999999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(mark);return}mark()};
+  $('#bd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='Lernbegleiter_Sicherung.txt';document.body.appendChild(a);a.click();a.remove();mark()};
+  $('#br').onclick=()=>{try{const o=fromTxt($('#bi').value);let n=0;Object.keys(o).forEach(k=>{if(!/^(irw_|fin_|lh_)/.test(k)||k==='lh_lastbackup')return;const cur=localStorage.getItem(k);localStorage.setItem(k,cur===null?o[k]:mergeVal(k,cur,o[k]));n++});try{const v=JSON.parse(localStorage.getItem('lh_profiles'));if(Array.isArray(v)&&v.length)PROFS=v}catch(e){}$('#bq').innerHTML='<b style="color:#16a34a">✅ '+n+' Einträge wiederhergestellt.</b> Du siehst deinen Fortschritt jetzt in der App.';showLate=store.get('late',true)}catch(e){$('#bq').innerHTML='<b style="color:#dc2626">❌ Der Text konnte nicht gelesen werden. Bitte komplett kopieren, inklusive "LERNAPP1:" am Anfang.</b>'}};
+  heroSet();window.scrollTo(0,0);
+}
+function setProf(id){PROF=id;try{localStorage.setItem('irw_profile',id)}catch(e){}if(MOD){showLate=store.get('late',true);heroSet();if(MOD==='irw')go('start');else finModule()}else fachWahl()}
+function nav(){heroSet();$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-t="${t[0]}"><i>${t[2]}</i>${t[1]}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
+function go(t){if(!PROF){profilWahl();return}if(MOD!=='irw'){fachWahl();return}cur=t;nav();({start,lernen,karten,ueb,quiz,kurven})[t]();window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
+
+const PT=[
+['Grundbegriffe der KLR','Einzahlung/Auszahlung, Einnahmen/Ausgaben, Erträge/Aufwendungen, Leistungen/Kosten. Exakte Abgrenzung und Definition kennen. 7 bis 8 Vorgänge (Aufgabe 1 aus der Vorlesung).'],
+['Aufgaben der Kosten- und Leistungsrechnung','Folie 7 ist die wesentliche Folie: Kalkulation, Zeitvergleich, Unternehmensvergleich.'],
+['Ergebnistabelle','Blockweise, mit eingebauten Fehlern (Merksatz Minus und Plus). Bestandskonto zur Verwirrung dabei (z.B. TAM, Rohstoffe). GUSL = Gegenstände und sonstige Leistungen (Entnahme durch den Unternehmer, also Privatentnahme von Waren oder Leistungen). Das steht nicht im Skript, am 1.12. nachfragen, wie es in der Tabelle eingeordnet wird. Nicht "betriebliche Kosten" sagen.'],
+['Unterschied und Definition von Kosten','Grund-, Anders- und Zusatzkosten.'],
+['Kalkulatorische Kosten','Alle 6 wissen.'],
+['Skizze Kostenarten','Eventuell Berechnung (variabler) Kosten.'],
+['Einzel- und Gemeinkosten','Voraussetzungen kennen. Fangfrage: Schreibt der Buchhalter digital ab? Und wie schreibt der Controller ab?'],
+['BAB (einfach, erweitert, mehrstufig)','Schwerpunkt, kommt 100% dran. Gemeinkosten verteilen, Zuschlagsgrundlagen, Zuschlagssätze auf 2 Nachkommastellen, Bestandsveränderung, HKdU und SKdU. Aufgabe in etwa 12 bis 13 Minuten.'],
+['Vokabeltest','Grundkosten, Einzelkosten, einfacher BAB, mehrfacher BAB (kann ein einfacher BAB auch mehrstufig sein?).'],
+['Zuschlags- und Divisionskalkulation','Komplett können, die Zuschlagskalkulation ist am wichtigsten. Äquivalenzziffern kommen erst in der nächsten Vorlesung.'],
+['Kostenüber- und Kostenunterdeckung','Unbedingt wissen und erklären können.'],
+['Maschinenplatzrechnung','Variable Kosten immer proportional, Jahres- oder Monats-BAB beachten.']];
+
+/* ---------- Einschätzung ---------- */
+const GEW={'Grundbegriffe':0.10,'Ergebnistabelle':0.25,'Kalkulatorische Kosten':0.10,'Kostenarten':0.15,'Kostenstellen':0.30,'Kostenträger':0.10};
+const TEX={'Grundbegriffe':['vorg'],'Ergebnistabelle':['erg1','erg2'],'Kalkulatorische Kosten':['g_zins','g_afa'],'Kostenarten':['fix','kurv','g_kap','g_misch'],'Kostenstellen':['g_bab0','g_bab','g_zus'],'Kostenträger':['g_kalk','g_ueber']};
+function schaetzung(){
+  const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{});
+  const out=[];let sum=0,gw=0,act=0;
+  Object.keys(GEW).forEach(t=>{
+    const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.filter(o=>kn[o.i]===1).length;
+    const qs=QUIZ.filter(q=>q[4]===t),qo=qs.filter(q=>qr[q[0]]===1).length;
+    const wiss=(cs.length+qs.length)?(cn+qo)/(cs.length+qs.length):0;
+    const ids=TEX[t]||[];const eo=ids.map(k=>{const o=ex[k];return o&&o.t?Math.min(1,o.ok/Math.max(1,Math.min(o.t,3))):0});
+    const eres=ids.length?eo.reduce((a,b)=>a+b,0)/ids.length:null;
+    const sc=eres===null?wiss:0.4*wiss+0.6*eres;
+    act+=cn+qo+ids.filter(k=>ex[k]&&ex[k].t).length;
+    out.push({t,sc,wiss,eres,w:GEW[t]});sum+=sc*GEW[t];gw+=GEW[t];
+  });
+  const pct=sum/gw*100;
+  return{out,pct,act};
+}
+function noteVon(p){const T=[[95,'1,0'],[90,'1,3'],[85,'1,7'],[80,'2,0'],[75,'2,3'],[70,'2,7'],[65,'3,0'],[60,'3,3'],[55,'3,7'],[50,'4,0']];for(const [m,n] of T)if(p>=m)return n;return '5,0'}
+function stufe(x){return x>=0.75?['sicher','#16a34a']:x>=0.5?['solide, noch Lücken','#65a30d']:x>=0.25?['im Aufbau','#f59e0b']:['noch am Anfang','#dc2626']}
+function einschaetzung(){
+  const r=schaetzung();
+  if(r.act<8)return `<div class="card"><h2>Meine Einschätzung</h2><p class="small">Noch zu wenig Daten für eine Einschätzung. Markiere ein paar Karten, beantworte Quizfragen und rechne ein paar Übungen, dann siehst du hier, wo du stehst und welche Note das etwa ergäbe.</p></div>`;
+  const rows=r.out.map(o=>{const [txt,col]=stufe(o.sc);const ue=o.eres===null?'':` · Übungen ${Math.round(o.eres*100)}%`;return `<div class="trow2"><span><b>${o.t}</b><br><span class="small">Wissen ${Math.round(o.wiss*100)}%${ue}</span></span><span style="color:${col};font-weight:700;text-align:right">${txt}</span></div>`}).join('');
+  const lucken=r.out.slice().sort((a,b)=>b.w*(1-b.sc)-a.w*(1-a.sc)).slice(0,2).map(o=>o.t);
+  const n=noteVon(r.pct);
+  return `<div class="card"><h2>Meine Einschätzung</h2>
+  <p>Geschätzte Klausurnote auf dem aktuellen Stand: <b style="font-size:1.3em">ca. ${n}</b> <span class="small">(Lernstand ${Math.round(r.pct)}%)</span></p>
+  ${rows}
+  <p><b>Größte Baustellen:</b> ${lucken.join(' und ')}. Hier bringt dir Üben gerade am meisten.</p>
+  <p class="small">Grobe Schätzung nur aus deinem Stand in der App: Karten, Quiz und Übungen, gewichtet nach Klausurrelevanz (BAB und Ergebnistabelle zählen am meisten). Sie ersetzt keine echte Probeklausur, und deine Karten-Selbsteinschätzung fließt ehrlich ein.</p></div>`;
+}
+/* ---------- Fortschritt ---------- */
+const EXN={vorg:'Geschäftsvorfälle zuordnen',erg1:'Ergebnistabelle (einfach)',erg2:'Ergebnistabelle Sanitärkönig',fix:'Fixe und variable Kosten',kurv:'Kurven erkennen'};
+function tracker(){
+  const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{});
+  const tp=['Grundbegriffe','Ergebnistabelle','Kalkulatorische Kosten','Kostenarten','Kostenstellen','Kostenträger','Deckungsbeitrag'].filter(t=>showLate||!LATE.includes(t));
+  const row=(label,a,b,col,extra)=>`<div class="trow"><div class="tl"><b>${label}</b><span class="small">${extra}</span></div><div class="bar" style="--c:${col}"><i style="width:${b?Math.round(a/b*100):0}%;background:${col}"></i></div></div>`;
+  const rows=tp.map(t=>{
+    const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.filter(o=>kn[o.i]===1).length;
+    const qs=QUIZ.filter(q=>q[4]===t),qa=qs.filter(q=>qr[q[0]]!==undefined).length,qo=qs.filter(q=>qr[q[0]]===1).length;
+    const tot=cs.length+qs.length,done=cn+qo;
+    return row(t,done,tot,COL[t]||'#4f46e5',`Karten sicher ${cn}/${cs.length} · Quiz richtig ${qo}/${qs.length}`);
+  }).join('');
+  const names=Object.assign({},EXN);Object.keys(GEN).forEach(k=>names['g_'+k]=GEN[k].t);
+  const exr=Object.keys(names).map(k=>{const o=ex[k]||{ok:0,t:0};return `<div class="trow2"><span>${o.ok>0?'✅':'⬜'} ${names[k]}</span><span class="small">${o.t?o.ok+' von '+o.t+' Versuchen komplett richtig':'noch nicht gemacht'}</span></div>`}).join('');
+  const allC=CARDS.filter((c,i)=>!HIDE.has(i)&&(showLate||!LATE.includes(c[3]))),nc=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&kn[o.i]===1).length;
+  return `<div class="card"><h2>Fortschritt von ${PROFS.find(x=>x[0]===PROF)[1]}</h2><p class="small">Karten, die du als gewusst markierst, und richtig beantwortete Quizfragen zählen zum Fortschritt. Bei den Übungen siehst du, welche du schon komplett richtig hattest.</p>
+  <div class="small"><b>Karteikarten sicher: ${nc} von ${allC.length}</b></div><div class="bar"><i style="width:${allC.length?Math.round(nc/allC.length*100):0}%"></i></div>
+  <div class="small" style="margin:6px 0">${SYNC.msg}<br>${bkInfo()} <a href="#" onclick="sicherung();return false">💾 Sicherungstext</a></div><h3>Pro Thema</h3>${rows}<h3>Übungen</h3>${exr}
+  <div class="row" style="margin-top:10px"><button class="btn sec" onclick="if(confirm('Gesamten Fortschritt WIRKLICH zurücksetzen? Das löscht auch die Online-Sicherung.')&&confirm('Letzte Warnung: Alles weg. Sicher?')){store.set('known',{});store.set('qres',{});store.set('ex',{});store.set('quizstats',{r:0,t:0});start()}">Fortschritt zurücksetzen</button></div></div>`;
+}
+
+/* ---------- Start ---------- */
+function start(){
+  $('#main').innerHTML=`
+  ${einschaetzung()}${tracker()}
+    <div class="card"><h2>Was dein Dozent selbst als wichtig markiert hat</h2>
+  <p>Aus deinen roten Notizen, nach Aufwand und Ertrag sortiert:</p>
+  <ol>
+  <li>${R('Ergebnistabelle')} (Klausurschwerpunkt): Aufgabe mit Zahlenmaterial rechnen. Übung "Sanitärkönig" kommt ähnlich, nur kürzer. <button class="btn sec" onclick="go('ueb')">Üben</button></li>
+  <li>${R('Kalkulatorische Kosten')} (Klausurschwerpunkt): alle kennen, Grund-, Anders-, Zusatzkosten unterscheiden können.</li>
+  <li>${R('Kostenartenrechnung')} (sehr klausurrelevant, "geschenkt"): Einzel- und Gemeinkosten definieren, Mischkosten rechnen, Kurven zeichnen. <button class="btn sec" onclick="go('kurven')">Kurven</button></li>
+  <li>${R('Grundbegriffe')}: 7 bis 8 Zuordnungsvorgänge (Ein-/Auszahlung, Einnahme/Ausgabe, Ertrag/Aufwand, Leistung/Kosten).</li>
+  <li>${R('Kostenstellenrechnung')}: zentrale Folie 69, Definitionen Einzel- und Gemeinkosten, heterogene und homogene Kostenstellen, Begriffe merken.</li>
+  <li>Kalkulation der Produkte ist laut Dozent die wichtigste Aufgabe des Controllings. ${R('"Was ist in den Selbstkosten enthalten?" ist Definitionssache.')}</li></ol>
+  <p class="note">Stand: Vorlesung 7 ist eingearbeitet. Schwerpunkte laut Dozent: BAB und Ergebnistabelle. Ob der Deckungsbeitrag (Kapitel 7) drankommt, ist noch offen, du kannst ihn hier ausblenden. <br>${lateBtn()}</p></div>
+  
+  `;
+}
+
+/* ---------- Lernen ---------- */
+function lernen(){
+  $('#main').innerHTML=`<div class="card small"><div class="row" style="justify-content:space-between"><span>Kapitel 7 (Deckungsbeitrag) ist ${showLate?'sichtbar':'ausgeblendet, aber gespeichert'}.</span>${lateBtn()}</div></div><div class="card small"><span class="k">Rot hinterlegt</span> = von deinem Dozenten als klausurrelevant markiert. Deine blauen Notizen sind eingearbeitet. Tippe ein Thema an.</div>`+SUM.map((s,i)=>showLate||i<6?`<details style="--c:${SCOL[i]}" ${i===1?'open':''}><summary>${s.p===1?'<span class="tag r">PRIO</span>':'<span class="tag b">2</span>'}${s.t} <span class="small">(${s.f})</span></summary><div class="body">${s.h}</div></details>`:'').join('');
+}
+
+/* ---------- Karten ---------- */
+let cSet=[],cI=0,cBack=false,cFilter={t:'alle',m:'alle'};
+function karten(){
+  const kn=store.get('known',{});
+  const topics=['alle',...new Set(CARDS.filter((c,i)=>!HIDE.has(i)).map(c=>c[3]).filter(t=>showLate||!LATE.includes(t)))];
+  $('#main').innerHTML=`<div class="card"><div class="row"><select id="ft">${topics.map(t=>`<option ${t===cFilter.t?'selected':''}>${t}</option>`).join('')}</select><select id="fm"><option value="alle">alle Karten</option><option value="neu" ${cFilter.m==='neu'?'selected':''}>nur noch nicht sichere</option><option value="p1" ${cFilter.m==='p1'?'selected':''}>nur Prio 1</option></select><button class="btn sec" id="rs">Fortschritt zurücksetzen</button></div></div><div id="cd"></div>`;
+  $('#ft').onchange=e=>{cFilter.t=e.target.value;build()};$('#fm').onchange=e=>{cFilter.m=e.target.value;build()};
+  $('#rs').onclick=()=>{store.set('known',{});build()};
+  function build(){const k=store.get('known',{});cSet=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&(cFilter.t==='alle'||o.c[3]===cFilter.t)&&(cFilter.m!=='neu'||k[o.i]!==1)&&(cFilter.m!=='p1'||o.c[2]===1));cSet=shuffle(cSet);cI=0;cBack=false;show()}
+  function show(){
+    const el=$('#cd');if(!cSet.length){el.innerHTML='<div class="card">Keine Karten in dieser Auswahl. Stark!</div>';return}
+    const o=cSet[cI];const col=COL[o.c[3]]||'#4f46e5';
+    el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="chipt" style="--c:${col}">${o.c[3]}</span><span class="small">Karte ${cI+1} von ${cSet.length} ${o.c[2]===1?'<span class="tag r">PRIO</span>':''}</span></div>
+    <div class="bar"><i style="width:${Math.round(cI/cSet.length*100)}%"></i></div>
+    <div class="scene" style="--c:${col}"><div class="inner ${cBack?'flipped':''}" id="fl"><div class="face front"><span class="ft">Frage</span>${o.c[0]}</div><div class="face backf"><span class="ft">Antwort</span>${o.c[1]}</div></div></div>
+    <div class="small" style="text-align:center;margin-bottom:6px">Antippen zum Umdrehen</div>
+    <div class="row" id="bt" style="justify-content:center;display:${cBack?'flex':'none'}"><button class="btn ok" id="y">✓ Gewusst</button><button class="btn no" id="n">↻ Nochmal</button></div>
+    <div class="row" id="bt0" style="justify-content:center;display:${cBack?'none':'flex'}"><button class="btn sec" id="fl2">Antwort zeigen</button></div>`;
+    const flip=()=>{cBack=!cBack;$('#fl').classList.toggle('flipped',cBack);$('#bt').style.display=cBack?'flex':'none';$('#bt0').style.display=cBack?'none':'flex'};
+    $('#fl').onclick=flip;$('#fl2').onclick=flip;
+    $('#y').onclick=()=>{const kk=store.get('known',{});kk[o.i]=1;store.set('known',kk);nextC()};
+    $('#n').onclick=()=>{const kk=store.get('known',{});kk[o.i]=0;store.set('known',kk);cSet.push(o);nextC()};
+  }
+  function nextC(){cBack=false;cI++;if(cI>=cSet.length){$('#cd').innerHTML=`<div class="card"><h2>Durch!</h2><p>Mischen und nochmal?</p><button class="btn" id="again">Neu mischen</button></div>${einschaetzung()}`;$('#again').onclick=build;return}show()}
+  build();
+}
+
+/* ---------- Quiz ---------- */
+let qState=null;
+function quiz(){
+  const topics=['alle',...new Set(QUIZ.map(q=>q[4]).filter(t=>showLate||!LATE.includes(t)))];
+  $('#main').innerHTML=`<div class="card"><h2>Quiz</h2><div class="row"><select id="qt">${topics.map(t=>`<option>${t}</option>`).join('')}</select><select id="qm"><option value="alle">alle Fragen</option><option value="neu">nur noch nicht richtige</option></select><button class="btn" id="qs">Starten</button></div>${(()=>{const qr=store.get('qres',{}),qs=QUIZ.filter(q=>showLate||!LATE.includes(q[4])),ok=qs.filter(q=>qr[q[0]]===1).length,pc=qs.length?Math.round(ok/qs.length*100):0;return `<div class="small"><b>Gesamt: ${ok} von ${qs.length} Fragen richtig (${pc}%)</b></div><div class="bar"><i style="width:${pc}%"></i></div>`})()}<p class="small">Du kannst jederzeit beenden, auch nach 1 oder 2 Fragen. Jede Antwort zählt sofort für deinen Stand und deine Note.</p></div><div id="qa"></div>`;
+  $('#qs').onclick=()=>{const t=$('#qt').value,m=$('#qm').value,qr=store.get('qres',{});qState={list:shuffle(QUIZ.filter(q=>(showLate||!LATE.includes(q[4]))&&(t==='alle'||q[4]===t)&&(m==='alle'||qr[q[0]]!==1))),i:0,r:0,n:0};if(!qState.list.length){$('#qa').innerHTML='<div class="card">Keine Fragen in dieser Auswahl. Stark!</div>';return}qShow()};
+}
+function qShow(){
+  const s=qState,el=$('#qa');
+  if(s.i>=s.list.length||s.stop){const n=s.n||0;el.innerHTML=`<div class="card"><h2>${n?s.r+' von '+n+' richtig':'Beendet'}</h2>${n?`<div class="bar"><i style="width:${Math.round(s.r/n*100)}%"></i></div>`:''}<button class="btn" onclick="quiz()">Neues Quiz</button></div>${einschaetzung()}`;return}
+  const q=s.list[s.i];const opts=shuffle(q[1].map((t,i)=>({t,ok:i===q[2]})));
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span class="small">Frage ${s.i+1} von ${s.list.length} · ${q[4]}</span><span class="small"><b>${s.n?s.r+' von '+s.n+' richtig ('+Math.round(s.r/s.n*100)+'%)':'noch keine Antwort'}</b></span></div><div class="bar"><i style="width:${Math.round(s.i/s.list.length*100)}%"></i></div><h3>${q[5]||q[0]}</h3>${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}<div id="ex"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="qe">Beenden</button></div></div>`;
+  $('#qe').onclick=()=>{s.stop=1;qShow()};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(opts[i].ok)x.classList.add('good')});s.n=(s.n||0)+1;{const st=store.get('quizstats',{r:0,t:0});st.t++;if(o.ok)st.r++;store.set('quizstats',st)}if(o.ok)s.r++;else b.classList.add('bad');{const qr=store.get('qres',{});qr[q[0]]=o.ok?1:0;store.set('qres',qr)}const right=opts.find(x=>x.ok).t;$('#ex').innerHTML=(o.ok?`<div class="expl" style="border-left:4px solid #16a34a"><b style="color:#16a34a">✅ Richtig!</b></div>`:`<div class="expl" style="border-left:4px solid #dc2626"><b style="color:#dc2626">❌ Falsch.</b> Richtig wäre: <b>${right}</b></div>`)+(q[3]?`<div class="expl">${q[3]}</div>`:'')+`<button class="btn" id="nx">Weiter</button>`;$('#nx').onclick=()=>{s.i++;qShow()}});
+}
+
+/* ---------- Kurven ---------- */
+function kurven(){
+  $('#main').innerHTML=`<div class="card"><span class="tag r">KLAUSUR</span>${R('Kurven zeichnen können.')} Merke: Stückkostenkurven beginnen bei Menge 1, werden nie 0 und berühren die x-Achse nie. Farben: <b style="color:#16a34a">grün = variable Kosten</b>, <b style="color:#dc2626">rot = fixe Kosten</b>, <b style="color:#e08a00">orange = Gesamtkosten</b>.</div>
+  <div class="card"><span class="tag r">ABSTÄNDE BENENNEN</span> Im Diagramm "gesamte Gesamtkosten": Abstand zwischen Gesamtkosten und variablen Kosten = <b>fixe Kosten</b> (überall gleich groß). Abstand zwischen Gesamtkosten und fixen Kosten = <b>variable Kosten</b> (wächst mit der Menge). Im Stückkostendiagramm: Abstand Gesamtstückkosten zu variablen Stückkosten = <b>fixe Stückkosten</b> (wird kleiner, Fixkostendegression), die Kurven berühren sich nie. Sprungfixe Kosten: Kapazitätsgrenzen, daran lässt sich ablesen, ob sich eine Erweiterung lohnt.</div><div class="grid2">`+CURVES.map(c=>`<div class="cv"><b>${c[0]}</b>${curveSVG(c)}<div class="small">${c[1]}</div></div>`).join('')+`</div>`;
+}
+
+/* ---------- Übungen ---------- */
+function ueb(){
+  const ex=store.get('ex',{}),fl=store.get('exflag',{});
+  const items=[...Object.keys(EXN).map(k=>({id:k,t:EXN[k],g:false})),...Object.keys(GEN).map(k=>({id:'g_'+k,t:GEN[k].t,g:true,k}))];
+  const st=it=>{const f=fl[it.id],o=ex[it.id]||{ok:0,t:0};if(f==='no')return 'no';if(f==='can')return 'can';if(o.ok>0)return 'can';if(o.t>0)return 'no';return 'open'};
+  const G=[['open','⬜ Noch nicht gemacht'],['no','🔁 Noch üben'],['can','✅ Kann ich / erledigt']];
+  const row=it=>{const o=ex[it.id]||{ok:0,t:0},f=fl[it.id];return `<div class="trow2" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="btn ${it.g?'sec':''}" data-run="${it.id}" style="flex:1 1 220px;text-align:left">${it.t}</button><span class="small">${o.t?o.ok+' von '+o.t+' komplett richtig':''}</span><button class="btn sec" data-fl="can" data-id="${it.id}" style="${f==='can'?'outline:2px solid #16a34a':''}">✅ kann ich</button><button class="btn sec" data-fl="no" data-id="${it.id}" style="${f==='no'?'outline:2px solid #dc2626':''}">🔁 üben</button></div>`};
+  $('#main').innerHTML=`<div class="card"><h2>Übungen</h2><p class="small">Tippe auf eine Übung zum Starten. Mit "kann ich" oder "üben" sortierst du sie selbst in die Gruppen. Ohne Markierung sortiert die App nach deinen Versuchen: komplett richtig = erledigt, nur falsch = noch üben.</p>${G.map(g=>{const l=items.filter(it=>st(it)===g[0]);return `<h3>${g[1]} (${l.length})</h3>${l.length?l.map(row).join(''):'<p class="small">Keine Übungen in dieser Gruppe.</p>'}`}).join('')}</div><div id="ub"></div>`;
+  document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.run);if(it.g)genUi(it.k);else({vorg,erg1,erg2,fix,kurv})[it.id]()});
+  document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{const f=store.get('exflag',{}),id=b.dataset.id;if(f[id]===b.dataset.fl)delete f[id];else f[id]=b.dataset.fl;store.set('exflag',f);const y=window.scrollY;ueb();window.scrollTo(0,y)});
+}
+function checkFields(fields,root){
+  let ok=0;fields.forEach((f,i)=>{const el=root.querySelector('#f'+i);const v=parseNum(el.value);const good=!isNaN(v)&&Math.abs(v-f[1])<=f[2];el.classList.remove('good','bad');el.classList.add(good?'good':'bad');if(good)ok++});track(curEx,ok===fields.length);return ok}
+function genUi(k){
+  const g=GEN[k];let t=g.mk();const root=$('#ub');curEx='g_'+k;
+  function render(){
+    root.innerHTML=`<div class="card"><h3>${g.t}</h3><p>${t.text}</p>${t.f.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal" placeholder="Zahl"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung zeigen</button><button class="btn sec" id="nw">Neue Aufgabe</button></div><div id="rs"></div></div>`;
+    $('#ck').onclick=()=>{const ok=checkFields(t.f,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${t.f.length} richtig. Nachkommastellen werden toleriert (Rundung).</div>`};
+    $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="expl"><b>Lösung:</b> ${t.f.map(f=>f[0]+': '+fmt(f[1],f[2]<0.01?4:2)).join(' | ')}<br>${t.ex}</div>`};
+    $('#nw').onclick=()=>{t=g.mk();render()};
+  }
+  render();root.scrollIntoView({behavior:'smooth'});
+}
+function vorg(){
+  const root=$('#ub');curEx='vorg';
+  root.innerHTML=`<div class="card"><h2>Geschäftsvorfälle zuordnen</h2><p>${R('Kommt genauso in der Klausur dran, nicht schwerer. Buchungssatz wird nicht gewertet.')} Kreuze alle zutreffenden Spalten an.</p><div class="scroll"><div class="chk"><div></div>${SPALTEN.map(s=>`<div class="h">${s[1]}</div>`).join('')}${VORGAENGE.map((v,i)=>`<div>${i+1}. ${v[0]}</div>`+SPALTEN.map(s=>`<label data-r="${i}" data-c="${s[0]}"><input type="checkbox" data-r="${i}" data-c="${s[0]}"></label>`).join('')).join('')}</div></div><div class="row" style="margin-top:10px"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung einblenden</button></div><div id="rs"></div>
+  <p class="note">Hinweis zu Nr. 11 (AfA Fuhrpark) und Nr. 19 (Werbeartikel): In deiner Mitschrift fehlt bei 11 das Kreuz bei Kosten und bei 19 das bei Aufwand. Ich habe sie logisch ergänzt (betrieblicher Aufwand = Kosten, Werbeartikel verbraucht = Aufwand). Bitte kurz mit dem Dozenten oder deinen Kommilitonen abgleichen.</p></div>`;
+  const get=(i)=>SPALTEN.filter(s=>root.querySelector(`input[data-r="${i}"][data-c="${s[0]}"]`).checked).map(s=>s[0]);
+  $('#ck').onclick=()=>{let full=0;VORGAENGE.forEach((v,i)=>{const a=get(i).sort().join(),b=v[1].slice().sort().join();root.querySelectorAll(`label[data-r="${i}"]`).forEach(l=>{l.classList.remove('good','bad');const c=l.dataset.c,on=l.querySelector('input').checked,should=v[1].includes(c);if(on&&should)l.classList.add('good');else if(on!==should)l.classList.add('bad')});if(a===b)full++});if(curEx==='vorg')track('vorg',full===VORGAENGE.length);$('#rs').innerHTML=`<div class="expl">${full} von ${VORGAENGE.length} Vorgängen komplett richtig. Grün = richtig gesetzt, rot = falsch gesetzt oder vergessen.</div>`};
+  $('#sl').onclick=()=>{curEx=null;VORGAENGE.forEach((v,i)=>SPALTEN.forEach(s=>{root.querySelector(`input[data-r="${i}"][data-c="${s[0]}"]`).checked=v[1].includes(s[0])}));$('#ck').click()};
+  root.scrollIntoView({behavior:'smooth'});
+}
+function erg1(){
+  const root=$('#ub');curEx='erg1';
+  const F=[['neutrales Ergebnis (€)',97000,1],['kalkulatorisches Ergebnis (€)',2100,1],['Betriebsergebnis (€)',480000,1],['Gesamtergebnis (€)',579100,1]];
+  root.innerHTML=`<div class="card"><h2>Ergebnistabelle (einfach)</h2><table><tr><td>Umsatzerlöse</td><td class="num">1.200.000</td><td>Rohstoffaufwendungen</td><td class="num">518.000</td></tr><tr><td>Mieterträge</td><td class="num">58.000</td><td>Gehälter</td><td class="num">182.000</td></tr><tr><td>Zinserträge</td><td class="num">31.000</td><td>Mietaufwendungen</td><td class="num">17.000</td></tr><tr><td>Bestandsmehrungen</td><td class="num">3.000</td><td>AfA</td><td class="num">3.900</td></tr><tr><td>Erträge Verkauf Wertpapiere</td><td class="num">9.000</td><td>Verlust aus Abgang AV</td><td class="num">1.000</td></tr></table><p>Zusatzinformation: kalk. AfA 4.000 €, kalk. Miete 19.000 €. Erstelle die Ergebnistabelle und gib die Ergebnisse ein.</p>${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button></div><div id="rs"></div></div>`;
+  $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von 4 richtig.</div>`};
+  $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="scroll"><table><tr><th></th><th>Aufw.</th><th>Erträge</th><th>ntr. Aufw.</th><th>ntr. Erträge</th><th>bet. Aufw.</th><th>verr. Kosten</th><th>Kosten</th><th>Leistungen</th></tr>
+  <tr><td>Umsatzerlöse</td><td></td><td class="num">1.200.000</td><td></td><td></td><td></td><td></td><td></td><td class="num">1.200.000</td></tr>
+  <tr><td>Mieterträge</td><td></td><td class="num">58.000</td><td></td><td class="num">58.000</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Zinserträge</td><td></td><td class="num">31.000</td><td></td><td class="num">31.000</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Bestandsmehrung</td><td></td><td class="num">3.000</td><td></td><td></td><td></td><td></td><td></td><td class="num">3.000</td></tr>
+  <tr><td>Wertpapiere</td><td></td><td class="num">9.000</td><td></td><td class="num">9.000</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Rohstoffe</td><td class="num">518.000</td><td></td><td></td><td></td><td></td><td></td><td class="num">518.000</td><td></td></tr>
+  <tr><td>Gehälter</td><td class="num">182.000</td><td></td><td></td><td></td><td></td><td></td><td class="num">182.000</td><td></td></tr>
+  <tr><td>Mietaufwand</td><td class="num">17.000</td><td></td><td></td><td></td><td class="num">17.000</td><td class="num">19.000</td><td class="num">19.000</td><td></td></tr>
+  <tr><td>AfA</td><td class="num">3.900</td><td></td><td></td><td></td><td class="num">3.900</td><td class="num">4.000</td><td class="num">4.000</td><td></td></tr>
+  <tr><td>Verlust Abgang AV</td><td class="num">1.000</td><td></td><td class="num">1.000</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><th>Summe</th><th class="num">721.900</th><th class="num">1.301.000</th><th class="num">1.000</th><th class="num">98.000</th><th class="num">20.900</th><th class="num">23.000</th><th class="num">723.000</th><th class="num">1.203.000</th></tr>
+  <tr><th>Ergebnis</th><th colspan="2" class="num">+579.100</th><th colspan="2" class="num">+97.000</th><th colspan="2" class="num">+2.100</th><th colspan="2" class="num">+480.000</th></tr></table></div><div class="expl">Kontrolle: 97.000 + 2.100 + 480.000 = 579.100. Die Spalte Kosten enthält die Grundkosten (Rohstoffe, Gehälter) und die verrechneten Kosten (kalk. Miete und AfA).</div>`};
+  root.scrollIntoView({behavior:'smooth'});
+}
+function erg2(){
+  const root=$('#ub');curEx='erg2';
+  const F=[['Gesamtergebnis (€)',195000,1],['neutrales Ergebnis (€)',-18000,1],['kalkulatorisches Ergebnis (€)',150000,1],['Betriebsergebnis (€)',63000,1],['kalk. Zinsen (€)',60000,1],['kalk. AfA (€)',60000,1]];
+  root.innerHTML=`<div class="card"><h2>Ergebnistabelle: Sanitärkönig KG</h2><p>${R('Kommt so ähnlich in der Klausur, wird dort nur kürzer gehalten.')} Zahlen in Euro, Duschenhersteller.</p>
+  <div class="grid2"><div><b>Erträge</b><table><tr><td>Umsatzerlöse eigene Erzeugnisse</td><td class="num">1.280.000</td></tr><tr><td>Mehrbestand Fertigprodukte</td><td class="num">120.000</td></tr><tr><td>Mieterträge</td><td class="num">24.000</td></tr><tr><td>Erlöse Anlagenabgänge</td><td class="num">15.000</td></tr><tr><td>Periodenfremde Erträge</td><td class="num">30.000</td></tr></table></div>
+  <div><b>Aufwendungen</b><table><tr><td>Rohstoff</td><td class="num">280.000</td></tr><tr><td>Hilfsstoff</td><td class="num">30.000</td></tr><tr><td>Betriebsstoff</td><td class="num">10.000</td></tr><tr><td>Fremdinstandhaltung</td><td class="num">17.000</td></tr><tr><td>Löhne</td><td class="num">380.000</td></tr><tr><td>Gehälter</td><td class="num">260.000</td></tr><tr><td>AG-Anteil SV</td><td class="num">140.000</td></tr><tr><td>Abschreibungen Sachanlagen</td><td class="num">60.000</td></tr><tr><td>Sonstige Personalaufw.</td><td class="num">10.000</td></tr><tr><td>Reisekosten</td><td class="num">12.000</td></tr><tr><td>Verluste Anlagenabgänge</td><td class="num">20.000</td></tr><tr><td>Betriebliche Steuern</td><td class="num">45.000</td></tr><tr><td>Zinsaufwendungen</td><td class="num">10.000</td></tr></table></div></div>
+  <h3>Zusatzangaben</h3><ol><li>Im Posten "Gebäude" steckt ein vermietetes Wohnhaus. Darin enthalten: Abschreibungen 10.000, Grundsteuer 5.000, Hausmeisterlohn 35.000, AG-Anteil SV 8.000, Malerarbeiten (Fremdinstandhaltung) 5.000.</li><li>In "Sonstige Personalaufwendungen" sind Nachzahlungen für das Vorjahr: 4.000.</li><li>Kalk. Zinsen: Anlagevermögen (Restwerte) 630.000, Restwert vermietetes Wohnhaus 100.000, Umlaufvermögen (Mittelwerte) 310.000, Verbindlichkeiten a. LL 40.000, Zinssatz 7,5%.</li><li>Kalk. AfA: Nutzungsdauer betrieblich genutzte Gebäude 25 Jahre, übrige Anlagen 10 Jahre. Wiederbeschaffungskosten: Gebäude 500.000, Maschinen 350.000, andere Sachanlagen 50.000.</li><li>Kalk. Unternehmerlohn (Branchenwert): 90.000.</li></ol>
+  ${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button></div><div id="rs"></div></div>`;
+  $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${F.length} richtig.</div>`};
+  $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="scroll"><table><tr><th>Spalte</th><th>Inhalt</th><th>Summe</th></tr>
+  <tr><td>RK1</td><td>Aufwendungen 1.274.000, Erträge 1.469.000</td><td class="num">Gesamtergebnis +195.000</td></tr>
+  <tr><td>ntr. Erträge</td><td>Mieterträge 24.000 + Anlagenerlöse 15.000 + periodenfremd 30.000</td><td class="num">69.000</td></tr>
+  <tr><td>ntr. Aufwand</td><td>Verlust Anlagenabgang 20.000 + Wohnhaus (10.000 + 5.000 + 35.000 + 8.000 + 5.000 = 63.000) + Nachzahlung Vorjahr 4.000</td><td class="num">87.000</td></tr>
+  <tr><td></td><td>neutrales Ergebnis</td><td class="num"><b>−18.000</b></td></tr>
+  <tr><td>bet. Aufw.</td><td>bilanzielle AfA (60.000 − 10.000 Wohnhaus) 50.000 + Zinsaufwendungen 10.000</td><td class="num">60.000</td></tr>
+  <tr><td>verr. Kosten</td><td>kalk. AfA 60.000 + kalk. Zinsen 60.000 + kalk. Unternehmerlohn 90.000</td><td class="num">210.000</td></tr>
+  <tr><td></td><td>kalkulatorisches Ergebnis</td><td class="num"><b>+150.000</b></td></tr>
+  <tr><td>Kosten</td><td>Grundkosten: Rohstoff 280.000 + Hilfsstoff 30.000 + Betriebsstoff 10.000 + Fremdinstandhaltung 12.000 + Löhne 345.000 + Gehälter 260.000 + AG-SV 132.000 + sonst. Personal 6.000 + Reisekosten 12.000 + betr. Steuern 40.000 = 1.127.000, plus verr. Kosten 210.000</td><td class="num">1.337.000</td></tr>
+  <tr><td>Leistungen</td><td>Umsatz 1.280.000 + Mehrbestand 120.000</td><td class="num">1.400.000</td></tr>
+  <tr><td></td><td>Betriebsergebnis</td><td class="num"><b>+63.000</b></td></tr></table></div>
+  <div class="expl"><b>Rechenwege:</b> Kalk. Zinsen: AV 630.000 − Wohnhaus 100.000 + UV 310.000 − Abzugskapital 40.000 = 800.000 × 7,5% = 60.000. Kalk. AfA: 500.000 / 25 + (350.000 + 50.000) / 10 = 20.000 + 40.000 = 60.000.<br><b>Kontrolle:</b> −18.000 + 150.000 + 63.000 = 195.000 ✓. Aufgabe aus Vorlesung 6, Zahlen stimmen mit der handschriftlichen Lösung überein.</div>`};
+  root.scrollIntoView({behavior:'smooth'});
+}
+function kurv(){
+  const root=$('#ub');curEx='kurv';
+  const st={n:0,r:0};
+  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+  const NAMES=CURVES.map(c=>c[0]);
+  function mkQ(){
+    const t=rnd(['tot','tot','stu','pick','pick','abst']);
+    if(t==='tot'){const k=Math.floor(Math.random()*8);return {h:'Welche Kostenart zeigt dieser Gesamtkostengraph?',svg:curveSVG(CURVES[k],{only:'tot',plain:true}),opts:NAMES.map((n,i)=>({t:n,ok:i===k})),k}}
+    if(t==='stu'){const k=rnd([0,1,2,3,4,6,7]);return {h:'Welche Kostenart zeigt dieser Stückkostengraph? (Stückkosten starten bei Menge 1)',svg:curveSVG(CURVES[k],{only:'stu',plain:true}),opts:NAMES.map((n,i)=>({t:n,ok:i===k})),k}}
+    if(t==='pick'){const k=Math.floor(Math.random()*8);const ids=shuf([k,...shuf([0,1,2,3,4,5,6,7].filter(i=>i!==k)).slice(0,3)]);
+      return {h:'Welcher Gesamtkostengraph gehört zu: <b>'+NAMES[k]+'</b>?',pick:true,opts:ids.map(i=>({svg:curveSVG(CURVES[i],{only:'tot',plain:true}),ok:i===k})),k}}
+    const fixQ=Math.random()<.5,c=CURVES[rnd([4,5,6])],line=fixQ?c[4][0]:c[4][2];
+    return {h:'Gesamtkosten (dunkel) und '+(fixQ?'eine gestrichelte Linie':'eine gestrichelte Linie')+'. Was bedeutet der <b style="color:#7c3aed">violette Abstand</b> zwischen beiden?',svg:curveSVG(c,{only:'tot',plain:true,bracket:line}),opts:['fixe Kosten','variable Kosten','Gesamtkosten','Stückkosten'].map(x=>({t:x,ok:x===(fixQ?'fixe Kosten':'variable Kosten')})),k:-1,abst:fixQ}}
+  function show(){
+    const q=mkQ();
+    const pc=st.n?Math.round(st.r/st.n*100)+'%':'';
+    root.innerHTML=`<div class="card"><h2>Kurven erkennen</h2><div class="small">Richtig: <b>${st.r} von ${st.n}</b> ${pc}</div><p>${q.h}</p>${q.pick?`<div class="grid2 cv">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" style="text-align:center">${o.svg}</button>`).join('')}</div>`:`<div class="cv" style="max-width:340px;margin:0 auto">${q.svg}</div>${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}`}<div id="kx"></div><div class="row"><button class="btn sec" id="kend">Beenden</button></div></div>`;
+    $('#kend').onclick=()=>{ueb()};
+    root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const o=q.opts[+b.dataset.i];root.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(q.opts[i].ok)x.classList.add('good')});
+      st.n++;if(o.ok)st.r++;else b.classList.add('bad');track('kurv',o.ok);
+      const right=q.pick?NAMES[q.k]:q.opts.find(x=>x.ok).t;
+      const why=q.k>=0?CURVES[q.k][1]:(q.abst?'Abstand Gesamtkosten zu variablen Kosten = fixe Kosten (überall gleich groß).':'Abstand Gesamtkosten zu fixen Kosten = variable Kosten (wächst mit der Menge).');
+      $('#kx').innerHTML=(o.ok?`<div class="expl" style="border-left:4px solid #16a34a"><b style="color:#16a34a">✅ Richtig!</b></div>`:`<div class="expl" style="border-left:4px solid #dc2626"><b style="color:#dc2626">❌ Falsch.</b> Richtig wäre: <b>${right}</b></div>`)+`<div class="expl">${why}</div><button class="btn" id="knx">Nächster Graph</button>`;
+      $('#knx').onclick=show;
+    });
+    root.scrollIntoView({behavior:'smooth'});
+  }
+  show();
+}
+
+function fix(){
+  const root=$('#ub');curEx='fix';
+  const F=[['fixe Gesamtkosten (€)',327000,1],['variable Gesamtkosten (€)',375000,1],['Durchschnittskosten bei 75% (€/Stk, 2 Dez.)',172.91,0.011],['neue Produktionsmenge bei 77% (Stück)',4168.27,1],['Gesamtkosten bei 77% (€)',712000,1],['Durchschnittskosten bei 77% (€/Stk)',170.81,0.011]];
+  root.innerHTML=`<div class="card"><h2>Fixe und variable Kosten</h2><p>${R('Schlimmer wirds in der Klausur nicht.')} Monat September:</p><table><tr><th>Kostenart</th><th>€</th><th>Einordnung</th></tr><tr><td>Rohstoffaufwendungen</td><td class="num">120.000</td><td>variabel</td></tr><tr><td>Löhne (Akkord und Zeit)</td><td class="num">280.000</td><td>Mischkosten</td></tr><tr><td>Gehälter</td><td class="num">90.000</td><td>fix</td></tr><tr><td>Soziale Abgaben</td><td class="num">112.000</td><td>Mischkosten</td></tr><tr><td>Energiekosten</td><td class="num">25.000</td><td>Mischkosten</td></tr><tr><td>Wartungskosten</td><td class="num">8.000</td><td>Mischkosten</td></tr><tr><td>Kalk. Zinsen</td><td class="num">12.000</td><td>fix</td></tr><tr><td>Kalk. AfA</td><td class="num">55.000</td><td>fix</td></tr></table>
+  <p>Mischkosten sind zu 40% fix und 60% variabel. Die Monatsproduktion beträgt 4.060 Stück bei Beschäftigungsgrad 75%. Für den Folgemonat rechnet man mit 77%. Kosten in €, Bruchteile bitte 2 Nachkommastellen.</p>
+  ${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:290px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button></div><div id="rs"></div></div>`;
+  $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${F.length} richtig.</div>`};
+  $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="expl"><b>Fix:</b> Gehälter 90.000 + kalk. Zinsen 12.000 + kalk. AfA 55.000 = 157.000, plus 40% der Mischkosten (425.000 × 0,4 = 170.000) = <b>327.000</b>. <b>Variabel:</b> Rohstoffe 120.000 + 60% von 425.000 (255.000) = <b>375.000</b>. Gesamt 702.000.<br><b>75%:</b> 702.000 / 4.060 = <b>172,91 €/Stk</b>.<br><b>77%:</b> Menge = 4.060 / 0,75 × 0,77 = <b>4.168,27 Stück</b>. Variable Kosten wachsen proportional: 375.000 / 75 × 77 = 385.000. Fix bleibt 327.000. Gesamt <b>712.000</b>, pro Stück 712.000 / 4.168,27 = <b>170,81 €</b>.<br><b>Schlussfolgerung:</b> Mehr produzieren führt zu Fixkostendegression, der Preis kann bei gleicher Marge sinken.</div>`};
+  root.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- Start ---------- */
+const h=(location.hash||'').replace('#','');
+if(PROF&&MOD==='irw')go(TABS.some(t=>t[0]===h)?h:'start');else if(PROF&&MOD==='fin')finModule();else if(PROF)fachWahl();else profilWahl();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+syncInit();
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
+</script>
+</body>
+</html>
