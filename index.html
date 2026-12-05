@@ -612,8 +612,11 @@ function profilWahl(){
 function addProfile(){const n=($('#np').value||'').trim();if(!n)return;let id=n.toLowerCase().replace(/[^a-z0-9]+/g,'')||'p'+Date.now();while(PROFS.some(x=>x[0]===id))id+='x';PROFS.push([id,n,'🙂']);try{localStorage.setItem('lh_profiles',JSON.stringify(PROFS))}catch(e){}setProf(id)}
 function fachWahl(){
   if(!PROF){profilWahl();return}
-  $('#nav').innerHTML='';
-  $('#main').innerHTML=`<div class="card"><h2>Was möchtest du lernen?</h2><p class="small">Profil: <b>${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</b>. Jedes Fach hat seinen eigenen Fortschritt.</p><div class="menu">${MODS.map(m=>`<button class="mi" onclick="setMod('${m[0]}')"><i>${m[2]}</i><b>${m[1]}</b><span>${m[3]}</span></button>`).join('')}<button class="mi" onclick="notenView()"><i>🎓</i><b>Noten und Notenschnitt</b><span>Alle Semester, Credit Points</span></button></div></div>
+  gnav('home');
+  $('#main').innerHTML=`<div class="card"><h2>Was möchtest du lernen?</h2><p class="small">Profil: <b>${(PROFS.find(x=>x[0]===PROF)||[0,PROF])[1]}</b>. Jedes Fach hat seinen eigenen Fortschritt.</p><div class="menu">${MODS.map(m=>`<button class="mi" onclick="setMod('${m[0]}')"><i>${m[2]}</i><b>${m[1]}</b><span>${m[3]}</span></button>`).join('')}${Object.keys(fxGet()).map(id=>`<button class="mi" onclick="customModule('${id}')"><i>📘</i><b>${docEsc(fxGet()[id].n)}</b><span>Eigenes Fach</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><input id="fxn" placeholder="Neues Fach, z.B. Marketing" style="flex:1 1 150px;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="btn sec" onclick="fxAdd()">+ Fach hinzufügen</button></div></div>
+  <div class="card"><h3>🎓 Noten und Notenschnitt</h3><p class="small">Alle Semester, Credit Points, Notenschnitt.</p><button class="btn sec" onclick="notenView()">Noten öffnen</button></div>
+  <div class="card"><h3>📥 Daten einspielen</h3><p class="small">Mitschriften, Übungsaufgaben oder Lernzettel hochladen, einem Fach zuordnen und beschreiben.</p><button class="btn sec" onclick="datenView()">Daten einspielen</button></div>
   <div class="card"><h3>💾 Sicherung</h3><p class="small">${bkInfo()}</p><button class="btn sec" onclick="sicherung()">Sicherungstext erstellen oder einlesen</button></div>`;
   heroSet();$('#h1').textContent='Lernbegleiter';window.scrollTo(0,0);
 }
@@ -658,14 +661,85 @@ function lzMode(m){LZMODE=m;lernzettel(LZK)}
 function lernzettel(sub){
   const k=sub||(MOD==='irw'?'irw':'fi');LZK=k;const L=LZ[k]||[],P=LZP[k]||[];
   if(k==='irw'){cur='lz';nav()}else $('#nav').innerHTML='';
-  const back=k==='irw'?'':`<div class="row"><button class="btn sec" onclick="finModule('${k}')">Zurück</button><button class="btn sec" onclick="fachWahl()">Fachauswahl</button></div>`;
+  const back=k==='irw'?'':`<div class="row"><button class="btn sec" onclick="${k[0]==='c'?"customModule('"+k+"')":"finModule('"+k+"')"}">Zurück</button><button class="btn sec" onclick="fachWahl()">Fachauswahl</button></div>`;
   const useImg=P.length&&(LZMODE==='bild'||!L.length);
   const tog=(P.length&&L.length)?`<div class="row" style="margin-top:8px"><button class="btn ${useImg?'':'sec'}" onclick="lzMode('bild')">🖼 Original-Seiten</button><button class="btn ${useImg?'sec':''}" onclick="lzMode('text')">📄 Textfassung</button></div>`:'';
   const body=useImg?P.map((im,i)=>`<div class="card" style="padding:6px"><img src="${im}" onclick="lzZoom(${i})" style="width:100%;display:block;border-radius:8px;cursor:zoom-in" alt="Lernzettel Seite ${i+1}"></div>`).join('')
    :(L.length?L.map(x=>`<div class="card lzc" style="border-top:5px solid ${x.c}"><h3 style="margin:0 0 6px">${x.t}</h3>${x.h}</div>`).join(''):`<div class="card"><p>Für dieses Fach ist noch kein Lernzettel hinterlegt. Schick mir Material oder sag mir Bescheid, dann erstelle ich einen.</p></div>`);
-  $('#main').innerHTML=`<style>.lzt{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.lzt th,.lzt td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.lzt th{background:var(--card);font-weight:700}.lzf{background:rgba(99,102,241,.1);border-left:4px solid #6366f1;border-radius:8px;padding:8px 12px;margin:6px 0;font-weight:600}.lzc ul{padding-left:20px;margin:6px 0}.lzc li{margin:4px 0}</style><div class="card"><h2>📝 Lernzettel ${LZ_NAMES[k]}</h2><p class="small">Nur zum Lesen, ohne Quiz und Karten.${useImg?' Tippe auf eine Seite, um sie groß und scrollbar zu öffnen.':''}</p>${tog}</div>`+body+back;
+  $('#main').innerHTML=`<style>.lzt{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.lzt th,.lzt td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.lzt th{background:var(--card);font-weight:700}.lzf{background:rgba(99,102,241,.1);border-left:4px solid #6366f1;border-radius:8px;padding:8px 12px;margin:6px 0;font-weight:600}.lzc ul{padding-left:20px;margin:6px 0}.lzc li{margin:4px 0}</style><div class="card"><h2>📝 Lernzettel ${docEsc(fxName(k))}</h2><p class="small">Nur zum Lesen, ohne Quiz und Karten.${useImg?' Tippe auf eine Seite, um sie groß und scrollbar zu öffnen.':''}</p>${tog}</div>`+body+back;
   heroSet();$('#h1').textContent='Lernzettel';window.scrollTo(0,0);
 }
+
+
+/* ---------- Eigene Fächer ---------- */
+function fxGet(){try{return JSON.parse(localStorage.getItem('lh_faecher'))||{}}catch(e){return {}}}
+function fxSet(o){try{localStorage.setItem('lh_faecher',JSON.stringify(o))}catch(e){}}
+function fxAdd(){const n=(($('#fxn')||{}).value||'').trim();if(!n)return;const o=fxGet(),id='c_'+Date.now().toString(36);o[id]={n,t:Date.now()};fxSet(o);fachWahl()}
+function fxName(k){return LZ_NAMES[k]||(fxGet()[k]||{}).n||k}
+function customModule(id){
+  gnav('home');const f=fxGet()[id];if(!f){fachWahl();return}
+  $('#main').innerHTML=`<div class="card"><h2>${docEsc(f.n)}</h2><p class="small">Dieses Fach ist angelegt, aber noch leer. Mit "Daten einspielen" legst du Unterlagen dazu ab. Schick mir Folien und Mitschriften im Chat, dann baue ich Karteikarten, Quiz und Übungen ein.</p><div class="row"><button class="btn" onclick="lernzettel('${id}')">📝 Lernzettel</button><button class="btn sec" onclick="datenView('${id}')">📥 Daten einspielen</button></div><div class="row" style="margin-top:8px"><button class="btn sec" onclick="fachWahl()">Zurück</button><button class="btn sec" onclick="fxDel('${id}')">🗑 Fach entfernen</button></div></div>`;
+  heroSet();$('#h1').textContent=f.n;window.scrollTo(0,0)}
+function fxDel(id){const d=docsGet();if(Object.keys(d).some(i=>d[i].k===id)){alert('In diesem Fach liegen noch Unterlagen. Lösche sie zuerst unter "Daten einspielen".');return}
+  if(!confirm('Dieses Fach entfernen?'))return;const o=fxGet();delete o[id];fxSet(o);fachWahl()}
+/* ---------- Eigene Unterlagen (Ablage pro Fach) ---------- */
+function docsGet(){try{return JSON.parse(localStorage.getItem('lh_docs'))||{}}catch(e){return {}}}
+function docsSet(o){try{localStorage.setItem('lh_docs',JSON.stringify(o))}catch(e){}}
+const docEsc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const DOCBASE=[['irw','Internes Rechnungswesen'],['fi','Finanzierung'],['st','Steuern']];
+const docMods=()=>DOCBASE.concat(Object.keys(fxGet()).map(id=>[id,fxGet()[id].n]));
+function datenView(pre){
+  if(typeof pre==='string')window.DSEL=pre;
+  if(!PROF){profilWahl();return}
+  gnav('daten');
+  const all=docsGet(),sel=(window.DSEL||'irw');
+  const group=docMods().map(m=>{const ids=Object.keys(all).filter(i=>all[i].k===m[0]).sort((x,y)=>all[y].t-all[x].t);if(!ids.length)return '';
+    return `<div class="card"><h3>${m[1]}</h3>${ids.map(i=>{const d=all[i];return `<div style="border-top:1px solid var(--bd);padding:9px 0"><b>${docEsc(d.n)}</b><div class="small">${new Date(d.t).toLocaleDateString('de-DE')} · ${docEsc(d.f||'')} · ${Math.max(1,Math.round((d.sz||0)/1024))} KB</div>${d.d?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${docEsc(d.d)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn" onclick="docOpen('${i}')">Öffnen</button><button class="btn sec" onclick="docDel('${i}')">🗑 Löschen</button></div></div>`}).join('')}</div>`}).join('');
+  const inp='width:100%;padding:9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit';
+  $('#main').innerHTML=`<div class="card"><h2>📥 Daten einspielen</h2><p class="small">Lade Mitschriften, Übungsaufgaben oder Lernzettel hoch, wähle das Fach und schreibe dazu, wie sie eingebaut werden sollen. Die Dateien bleiben auf diesem Gerät gespeichert und kommen nicht in den Sicherungstext. Titel und Notizen schon.</p>
+  <div class="small" style="margin-top:8px">Für welches Fach?</div><select id="docm2" style="${inp};margin-bottom:8px">${docMods().map(m=>`<option value="${m[0]}"${m[0]===sel?' selected':''}>${m[1]}</option>`).join('')}</select>
+  <input type="file" id="docf" accept=".pdf,.txt,.md,image/*" style="width:100%;margin:4px 0 8px">
+  <div class="small">Oder etwas einfügen, das du kopiert hast:</div>
+  <textarea id="docp" placeholder="Hier lange tippen und Einfügen wählen (Text oder Bild)" style="${inp};height:80px;margin:4px 0"></textarea>
+  <div class="row"><button class="btn sec" onclick="docPaste()">📋 Aus Zwischenablage einfügen</button></div><div id="docpm" class="small">Eingefügte Bilder erscheinen hier als Vorschau.</div>
+  <input id="doct" placeholder="Titel" style="${inp};margin-bottom:6px">
+  <textarea id="docd" placeholder="Wie soll das einfließen? Zum Beispiel: Quizfragen daraus machen, nur zum Nachlesen, als Übungsaufgaben" style="${inp};height:80px"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" onclick="docSave()">Speichern</button></div><div id="docm" class="small"></div></div>`+(group||'<div class="card"><p class="small">Noch nichts hochgeladen.</p></div>');
+  heroSet();$('#h1').textContent='Daten einspielen';window.scrollTo(0,0);
+}
+function gnav(cur){$('#nav').innerHTML=''}
+
+window.DPEND=null;
+function docPend(b,name){window.DPEND={blob:b,name:name};const m=$('#docpm');if(m){m.innerHTML=b.type.startsWith('image/')?'Bild eingefügt:<br><img style="max-width:100%;max-height:140px;border-radius:8px;margin-top:4px" src="'+URL.createObjectURL(b)+'">':'Text eingefügt.'}}
+async function docPaste(){const m=$('#docpm');
+  try{if(navigator.clipboard&&navigator.clipboard.read){const items=await navigator.clipboard.read();
+      for(const it of items){const im=it.types.find(t=>t.startsWith('image/'));if(im){const b=await it.getType(im);docPend(b,'Eingefügtes Bild.'+(im.split('/')[1]||'png'));return}}
+      for(const it of items){if(it.types.includes('text/plain')){const b=await it.getType('text/plain');$('#docp').value=await b.text();m.textContent='Text eingefügt.';return}}}
+    if(navigator.clipboard&&navigator.clipboard.readText){$('#docp').value=await navigator.clipboard.readText();m.textContent='Text eingefügt.';return}
+    m.textContent='Dein Gerät erlaubt das hier nicht. Halte im Feld gedrückt und wähle Einfügen.'}
+  catch(e){m.textContent='Das Einfügen wurde blockiert. Halte im Feld gedrückt und wähle Einfügen.'}}
+document.addEventListener('paste',e=>{const t=e.target;if(!t||t.id!=='docp')return;const fs=(e.clipboardData&&e.clipboardData.files)||[];if(fs.length){e.preventDefault();const f=fs[0];docPend(f,f.name||'Eingefügtes Bild.png')}});
+async function docSave(){const k=($('#docm2')||{}).value||'irw';window.DSEL=k;let f=$('#docf').files[0];const m=$('#docm'),pt=($('#docp').value||'').trim();
+  if(!f&&window.DPEND)f=new File([window.DPEND.blob],window.DPEND.name,{type:window.DPEND.blob.type});
+  if(!f&&pt)f=new File([pt],'Eingefügter Text.txt',{type:'text/plain'});
+  if(!f){m.textContent='Bitte eine Datei auswählen oder etwas einfügen.';return}
+  if(f.size>40*1024*1024){m.textContent='Die Datei ist größer als 40 MB. Bitte verkleinern.';return}
+  try{const id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+    await idbSet('doc_'+id,{blob:f,type:f.type||'',name:f.name});
+    const o=docsGet();o[id]={k,t:Date.now(),n:($('#doct').value||'').trim()||f.name,d:($('#docd').value||'').trim(),f:f.name,ty:f.type||'',sz:f.size};docsSet(o);window.DPEND=null;datenView()}
+  catch(e){m.textContent='Speichern hat nicht geklappt. Ist auf dem Gerät genug Platz frei?'}}
+async function docDel(id){if(!confirm('Diese Unterlage löschen?'))return;const o=docsGet();delete o[id];docsSet(o);try{const d=await idb();await new Promise(r=>{const t=d.transaction('k','readwrite');t.objectStore('k').delete('doc_'+id);t.oncomplete=r;t.onerror=r})}catch(e){}datenView()}
+async function docOpen(id){const meta=docsGet()[id]||{};let r=null;try{r=await idbGet('doc_'+id)}catch(e){}
+  if(!r||!r.blob){alert('Diese Datei liegt nicht auf diesem Gerät. Lade sie hier noch einmal hoch.');return}
+  const url=URL.createObjectURL(r.blob),ty=(r.type||meta.ty||'').toLowerCase(),nm=(r.name||'').toLowerCase();
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100;background:#111;overflow:auto;-webkit-overflow-scrolling:touch';
+  let inner;
+  if(ty.startsWith('image/'))inner=`<img src="${url}" style="width:100%;max-width:none;display:block;background:#fff">`;
+  else if(ty==='application/pdf'||nm.endsWith('.pdf'))inner=`<iframe src="${url}" style="width:100%;height:calc(100% - 56px);margin-top:56px;border:0;background:#fff"></iframe>`;
+  else inner='<pre style="color:#eee;white-space:pre-wrap;padding:70px 14px 20px;font:14px/1.5 system-ui" id="doctx"></pre>';
+  o.innerHTML=`<div style="position:fixed;top:10px;right:10px;z-index:101;display:flex;gap:8px"><a class="btn sec" href="${url}" target="_blank" style="text-decoration:none">Extern öffnen</a><button class="btn" id="docx">Schließen</button></div>`+inner;
+  document.body.appendChild(o);o.querySelector('#docx').onclick=()=>{o.remove();URL.revokeObjectURL(url)};
+  const px=o.querySelector('#doctx');if(px)r.blob.text().then(t=>px.textContent=t)}
 /* ---------- Noten ---------- */
 const nKey=()=>'lh_n_'+PROF;
 const NSEED_YANNIS={"sems": [{"id": "s1", "name": "1. Semester", "inc": true, "subs": [{"id": "a0", "n": "Praxisphase 1", "cp": "3", "g": "BE", "inc": true}, {"id": "a1", "n": "Wirtschaftsinformatik 1", "cp": "5", "g": "3,4", "inc": true}, {"id": "a2", "n": "Recht 1: BGB / HGB", "cp": "5", "g": "2,1", "inc": true}, {"id": "a3", "n": "Mathematik für Betriebswirte", "cp": "5", "g": "2,8", "inc": true}, {"id": "a4", "n": "Grundlagen der Betriebswirtschaftslehre", "cp": "5", "g": "1,2", "inc": true}, {"id": "a5", "n": "Personal und Organisation", "cp": "5", "g": "1,6", "inc": true}, {"id": "a6", "n": "Coaching-Selbstkompetenz Teil 1", "cp": "2", "g": "BE", "inc": true}, {"id": "a7", "n": "Sozialkompetenz", "cp": "4", "g": "1,3", "inc": true}]}, {"id": "s2", "name": "2. Semester", "inc": true, "subs": [{"id": "b0", "n": "Betriebsethik", "cp": "4", "g": "BE", "inc": true}, {"id": "b1", "n": "Externes Rechnungswesen", "cp": "5", "g": "1,3", "inc": true}, {"id": "b2", "n": "Statistik", "cp": "5", "g": "1,9", "inc": true}, {"id": "b3", "n": "Volkswirtschaftslehre", "cp": "5", "g": "1,2", "inc": true}, {"id": "b4", "n": "Coaching-Selbstkompetenz Teil 2", "cp": "2", "g": "BE", "inc": true}, {"id": "b5", "n": "Recht 2: Arbeitsrecht", "cp": "5", "g": "1,6", "inc": true}]}, {"id": "s3", "name": "3. Semester", "inc": true, "subs": []}]};
@@ -678,7 +752,7 @@ function nCalc(subs){let sw=0,sc=0,sg=0,n=0,all=0,be=0;subs.forEach(f=>{const g=
 const NED=new Set();
 function notenView(){
   if(!PROF){profilWahl();return}
-  $('#nav').innerHTML='';const d=nGet();
+  gnav('noten');const d=nGet();
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const css='padding:9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;width:100%';
   const chip=(on,att)=>`<button class="btn sec" ${att} style="padding:6px 12px;font-size:14px;${on?'background:var(--oks);color:var(--ok)':'background:var(--rds);color:var(--red)'}">${on?'✅ zählt':'⛔ zählt nicht'}</button>`;
@@ -711,7 +785,7 @@ function fromTxt(t){t=(t||'').trim();const i=t.toUpperCase().indexOf('LERNAPP1:'
 function allData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(irw_|fin_|lh_)/.test(k)&&k!=='lh_lastbackup')o[k]=localStorage.getItem(k)}return o}
 function mergeVal(k,a,b){try{const x=JSON.parse(a),y=JSON.parse(b);if(/^lh_n_/.test(k)&&x&&y&&x.sems&&y.sems){const o=x.sems.slice();y.sems.forEach(ys=>{const xs=o.find(q=>q.id===ys.id);if(!xs)o.push(ys);else{ys.subs.forEach(yf=>{const ex=xs.subs.find(q=>q.id===yf.id);if(!ex)xs.subs.push(yf);else{['n','cp','g'].forEach(k=>{if(!ex[k]&&yf[k])ex[k]=yf[k]})}})}});return JSON.stringify({sems:o})}if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){if(/_quizstats$|^irw_quizstats$|^fin_quizstats$/.test(k))return JSON.stringify((x.t||0)>(y.t||0)?x:y);if(/ex$/.test(k)){const o=Object.assign({},x);Object.keys(y).forEach(i=>{if(!o[i]||(y[i].t||0)>=(o[i].t||0))o[i]=y[i]});return JSON.stringify(o)}return JSON.stringify(Object.assign({},x,y))}}catch(e){}return b}
 function sicherung(){
-  $('#nav').innerHTML='';const txt=toTxt(allData());
+  gnav('sich');const txt=toTxt(allData());
   $('#main').innerHTML=`<div class="card"><h2>💾 Sicherung</h2><p class="small">So geht dein Fortschritt nie verloren: Kopiere den Text und speichere ihn in der Notizen-App, in einer Mail an dich selbst oder in einer Datei. Wenn der Fortschritt mal weg ist, fügst du den Text unten wieder ein.</p>
   <h3>1. Sicherungstext erstellen</h3><textarea id="bt" readonly style="width:100%;height:110px;font:12px monospace;padding:8px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)">${txt}</textarea>
   <div class="row"><button class="btn" id="bc">Text kopieren</button><button class="btn sec" id="bd">Als Datei laden</button></div><div id="bm" class="small"></div>
@@ -1015,7 +1089,7 @@ function fix(){
 const NAVSTACK=[];let NAVBACK=false;
 function navBtn(){const b=document.querySelector('#bk');if(!b)return;const t=NAVSTACK[NAVSTACK.length-1];const show=t&&(NAVSTACK.length>1||(t.n!=='fachWahl'&&t.n!=='profilWahl'));b.style.display=show?'':'none'}
 function navBack(){if(NAVSTACK.length>1){NAVSTACK.pop();const t=NAVSTACK[NAVSTACK.length-1];NAVBACK=true;try{globalThis[t.n](...t.a)}finally{NAVBACK=false}navBtn()}else{NAVSTACK.length=0;fachWahl()}}
-['profilWahl','fachWahl','finModule','notenView','sicherung','go','lernzettel'].forEach(n=>{const o=globalThis[n];if(typeof o!=='function')return;globalThis[n]=function(...a){if(!NAVBACK){const t=NAVSTACK[NAVSTACK.length-1];if(!t||t.n!==n||JSON.stringify(t.a)!==JSON.stringify(a))NAVSTACK.push({n,a});if(NAVSTACK.length>30)NAVSTACK.shift()}const r=o.apply(this,a);navBtn();return r}});
+['profilWahl','fachWahl','finModule','notenView','sicherung','go','lernzettel','datenView','customModule'].forEach(n=>{const o=globalThis[n];if(typeof o!=='function')return;globalThis[n]=function(...a){if(!NAVBACK){const t=NAVSTACK[NAVSTACK.length-1];if(!t||t.n!==n||JSON.stringify(t.a)!==JSON.stringify(a))NAVSTACK.push({n,a});if(NAVSTACK.length>30)NAVSTACK.shift()}const r=o.apply(this,a);navBtn();return r}});
 
 /* ---------- Start ---------- */
 const h=(location.hash||'').replace('#','');
