@@ -98,14 +98,14 @@ const store={get(k,d){try{const v=localStorage.getItem(pre()+k);return v?JSON.pa
 
 /* ---------- Online-Sicherung (zusätzlich zum Browser-Speicher) ---------- */
 const SYNC={col:null,ready:false,msg:'Sicherung wird verbunden ...',last:{},tm:null,busy:Promise.resolve()};
-const SKEYS=['known','qres','ex','quizstats','late','pt','exflag'];
+const SKEYS=['known','qres','ex','quizstats','late','pt','exflag','chide'];
 const ppre=id=>'irw_'+(id!=='yannis'?id+'_':'');
 function snapOf(id){const o={};SKEYS.forEach(k=>{try{const v=localStorage.getItem(ppre(id)+k);if(v)o[k]=JSON.parse(v)}catch(e){}});return o}
 function mergeState(a,b){const r={};
   SKEYS.forEach(k=>{const x=a[k],y=b[k];
     if(x===undefined&&y===undefined)return;
     if(x===undefined){r[k]=y;return}if(y===undefined){r[k]=x;return}
-    if(k==='known'||k==='qres'||k==='exflag')r[k]=Object.assign({},y,x);
+    if(k==='known'||k==='qres'||k==='exflag'||k==='chide')r[k]=Object.assign({},y,x);
     else if(k==='ex'){const o=Object.assign({},y);Object.keys(x).forEach(i=>{const m=o[i];if(!m||(x[i].t||0)>=(m.t||0))o[i]=x[i]});r[k]=o}
     else if(k==='quizstats')r[k]=((x.t||0)>=(y.t||0))?x:y;
     else r[k]=x});
@@ -203,12 +203,12 @@ let SUM=[
 <p>Neutraler Gewinn: Aktivitäten außerhalb der Kernprozesse. Kalk. Gewinn: kalk. Wertansätze waren höher als Aufwendungen, in die Preise einkalkuliert. Betriebsgewinn: alle eingerechneten Kosten wurden durch Leistungen überkompensiert.</p>`},
 {id:'s4',t:'4. Kostenartenrechnung',p:1,f:'Folien 50 bis 67',h:`
 <p><span class="tag r">SEHR KLAUSURRELEVANT</span>Dozent zu Folie 54: ${R('"geschenkt für die Klausur"')}. Frage: <i>"An welcher Stellschraube der Kosten kann man als Controller drehen?"</i></p>
-<h3>Vier Gliederungen der Kosten</h3>
+<h3>Drei Gliederungen der Kosten</h3>
 <table><tr><th>Ziel</th><th>Kriterium</th><th>Unterteilung</th></tr>
 <tr><td>Verbrauch kontrollieren</td><td>Verbrauchsart</td><td>Werkstoff, Personal, Dienstleistung, Abgaben, Umwelt</td></tr>
 <tr><td>${R('Kalkulation erstellen (sehr klausurrelevant)')}</td><td>Zurechnung auf Kostenträger</td><td>Einzelkosten, Gemeinkosten, Sondereinzelkosten der Fertigung / des Vertriebs</td></tr>
 <tr><td>Marktorientierte Entscheidung</td><td>Änderung bei Beschäftigung</td><td>variabel, fix, Mischkosten</td></tr>
-<tr><td>Archiv</td><td>Kontonummer</td><td>Klassen 0 bis 4 Bestandskonten, <b>5 Erträge, 6 betriebliche Aufwendungen, 7 sonstige Aufwendungen</b> (hier relevant)</td></tr></table>
+</table>
 <h3>Einzelkosten vs. Gemeinkosten ${R('Definition von beiden können')}</h3>
 <ul><li><b>Einzelkosten</b>: direkt zurechenbar, <b>gleichbleibendes Kosten-Stück-Verhältnis</b>. Je höher ihr Anteil, desto präziser die Kalkulation.</li>
 <li><b>Gemeinkosten</b>: nur indirekt zurechenbar (über BAB), Kosten-Stück-Verhältnis variiert.</li>
@@ -417,7 +417,7 @@ let CARDS=[
 ['Wie ermittelst du das Betriebsergebnis im Kostenträgerblatt (BAB II)?','Nettoumsatzerlöse (aus der Ergebnistabelle) minus SKdU. Bis zum SKdU sind es Kosten, ab den Nettoumsatzerlösen siehst du es als Plus.',2,'Kostenträger'],
 ];
 /* Ausgeblendete Karten (Index bleibt erhalten, damit der Fortschritt stimmt): 44 erw. BAB Schritte, 46 Abweichungen, 50 Angebotskalkulation, 58 Engpass, 63 GUSL, 64 und 65 Duplikate, 67 Dozenten-Schwerpunkt, 75 Kostenstellen zählen, 77 Maschinenplatz Klausur */
-let HIDE=new Set([44,49,50,63,64,65,67,75,77]);
+let HIDE=new Set([29,44,49,50,63,64,65,67,75,77]);
 
 /* ---------- Quiz ---------- */
 let QUIZ=[
@@ -869,11 +869,12 @@ function lernen(){
 /* ---------- Karten ---------- */
 let cSet=[],cI=0,cBack=false,cFilter={t:'alle',m:'alle'};
 function karten(){
-  const kn=store.get('known',{});
+  reHide();const kn=store.get('known',{});
   const topics=['alle',...new Set(CARDS.filter((c,i)=>!HIDE.has(i)).map(c=>c[3]).filter(t=>showLate||!LATE.includes(t)))];
-  $('#main').innerHTML=`<div class="card"><div class="row"><select id="ft">${topics.map(t=>`<option ${t===cFilter.t?'selected':''}>${t}</option>`).join('')}</select><select id="fm"><option value="alle">alle Karten</option><option value="neu" ${cFilter.m==='neu'?'selected':''}>nur noch nicht sichere</option><option value="p1" ${cFilter.m==='p1'?'selected':''}>nur Prio 1</option></select><button class="btn sec" id="rs">Fortschritt zurücksetzen</button></div></div><div id="cd"></div>`;
+  $('#main').innerHTML=`<div class="card"><div class="row"><select id="ft">${topics.map(t=>`<option ${t===cFilter.t?'selected':''}>${t}</option>`).join('')}</select><select id="fm"><option value="alle">alle Karten</option><option value="neu" ${cFilter.m==='neu'?'selected':''}>nur noch nicht sichere</option><option value="p1" ${cFilter.m==='p1'?'selected':''}>nur Prio 1</option></select><button class="btn sec" id="rs">Fortschritt zurücksetzen</button><button class="btn sec" id="hm">Ausgeblendete Karten</button></div></div><div id="cd"></div>`;
   $('#ft').onchange=e=>{cFilter.t=e.target.value;build()};$('#fm').onchange=e=>{cFilter.m=e.target.value;build()};
   $('#rs').onclick=()=>{store.set('known',{});build()};
+  $('#hm').onclick=()=>{const u=store.get('chide',{});const ids=Object.keys(u).filter(k=>u[k]===1);$('#cd').innerHTML='<div class="card"><h3>Ausgeblendete Karten</h3>'+(ids.length?ids.map(k=>`<div class="trow2" style="gap:8px"><span class="small">${CARDS[k][0]}</span><button class="btn sec" data-un="${k}">Wiederherstellen</button></div>`).join(''):'<p class="small">Keine.</p>')+'</div>';document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const h=store.get('chide',{});h[b.dataset.un]=0;store.set('chide',h);karten()})};
   function build(){const k=store.get('known',{});cSet=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&(cFilter.t==='alle'||o.c[3]===cFilter.t)&&(cFilter.m!=='neu'||k[o.i]!==1)&&(cFilter.m!=='p1'||o.c[2]===1));cSet=shuffle(cSet);cI=0;cBack=false;show()}
   function show(){
     const el=$('#cd');if(!cSet.length){el.innerHTML='<div class="card">Keine Karten in dieser Auswahl. Stark!</div>';return}
@@ -883,9 +884,11 @@ function karten(){
     <div class="scene" style="--c:${col}"><div class="inner ${cBack?'flipped':''}" id="fl"><div class="face front"><span class="ft">Frage</span>${o.c[0]}</div><div class="face backf"><span class="ft">Antwort</span>${o.c[1]}</div></div></div>
     <div class="small" style="text-align:center;margin-bottom:6px">Antippen zum Umdrehen</div>
     <div class="row" id="bt" style="justify-content:center;display:${cBack?'flex':'none'}"><button class="btn ok" id="y">✓ Gewusst</button><button class="btn no" id="n">↻ Nochmal</button></div>
-    <div class="row" id="bt0" style="justify-content:center;display:${cBack?'none':'flex'}"><button class="btn sec" id="fl2">Antwort zeigen</button></div>`;
+    <div class="row" id="bt0" style="justify-content:center;display:${cBack?'none':'flex'}"><button class="btn sec" id="fl2">Antwort zeigen</button></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sec" id="nr">🚫 Karte nicht relevant</button></div>`;
     const flip=()=>{cBack=!cBack;$('#fl').classList.toggle('flipped',cBack);$('#bt').style.display=cBack?'flex':'none';$('#bt0').style.display=cBack?'none':'flex'};
     $('#fl').onclick=flip;$('#fl2').onclick=flip;
+    $('#nr').onclick=()=>{const h=store.get('chide',{});h[o.i]=1;store.set('chide',h);reHide();cSet=cSet.filter(x=>x.i!==o.i);cBack=false;if(!cSet.length){show();return}cI=cI-1;nextC()};
     $('#y').onclick=()=>{const kk=store.get('known',{});kk[o.i]=1;store.set('known',kk);nextC()};
     $('#n').onclick=()=>{const kk=store.get('known',{});kk[o.i]=0;store.set('known',kk);cSet.push(o);nextC()};
   }
@@ -918,12 +921,12 @@ function kurven(){
 /* ---------- Übungen ---------- */
 function ueb(){
   const ex=store.get('ex',{}),fl=store.get('exflag',{});
-  const items=[...Object.keys(EXN).map(k=>({id:k,t:EXN[k],g:false})),...Object.keys(GEN).map(k=>({id:'g_'+k,t:GEN[k].t,g:true,k}))];
+  const items=[...Object.keys(EXN).map(k=>({id:k,t:EXN[k],g:false})),...Object.keys(GEN).filter(k=>!FAMHIDE.has(k)).map(k=>({id:'g_'+k,t:GEN[k].t,g:true,k}))];
   const st=it=>{const f=fl[it.id],o=ex[it.id]||{ok:0,t:0};if(f==='no')return 'no';if(f==='can')return 'can';if(o.ok>0)return 'can';if(o.t>0)return 'no';return 'open'};
   const G=[['open','⬜ Noch nicht gemacht'],['no','🔁 Noch üben'],['can','✅ Kann ich / erledigt']];
   const row=it=>{const o=ex[it.id]||{ok:0,t:0},f=fl[it.id];return `<div class="trow2" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="btn ${it.g?'sec':''}" data-run="${it.id}" style="flex:1 1 220px;text-align:left">${it.t}</button><span class="small">${o.t?o.ok+' von '+o.t+' komplett richtig':''}</span><button class="btn sec" data-fl="can" data-id="${it.id}" style="${f==='can'?'outline:2px solid #16a34a':''}">✅ kann ich</button><button class="btn sec" data-fl="no" data-id="${it.id}" style="${f==='no'?'outline:2px solid #dc2626':''}">🔁 üben</button></div>`};
   $('#main').innerHTML=`<div class="card"><h2>Übungen</h2><p class="small">Tippe auf eine Übung zum Starten. Mit "kann ich" oder "üben" sortierst du sie selbst in die Gruppen. Ohne Markierung sortiert die App nach deinen Versuchen: komplett richtig = erledigt, nur falsch = noch üben.</p>${G.map(g=>{const l=items.filter(it=>st(it)===g[0]);return `<h3>${g[1]} (${l.length})</h3>${l.length?l.map(row).join(''):'<p class="small">Keine Übungen in dieser Gruppe.</p>'}`}).join('')}</div><div id="ub"></div>`;
-  document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.run);if(it.g)genUi(it.k);else({vorg,erg1,erg2,fix,kurv})[it.id]()});
+  document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.run);famRun(it)});
   document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{const f=store.get('exflag',{}),id=b.dataset.id;if(f[id]===b.dataset.fl)delete f[id];else f[id]=b.dataset.fl;store.set('exflag',f);const y=window.scrollY;ueb();window.scrollTo(0,y)});
 }
 function checkFields(fields,root){
@@ -931,10 +934,12 @@ function checkFields(fields,root){
 function genUi(k){
   const g=GEN[k];let t=g.mk();const root=$('#ub');curEx='g_'+k;
   function render(){
-    root.innerHTML=`<div class="card"><h3>${g.t}</h3><p>${t.text}</p>${t.f.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal" placeholder="Zahl"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung zeigen</button><button class="btn sec" id="nw">Neue Aufgabe</button></div><div id="rs"></div></div>`;
+    root.innerHTML=`<div class="card"><h3>${g.t}</h3><p>${t.text}</p>${t.f.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal" placeholder="Zahl"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung zeigen</button><button class="btn sec" id="nw">Neue Aufgabe</button>${FAMO[k]?'<button class="btn sec" id="og">📄 Original-Übungsaufgabe</button>':''}${FAMN[k]?'<button class="btn sec" id="an">🔄 Andere Zahlen</button>':''}</div><div id="rs"></div></div>`;
     $('#ck').onclick=()=>{const ok=checkFields(t.f,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${t.f.length} richtig. Nachkommastellen werden toleriert (Rundung).</div>`};
     $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="expl"><b>Lösung:</b> ${t.f.map(f=>f[0]+': '+fmt(f[1],f[2]<0.01?4:2)).join(' | ')}<br>${t.ex}</div>`};
     $('#nw').onclick=()=>{t=g.mk();render()};
+    if($('#og'))$('#og').onclick=()=>{const o=FAMO[k];if(o==='bab0')genUi('bab0');else if(o==='erg1')erg1();else erg2()};
+    if($('#an'))$('#an').onclick=()=>genUi(FAMN[k]);
   }
   render();root.scrollIntoView({behavior:'smooth'});
 }
@@ -950,7 +955,8 @@ function vorg(){
 function erg1(){
   const root=$('#ub');curEx='erg1';
   const F=[['neutrales Ergebnis (€)',97000,1],['kalkulatorisches Ergebnis (€)',2100,1],['Betriebsergebnis (€)',480000,1],['Gesamtergebnis (€)',579100,1]];
-  root.innerHTML=`<div class="card"><h2>Ergebnistabelle (einfach)</h2><table><tr><td>Umsatzerlöse</td><td class="num">1.200.000</td><td>Rohstoffaufwendungen</td><td class="num">518.000</td></tr><tr><td>Mieterträge</td><td class="num">58.000</td><td>Gehälter</td><td class="num">182.000</td></tr><tr><td>Zinserträge</td><td class="num">31.000</td><td>Mietaufwendungen</td><td class="num">17.000</td></tr><tr><td>Bestandsmehrungen</td><td class="num">3.000</td><td>AfA</td><td class="num">3.900</td></tr><tr><td>Erträge Verkauf Wertpapiere</td><td class="num">9.000</td><td>Verlust aus Abgang AV</td><td class="num">1.000</td></tr></table><p>Zusatzinformation: kalk. AfA 4.000 €, kalk. Miete 19.000 €. Erstelle die Ergebnistabelle und gib die Ergebnisse ein.</p>${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button></div><div id="rs"></div></div>`;
+  root.innerHTML=`<div class="card"><h2>Ergebnistabelle (einfach)</h2><table><tr><td>Umsatzerlöse</td><td class="num">1.200.000</td><td>Rohstoffaufwendungen</td><td class="num">518.000</td></tr><tr><td>Mieterträge</td><td class="num">58.000</td><td>Gehälter</td><td class="num">182.000</td></tr><tr><td>Zinserträge</td><td class="num">31.000</td><td>Mietaufwendungen</td><td class="num">17.000</td></tr><tr><td>Bestandsmehrungen</td><td class="num">3.000</td><td>AfA</td><td class="num">3.900</td></tr><tr><td>Erträge Verkauf Wertpapiere</td><td class="num">9.000</td><td>Verlust aus Abgang AV</td><td class="num">1.000</td></tr></table><p>Zusatzinformation: kalk. AfA 4.000 €, kalk. Miete 19.000 €. Erstelle die Ergebnistabelle und gib die Ergebnisse ein.</p>${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button><button class="btn sec" id="nv">🔄 Andere Zahlen</button></div><div id="rs"></div></div>`;
+  $('#nv').onclick=()=>genUi('ergv');
   $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von 4 richtig.</div>`};
   $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="scroll"><table><tr><th></th><th>Aufw.</th><th>Erträge</th><th>ntr. Aufw.</th><th>ntr. Erträge</th><th>bet. Aufw.</th><th>verr. Kosten</th><th>Kosten</th><th>Leistungen</th></tr>
   <tr><td>Umsatzerlöse</td><td></td><td class="num">1.200.000</td><td></td><td></td><td></td><td></td><td></td><td class="num">1.200.000</td></tr>
@@ -974,7 +980,8 @@ function erg2(){
   <div class="grid2"><div><b>Erträge</b><table><tr><td>Umsatzerlöse eigene Erzeugnisse</td><td class="num">1.280.000</td></tr><tr><td>Mehrbestand Fertigprodukte</td><td class="num">120.000</td></tr><tr><td>Mieterträge</td><td class="num">24.000</td></tr><tr><td>Erlöse Anlagenabgänge</td><td class="num">15.000</td></tr><tr><td>Periodenfremde Erträge</td><td class="num">30.000</td></tr></table></div>
   <div><b>Aufwendungen</b><table><tr><td>Rohstoff</td><td class="num">280.000</td></tr><tr><td>Hilfsstoff</td><td class="num">30.000</td></tr><tr><td>Betriebsstoff</td><td class="num">10.000</td></tr><tr><td>Fremdinstandhaltung</td><td class="num">17.000</td></tr><tr><td>Löhne</td><td class="num">380.000</td></tr><tr><td>Gehälter</td><td class="num">260.000</td></tr><tr><td>AG-Anteil SV</td><td class="num">140.000</td></tr><tr><td>Abschreibungen Sachanlagen</td><td class="num">60.000</td></tr><tr><td>Sonstige Personalaufw.</td><td class="num">10.000</td></tr><tr><td>Reisekosten</td><td class="num">12.000</td></tr><tr><td>Verluste Anlagenabgänge</td><td class="num">20.000</td></tr><tr><td>Betriebliche Steuern</td><td class="num">45.000</td></tr><tr><td>Zinsaufwendungen</td><td class="num">10.000</td></tr></table></div></div>
   <h3>Zusatzangaben</h3><ol><li>Im Posten "Gebäude" steckt ein vermietetes Wohnhaus. Darin enthalten: Abschreibungen 10.000, Grundsteuer 5.000, Hausmeisterlohn 35.000, AG-Anteil SV 8.000, Malerarbeiten (Fremdinstandhaltung) 5.000.</li><li>In "Sonstige Personalaufwendungen" sind Nachzahlungen für das Vorjahr: 4.000.</li><li>Kalk. Zinsen: Anlagevermögen (Restwerte) 630.000, Restwert vermietetes Wohnhaus 100.000, Umlaufvermögen (Mittelwerte) 310.000, Verbindlichkeiten a. LL 40.000, Zinssatz 7,5%.</li><li>Kalk. AfA: Nutzungsdauer betrieblich genutzte Gebäude 25 Jahre, übrige Anlagen 10 Jahre. Wiederbeschaffungskosten: Gebäude 500.000, Maschinen 350.000, andere Sachanlagen 50.000.</li><li>Kalk. Unternehmerlohn (Branchenwert): 90.000.</li></ol>
-  ${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button></div><div id="rs"></div></div>`;
+  ${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button><button class="btn sec" id="nv">🔄 Andere Zahlen</button></div><div id="rs"></div></div>`;
+  $('#nv').onclick=()=>genUi('ergv2');
   $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${F.length} richtig.</div>`};
   $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="scroll"><table><tr><th>Spalte</th><th>Inhalt</th><th>Summe</th></tr>
   <tr><td>RK1</td><td>Aufwendungen 1.274.000, Erträge 1.469.000</td><td class="num">Gesamtergebnis +195.000</td></tr>
@@ -1433,10 +1440,42 @@ stat:{t:'Statische Investitionsrechnung (Kostenvergleich)',mk(){
  ex:`Abschreibung = (A - RW) / n = ${eur(ab)}. Gebundenes Kapital = (A + RW) / 2 = ${eur(kap)}. Zinsen = ${i}% × ${eur(kap)} = ${eur(zi)}. Variable Kosten = ${vk} × ${fmt(m,0)} = ${eur(vr)}. Gesamtkosten = ${eur(ab)} + ${eur(zi)} + ${eur(fix)} + ${eur(vr)} = ${eur(ges)}. Entscheidungsregel Kostenvergleich: die Alternative mit den geringsten Kosten.`}}}
 };
 
+const FAMHIDE=new Set(['ergv','ergv2']);
+const FAMO={ergv:'erg1',ergv2:'erg2',bab:'bab0'},FAMN={bab0:'bab'};
+GEN.ergv={t:'Ergebnistabelle einfach (neue Zahlen)',mk(){
+ const U=pick([800000,1000000,1200000,1500000]),Mi=pick([24000,40000,58000]),Zi=pick([10000,20000,31000]),Bm=pick([3000,5000,8000]),Wp=pick([4000,9000,12000]);
+ const Ro=pick([300000,400000,518000]),Ge=pick([120000,182000,220000]),Ma=pick([12000,17000,24000]),Af=pick([2400,3900,5000]),Vl=pick([500,1000,2500]);
+ const kA=Af+pick([-300,100,200,500]),kM=Ma+pick([-1000,2000,3000,4000]);
+ const E=U+Mi+Zi+Bm+Wp,A=Ro+Ge+Ma+Af+Vl;
+ const ntr=Mi+Zi+Wp-Vl,kalk=(kA+kM)-(Af+Ma),BE=(U+Bm)-(Ro+Ge+kA+kM),G=E-A;
+ return{text:`<table><tr><td>Umsatzerlöse</td><td class="num">${fmt(U,0)}</td><td>Rohstoffaufwendungen</td><td class="num">${fmt(Ro,0)}</td></tr><tr><td>Mieterträge</td><td class="num">${fmt(Mi,0)}</td><td>Gehälter</td><td class="num">${fmt(Ge,0)}</td></tr><tr><td>Zinserträge</td><td class="num">${fmt(Zi,0)}</td><td>Mietaufwendungen</td><td class="num">${fmt(Ma,0)}</td></tr><tr><td>Bestandsmehrungen</td><td class="num">${fmt(Bm,0)}</td><td>AfA</td><td class="num">${fmt(Af,0)}</td></tr><tr><td>Erträge Verkauf Wertpapiere</td><td class="num">${fmt(Wp,0)}</td><td>Verlust aus Abgang AV</td><td class="num">${fmt(Vl,0)}</td></tr></table><p>Zusatzinformation: kalk. AfA ${eur(kA)}, kalk. Miete ${eur(kM)}. Erstelle die Ergebnistabelle und gib die Ergebnisse ein.</p>`,
+ f:[['neutrales Ergebnis (€)',ntr,1],['kalkulatorisches Ergebnis (€)',kalk,1],['Betriebsergebnis (€)',BE,1],['Gesamtergebnis (€)',G,1]],
+ ex:`Neutral: Mieterträge + Zinserträge + Wertpapiererträge - Verlust Abgang AV = ${eur(Mi+Zi+Wp)} - ${eur(Vl)} = ${eur(ntr)}. Kalkulatorisch: verrechnete Kosten (kalk. AfA + kalk. Miete = ${eur(kA+kM)}) minus bilanzielle Aufwendungen, die ersetzt werden (AfA + Miete = ${eur(Af+Ma)}) = ${eur(kalk)}. Betriebsergebnis: Leistungen (Umsatz + Bestandsmehrung = ${eur(U+Bm)}) minus Kosten (Rohstoffe + Gehälter + kalk. AfA + kalk. Miete = ${eur(Ro+Ge+kA+kM)}) = ${eur(BE)}. Gesamtergebnis: Erträge ${eur(E)} - Aufwendungen ${eur(A)} = ${eur(G)}. Probe: ${eur(ntr)} + ${eur(kalk)} + ${eur(BE)} = ${eur(ntr+kalk+BE)}.`}}};
+GEN.ergv2={t:'Ergebnistabelle erweitert (neue Zahlen)',mk(){
+ const U=pick([900000,1100000,1280000,1500000]),Mb=pick([40000,80000,120000]),Mi=pick([18000,24000,36000]),Ae=pick([10000,15000,25000]),Pe=pick([12000,20000,30000]);
+ const Ma=pick([200000,280000,350000]),Lo=pick([250000,380000,420000]),Ge=pick([150000,260000,300000]),Sv=pick([90000,140000,160000]),Ab=pick([40000,60000,80000]),Zs=pick([6000,10000,14000]),Vl=pick([8000,15000,20000]),St=pick([25000,45000,60000]);
+ const w=pick([5000,8000,10000]);
+ const kA=Ab+pick([-5000,0,5000,10000]),kZ=Zs*pick([3,4,5,6]),UL=pick([60000,80000,90000]);
+ const E=U+Mb+Mi+Ae+Pe,A=Ma+Lo+Ge+Sv+Ab+Zs+Vl+St,G=E-A;
+ const NE=Mi+Ae+Pe,NA=Vl+w,ntr=NE-NA;
+ const bet=(Ab-w)+Zs,verr=kA+kZ+UL,kalk=verr-bet;
+ const gk=Ma+Lo+Ge+Sv+St,kosten=gk+verr,L=U+Mb,BE=L-kosten;
+ return{text:`<div class="grid2"><div><b>Erträge</b><table><tr><td>Umsatzerlöse</td><td class="num">${fmt(U,0)}</td></tr><tr><td>Mehrbestand Fertigprodukte</td><td class="num">${fmt(Mb,0)}</td></tr><tr><td>Mieterträge</td><td class="num">${fmt(Mi,0)}</td></tr><tr><td>Erlöse Anlagenabgänge</td><td class="num">${fmt(Ae,0)}</td></tr><tr><td>Periodenfremde Erträge</td><td class="num">${fmt(Pe,0)}</td></tr></table></div><div><b>Aufwendungen</b><table><tr><td>Rohstoffe</td><td class="num">${fmt(Ma,0)}</td></tr><tr><td>Löhne</td><td class="num">${fmt(Lo,0)}</td></tr><tr><td>Gehälter</td><td class="num">${fmt(Ge,0)}</td></tr><tr><td>AG-Anteil SV</td><td class="num">${fmt(Sv,0)}</td></tr><tr><td>Abschreibungen Sachanlagen</td><td class="num">${fmt(Ab,0)}</td></tr><tr><td>Zinsaufwendungen</td><td class="num">${fmt(Zs,0)}</td></tr><tr><td>Verluste Anlagenabgänge</td><td class="num">${fmt(Vl,0)}</td></tr><tr><td>Betriebliche Steuern</td><td class="num">${fmt(St,0)}</td></tr></table></div></div><p>Zusatzangaben: In den Abschreibungen stecken ${eur(w)} für ein vermietetes Wohnhaus. Kalk. AfA ${eur(kA)}, kalk. Zinsen ${eur(kZ)}, kalk. Unternehmerlohn ${eur(UL)}.</p>`,
+ f:[['Gesamtergebnis (€)',G,1],['neutrales Ergebnis (€)',ntr,1],['kalkulatorisches Ergebnis (€)',kalk,1],['Betriebsergebnis (€)',BE,1]],
+ ex:`Neutrale Erträge ${eur(NE)} (Mieten, Anlagenerlöse, periodenfremd), neutrale Aufwendungen ${eur(NA)} (Verlust Anlagenabgang + Wohnhaus-AfA) = neutrales Ergebnis ${eur(ntr)}. Betriebliche Aufwendungen, die ersetzt werden: AfA ${eur(Ab-w)} (ohne Wohnhaus) + Zinsen ${eur(Zs)} = ${eur(bet)}. Verrechnete Kosten: ${eur(kA)} + ${eur(kZ)} + ${eur(UL)} = ${eur(verr)}. Kalkulatorisches Ergebnis = ${eur(verr)} - ${eur(bet)} = ${eur(kalk)}. Kosten = Grundkosten ${eur(gk)} + verrechnete Kosten ${eur(verr)} = ${eur(kosten)}. Leistungen ${eur(L)}. Betriebsergebnis ${eur(BE)}. Gesamtergebnis ${eur(E)} - ${eur(A)} = ${eur(G)}. Probe: ${eur(ntr)} + ${eur(kalk)} + ${eur(BE)} = ${eur(ntr+kalk+BE)}.`}}};
+function famRun(it){const ex=store.get('ex',{}),done=id=>(ex[id]||{ok:0}).ok>0;
+  if(it.id==='erg1'&&done('erg1'))return genUi('ergv');
+  if(it.id==='erg2'&&done('erg2'))return genUi('ergv2');
+  if(it.k==='bab0'&&done('g_bab0'))return genUi('bab');
+  if(it.g)return genUi(it.k);
+  ({vorg,erg1,erg2,fix,kurv})[it.id]()}
+
 const IRWD={SUM,CARDS,HIDE,QUIZ,GEN,TABS,COL,LATE,EXN,GEW,TEX,SCOL};
 const FIND={SUM:FIN_SUM,CARDS:FIN_CARDS,HIDE:FIN_HIDE,QUIZ:FIN_QUIZ,GEN:FIN_GEN,TABS:FIN_TABS,COL:FIN_COL,LATE:FIN_LATE,EXN:{},GEW:FIN_GEW,TEX:FIN_TEX,SCOL:FIN_SCOL};
 let FSUB=null;
-function useData(m){const x=m==='fin'?FIND:IRWD;SUM=x.SUM;CARDS=x.CARDS;HIDE=x.HIDE;QUIZ=x.QUIZ;GEN=x.GEN;TABS=x.TABS;COL=x.COL;LATE=x.LATE;EXN=x.EXN;GEW=x.GEW;TEX=x.TEX;SCOL=x.SCOL}
+const HIDE0={irw:new Set(IRWD.HIDE),fin:new Set(FIN_HIDE)};
+function reHide(m){const b=HIDE0[m||(MOD==='fin'?'fin':'irw')];HIDE=new Set(b);try{const u=store.get('chide',{});Object.keys(u).forEach(k=>{if(u[k]===1)HIDE.add(+k)})}catch(e){}}
+function useData(m){const x=m==='fin'?FIND:IRWD;SUM=x.SUM;CARDS=x.CARDS;HIDE=x.HIDE;QUIZ=x.QUIZ;GEN=x.GEN;TABS=x.TABS;COL=x.COL;LATE=x.LATE;EXN=x.EXN;GEW=x.GEW;TEX=x.TEX;SCOL=x.SCOL;reHide(m)}
 function finStart(){
   $('#main').innerHTML=`${einschaetzung()}${tracker()}<div class="card"><h2>Was dein Dozent als wichtig markiert hat</h2><p class="small">Klausur: 45 Minuten, 1 Punkt = 1 Minute. Nur Folien mit Stern sind relevant.</p><ol>
   <li>${R('Leverage-Effekt')} (extrem wichtig, kommt in der Klausur): Formel rechnen, positiv und negativ erklären. <button class="btn sec" onclick="go('ueb')">Üben</button></li>
