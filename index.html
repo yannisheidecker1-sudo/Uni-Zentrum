@@ -681,7 +681,7 @@ const VORGAENGE=[
 const SPALTEN=[['E','Einzahlung'],['Z','Auszahlung'],['I','Einnahme'],['A','Ausgabe'],['Ert','Ertrag'],['Auf','Aufwand'],['L','Leistung'],['K','Kosten']];
 
 /* ---------- Navigation ---------- */
-let TABS=[['start','Start','🏠'],['lernen','Lernen','📖'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['kurven','Kurven','📈'],['pk','Klausur','⏱️'],['lz','Lernzettel','📝']];
+let TABS=[['start','Start','🏠'],['zu','Offen','🎯'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['kurven','Kurven','📈'],['pk','Klausur','⏱️'],['lz','Lernzettel','📝']];
 let COL={'Grundbegriffe':'#6366f1','Ergebnistabelle':'#e11d48','Kalkulatorische Kosten':'#f59e0b','Kostenarten':'#10b981','Kostenstellen':'#0ea5e9','Kostenträger':'#8b5cf6','Deckungsbeitrag':'#14b8a6'};
 let SCOL=['#6366f1','#e11d48','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#14b8a6'];
 let LATE=[];
@@ -841,7 +841,7 @@ function sicherung(){
 }
 function setProf(id){PROF=id;try{localStorage.setItem('irw_profile',id)}catch(e){}if(!MOD){MOD='irw';try{localStorage.setItem('lh_mod','irw')}catch(e){}}showLate=store.get('late',true);heroSet();if(MOD==='irw')go('start');else finModule()}
 function nav(){heroSet();$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-t="${t[0]}"><i>${t[2]}</i>${t[1]}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
-function go(t){if(!PROF){profilWahl();return}if(MOD==='fin'&&FSUB!=='fi'){finModule();return}if(MOD!=='irw'&&MOD!=='fin'){fachWahl();return}useData(MOD);cur=t;nav();({start,lernen,karten,ueb,quiz,kurven,pk:pkSetup,lz:()=>lernzettel(MOD==='fin'?'fi':'irw')})[t]();window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
+function go(t){if(!PROF){profilWahl();return}if(MOD==='fin'&&FSUB!=='fi'){finModule();return}if(MOD!=='irw'&&MOD!=='fin'){fachWahl();return}useData(MOD);cur=t;nav();({start,lernen,zu:zuSetup,karten,ueb,quiz,kurven,pk:pkSetup,lz:()=>lernzettel(MOD==='fin'?'fi':'irw')})[t]();window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
 
 const PT=[
 ['Grundbegriffe der KLR','Einzahlung/Auszahlung, Einnahmen/Ausgaben, Erträge/Aufwendungen, Leistungen/Kosten. Exakte Abgrenzung und Definition kennen. 7 bis 8 Vorgänge (Aufgabe 1 aus der Vorlesung).'],
@@ -950,7 +950,7 @@ function start(){
   <li>${R('Kostenstellenrechnung')}: zentrale Folie 69, Definitionen Einzel- und Gemeinkosten, heterogene und homogene Kostenstellen, Begriffe merken.</li>
   <li>${R('Kalkulation und Deckungsbeitrag')}: Zuschlagskalkulation bis zum Listenpreis, Äquivalenzziffern, Division, Break-even, Preisuntergrenzen, Engpass mit relativem DB. <button class="btn sec" onclick="go('ueb')">Üben</button></li>
   <li>Kalkulation der Produkte ist laut Dozent die wichtigste Aufgabe des Controllings. ${R('"Was ist in den Selbstkosten enthalten?" ist Definitionssache.')}</li></ol>
-  <p class="note">Stand: alle 8 Vorlesungen sind eingearbeitet. Schwerpunkte laut Dozent: BAB und Ergebnistabelle, dazu Kalkulation (Zuschlag, Äquivalenzziffern, Division) und Deckungsbeitrag. Im Reiter <b>Lernen</b> zeigen kleine Zahlen die Relevanz deiner Folien-Zählung (1! = am wichtigsten). Mit dem Reiter <b>Klausur</b> stellst du dir eine Probeklausur mit eigener Dauer zusammen.</p></div>
+  <p class="note">Stand: alle 8 Vorlesungen sind eingearbeitet. Schwerpunkte laut Dozent: BAB und Ergebnistabelle, dazu Kalkulation (Zuschlag, Äquivalenzziffern, Division) und Deckungsbeitrag. Im Reiter <b>Offen</b> übst du gemischt, was noch nicht sitzt. Die Zusammenfassung zum Lesen erreichst du dort über den Knopf "Zusammenfassung lesen", kleine Zahlen darin zeigen die Relevanz deiner Folien-Zählung (1! = am wichtigsten). Mit dem Reiter <b>Klausur</b> stellst du dir eine Probeklausur mit eigener Dauer zusammen.</p></div>
   
   `;
 }
@@ -1256,6 +1256,65 @@ function pkResult(timeout){
   $('#pkn').onclick=pkSetup;window.scrollTo(0,0);
 }
 
+/* ---------- Offen: das, was noch kommen muss (Karten, Fragen, Übungen gemischt) ---------- */
+let ZS=null,ZF={t:'alle',n:15};
+function zuPool(){
+  reHide();const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{}),fl=store.get('exflag',{}),eh=store.get('ehide',{}),W=wkAll();
+  const out=[];
+  const sc=(sh,m,never)=>sh?2+Math.min(m||0,3)*0.5:never?3.5:3;
+  CARDS.forEach((c,i)=>{if(HIDE.has(i)||(!showLate&&LATE.includes(c[3])))return;const sh=kn[i]===1&&wkShaky('c'+i,W);if(kn[i]===1&&!sh)return;out.push({ty:'c',i,c,t:c[3],sh,sc:sc(sh,(W['c'+i]||{}).m,kn[i]===undefined)})});
+  QUIZ.forEach(q=>{if(!showLate&&LATE.includes(q[4]))return;const sh=qr[q[0]]===1&&wkShaky('q'+q[0],W);if(qr[q[0]]===1&&!sh)return;out.push({ty:'q',q,t:q[4],sh,sc:sc(sh,(W['q'+q[0]]||{}).m,qr[q[0]]===undefined)})});
+  const tOf=id=>Object.keys(TEX).find(t=>(TEX[t]||[]).includes(id))||'';
+  const its=[...Object.keys(EXN).map(k=>({id:k,t:EXN[k],g:false})),...Object.keys(GEN).filter(k=>!FAMHIDE.has(k)).map(k=>({id:'g_'+k,t:GEN[k].t,g:true,k}))];
+  its.forEach(it=>{if(eh[it.id]===1)return;const o=ex[it.id]||{ok:0,t:0},f=fl[it.id],sh=wkShaky('e'+it.id,W);const done=!sh&&f!=='no'&&(f==='can'||o.ok>0);if(done)return;out.push({ty:'e',it,t:tOf(it.id),sh,sc:sc(sh||f==='no'||o.t>o.ok,(W['e'+it.id]||{}).m,!o.t)})});
+  return out;
+}
+function zuSetup(){
+  const P=zuPool(),tops=['alle',...Object.keys(COL).filter(t=>showLate||!LATE.includes(t))];
+  const F=P.filter(o=>ZF.t==='alle'||o.t===ZF.t);const n=ty=>F.filter(o=>o.ty===ty).length;
+  $('#main').innerHTML=`<div class="card"><h2>🎯 Noch offen</h2><p class="small">Hier landet alles, was noch nicht sitzt: Karten, Quizfragen und Übungen gemischt. Dazu zählen Dinge, die du noch nie richtig hattest, und solche, die du erst nach mehreren Fehlversuchen geschafft hast (sie sind noch wackelig). Ausgeblendetes kommt nicht vor.</p>
+  <div class="row"><select id="zt">${tops.map(t=>`<option ${t===ZF.t?'selected':''}>${t}</option>`).join('')}</select><select id="zn">${[10,15,25,40,0].map(v=>`<option value="${v}" ${v===ZF.n?'selected':''}>${v?v+' Stück':'alles'}</option>`).join('')}</select></div>
+  <p style="margin:10px 0"><b>${F.length} offen</b> · ${n('c')} Karten · ${n('q')} Fragen · ${n('e')} Übungen${F.some(o=>o.sh)?' · davon '+F.filter(o=>o.sh).length+' wackelig':''}</p>
+  <div class="row"><button class="btn" id="zs" ${F.length?'':'disabled'}>Los geht's</button><button class="btn sec" onclick="go('lernen')">📖 Zusammenfassung lesen</button></div>
+  ${F.length?'':'<p class="small">Hier ist nichts mehr offen. Stark!</p>'}</div>`;
+  $('#zt').onchange=e=>{ZF.t=e.target.value;zuSetup()};$('#zn').onchange=e=>{ZF.n=+e.target.value};
+  $('#zs').onclick=()=>{let L=F.map(o=>({o,r:o.sc+Math.random()*1.2})).sort((a,b)=>b.r-a.r).map(x=>x.o);if(ZF.n)L=L.slice(0,ZF.n);
+    /* Mischen: nach Priorität sortiert, aber Typen durchmischen */
+    ZS={list:shuffle(L.slice(0,Math.ceil(L.length/2))).concat(shuffle(L.slice(Math.ceil(L.length/2)))),i:0,done:0,ok:0,rq:{}};zuShow()};
+}
+function zuKey(o){return o.ty==='c'?'c'+o.i:o.ty==='q'?'q'+o.q[0]:'e'+o.it.id}
+function zuNext(){ZS.i++;ZS.done++;zuShow()}
+function zuHide(o){if(o.ty==='c'){const h=store.get('chide',{});h[o.i]=1;store.set('chide',h)}else if(o.ty==='q'){const h=store.get('qhide',{});h[o.q[0]]=1;store.set('qhide',h)}else{const h=store.get('ehide',{});h[o.it.id]=1;store.set('ehide',h)}reHide();ZS.i++;zuShow()}
+function zuShow(){
+  const s=ZS,el=$('#main');
+  if(s.i>=s.list.length){el.innerHTML=`<div class="card"><h2>Runde geschafft</h2><p>${s.done} Aufgaben bearbeitet.</p><div class="row"><button class="btn" onclick="zuSetup()">Weiter</button></div></div>${einschaetzung()}`;return}
+  const o=s.list[s.i],head=`<div class="row" style="justify-content:space-between"><span class="small">${s.i+1} von ${s.list.length} · ${o.ty==='c'?'Karte':o.ty==='q'?'Frage':'Übung'}${o.t?' · '+o.t:''}${o.sh?' · wackelig':''}</span><button class="btn sec" id="zx">Beenden</button></div><div class="bar"><i style="width:${Math.round(s.i/s.list.length*100)}%"></i></div>`;
+  const rq=()=>{const k=zuKey(o);if(wkShaky(k)&&(s.rq[k]||0)<2){s.rq[k]=(s.rq[k]||0)+1;s.list.push(o)}};
+  const bind=()=>{$('#zx').onclick=()=>{s.i=s.list.length;zuShow()};if($('#zh'))$('#zh').onclick=()=>zuHide(o)};
+  const hideBtn='<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sec" id="zh">🚫 nicht relevant</button></div>';
+  if(o.ty==='c'){
+    el.innerHTML=`<div class="card">${head}<div class="scene" style="--c:${COL[o.c[3]]||'#4f46e5'}"><div class="inner" id="fl"><div class="face front"><span class="ft">Frage</span>${o.c[0]}</div><div class="face backf"><span class="ft">Antwort</span>${o.c[1]}</div></div></div>
+    <div class="row" id="b0" style="justify-content:center"><button class="btn sec" id="sh">Antwort zeigen</button></div><div class="row" id="b1" style="justify-content:center;display:none"><button class="btn ok" id="y">✓ Gewusst</button><button class="btn no" id="n">↻ Nochmal</button></div>${hideBtn}</div>`;
+    const flip=()=>{$('#fl').classList.add('flipped');$('#b0').style.display='none';$('#b1').style.display='flex'};$('#fl').onclick=flip;$('#sh').onclick=flip;
+    $('#y').onclick=()=>{const kk=store.get('known',{});kk[o.i]=1;store.set('known',kk);wkRec('c'+o.i,true);s.ok++;rq();zuNext()};
+    $('#n').onclick=()=>{const kk=store.get('known',{});kk[o.i]=0;store.set('known',kk);wkRec('c'+o.i,false);const k='c'+o.i;if((s.rq[k]||0)<2){s.rq[k]=(s.rq[k]||0)+1;s.list.push(o)}zuNext()};
+    bind();
+  }else if(o.ty==='q'){
+    const q=o.q,opts=shuffle(q[1].map((t,i)=>({t,ok:i===q[2]})));
+    el.innerHTML=`<div class="card">${head}<h3>${q[5]||q[0]}</h3>${opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.t}</button>`).join('')}<div id="ex"></div>${hideBtn}</div>`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.i];document.querySelectorAll('.opt').forEach((y,i)=>{y.disabled=true;if(opts[i].ok)y.classList.add('good')});if(!x.ok)b.classList.add('bad');
+      const st=store.get('quizstats',{r:0,t:0});st.t++;if(x.ok)st.r++;store.set('quizstats',st);const qr=store.get('qres',{});qr[q[0]]=x.ok?1:0;store.set('qres',qr);wkRec('q'+q[0],x.ok);if(x.ok)s.ok++;
+      const k='q'+q[0];if((!x.ok||wkShaky(k))&&(s.rq[k]||0)<2){s.rq[k]=(s.rq[k]||0)+1;s.list.push(o)}
+      $('#ex').innerHTML=`<div class="expl" style="border-left:4px solid ${x.ok?'#16a34a':'#dc2626'}"><b>${x.ok?'✅ Richtig!':'❌ Falsch.'}</b>${q[3]?' '+q[3]:''}</div><div class="row" style="margin-top:8px"><button class="btn" id="wn">Weiter ▶</button></div>`;$('#wn').onclick=zuNext});
+    bind();
+  }else{
+    el.innerHTML=`<div class="card">${head}<h3>${o.it.t}</h3><p class="small">Rechne die Aufgabe und tippe "Prüfen". Danach geht es mit "Weiter" zur nächsten.</p></div><div id="ub"></div><div class="row" style="justify-content:center;margin:10px 0"><button class="btn" id="wn">Weiter ▶</button></div>${hideBtn}`;
+    famRun(o.it);const k='e'+o.it.id;
+    $('#wn').onclick=()=>{const e=store.get('ex',{})[o.it.id]||{};if(wkShaky(k)&&(s.rq[k]||0)<1){s.rq[k]=1;s.list.push(o)}zuNext()};
+    bind();window.scrollTo(0,0);
+  }
+}
+
 /* ---------- Navigation: Zurück-Taste ---------- */
 const NAVSTACK=[];let NAVBACK=false;
 function navBtn(){const b=document.querySelector('#bk');if(!b)return;const t=NAVSTACK[NAVSTACK.length-1];const show=t&&(NAVSTACK.length>1||(t.n!=='fachWahl'&&t.n!=='profilWahl'));b.style.display=show?'':'none'}
@@ -1267,7 +1326,7 @@ function navBack(){if(NAVSTACK.length>1){NAVSTACK.pop();const t=NAVSTACK[NAVSTAC
 const FIN_COL={'Grundlagen':'#6366f1','Kennzahlen':'#e11d48','Liquidität und Insolvenz':'#f59e0b','Finanzplanung':'#10b981','Eigenkapital und Aktie':'#0ea5e9','Bonität und Sicherheiten':'#8b5cf6','Darlehensarten und Instrumente':'#14b8a6','Leverage-Effekt':'#ef4444','Investitionsrechnung':'#64748b'};
 const FIN_GEW={'Grundlagen':0.08,'Kennzahlen':0.20,'Liquidität und Insolvenz':0.08,'Finanzplanung':0.05,'Eigenkapital und Aktie':0.09,'Bonität und Sicherheiten':0.14,'Darlehensarten und Instrumente':0.14,'Leverage-Effekt':0.20,'Investitionsrechnung':0.02};
 const FIN_TEX={'Kennzahlen':['g_bs','g_kenn','g_liq','g_cf'],'Bonität und Sicherheiten':['g_paul'],'Darlehensarten und Instrumente':['g_dar','g_fact'],'Leverage-Effekt':['g_lev0','g_lev','g_lev3'],'Investitionsrechnung':['g_kw','g_stat']};
-const FIN_TABS=[['start','Start','🏠'],['lernen','Lernen','📖'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['pk','Klausur','⏱️'],['lz','Lernzettel','📝']];
+const FIN_TABS=[['start','Start','🏠'],['zu','Offen','🎯'],['karten','Karten','🃏'],['ueb','Übungen','✍️'],['quiz','Quiz','✅'],['pk','Klausur','⏱️'],['lz','Lernzettel','📝']];
 const FIN_SCOL=['#6366f1','#e11d48','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#14b8a6','#ef4444','#64748b'];
 
 const FIN_SUM=[
