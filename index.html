@@ -94,7 +94,7 @@ details>.body{padding:0 18px 14px}
 <script>
 /* ---------- Helfer ---------- */
 const $=s=>document.querySelector(s);
-let PROFS=(()=>{try{const v=JSON.parse(localStorage.getItem('lh_profiles'));if(Array.isArray(v)&&v.length)return v}catch(e){}return [['yannis','Yannis','🧑‍🎓'],['basti','Basti','🧑‍💻'],['gast','Gast','👤']]})();
+let PROFS=[['yannis','Yannis','🧑‍🎓'],['gast','Gast','👤']];
 let MOD=null;try{MOD=localStorage.getItem('lh_mod')}catch(e){}
 if(MOD!=='irw'&&MOD!=='fin')MOD=null;
 const MODS=[['irw','Internes Rechnungswesen','📊','Dozent Donges · Klausur 15.12.2026'],['fin','Steuern und Finanzierung','💶','Finanzierung und Steuern']];
@@ -105,7 +105,7 @@ const store={get(k,d){try{const v=localStorage.getItem(pre()+k);return v?JSON.pa
 
 /* ---------- Online-Sicherung (zusätzlich zum Browser-Speicher) ---------- */
 const SYNC={col:null,ready:false,msg:'Sicherung wird verbunden ...',last:{},tm:null,busy:Promise.resolve()};
-const SKEYS=['known','qres','ex','quizstats','late','pt','exflag','chide','qhide','ehide'];
+const SKEYS=['known','qres','ex','quizstats','late','pt','exflag','chide','qhide','ehide','wk'];
 const ppre=id=>'irw_'+(id!=='yannis'?id+'_':'');
 function snapOf(id){const o={};SKEYS.forEach(k=>{try{const v=localStorage.getItem(ppre(id)+k);if(v)o[k]=JSON.parse(v)}catch(e){}});return o}
 function mergeState(a,b){const r={};
@@ -114,6 +114,7 @@ function mergeState(a,b){const r={};
     if(x===undefined){r[k]=y;return}if(y===undefined){r[k]=x;return}
     if(k==='known'||k==='qres'||k==='exflag'||k==='chide'||k==='qhide'||k==='ehide')r[k]=Object.assign({},y,x);
     else if(k==='ex'){const o=Object.assign({},y);Object.keys(x).forEach(i=>{const m=o[i];if(!m||(x[i].t||0)>=(m.t||0))o[i]=x[i]});r[k]=o}
+    else if(k==='wk'){const o=Object.assign({},y);Object.keys(x).forEach(i=>{const m=o[i],a=x[i];if(!m||(a.m||0)>(m.m||0)||((a.m||0)===(m.m||0)&&(a.s||0)>(m.s||0)))o[i]=a});r[k]=o}
     else if(k==='quizstats')r[k]=((x.t||0)>=(y.t||0))?x:y;
     else r[k]=x});
   return r}
@@ -688,7 +689,13 @@ let showLate=store.get('late',true);
 function toggleLate(){showLate=!showLate;store.set('late',showLate);go(cur)}
 const lateBtn=()=>`<button class="btn sec" onclick="toggleLate()">${showLate?'Deckungsbeitrag ausblenden':'Deckungsbeitrag wieder einblenden'}</button>`;
 let curEx=null;
-function track(k,full){if(!k)return;const e=store.get('ex',{});const o=e[k]||{ok:0,t:0};o.t++;if(full)o.ok++;e[k]=o;store.set('ex',e)}
+/* ---------- Wiederholungs-Gedächtnis: wer oft falsch lag, ist nach EINEM Treffer noch nicht sicher ---------- */
+const wkAll=()=>store.get('wk',{});
+function wkRec(id,ok){const w=wkAll();let e=w[id];if(ok){if(!e)return;e.s=(e.s||0)+1}else{e=e||{m:0,s:0};e.m=(e.m||0)+1;e.s=0}w[id]=e;store.set('wk',w)}
+function wkM(id,w){w=w||wkAll();const e=w[id];if(!e)return 1;return e.s>=2?1:e.s===1?0.5:0}
+function wkShaky(id,w){const e=(w||wkAll())[id];return !!e&&(e.s||0)<2}
+function wkBoost(id,w){const e=(w||wkAll())[id];return e&&(e.s||0)<2?2+Math.min(e.m||0,3):1}
+function track(k,full){if(!k)return;wkRec('e'+k,!!full);const e=store.get('ex',{});const o=e[k]||{ok:0,t:0};o.t++;if(full)o.ok++;e[k]=o;store.set('ex',e)}
 let cur='start';
 function heroSet(){const m=MODS.find(x=>x[0]===MOD);$('#h1').textContent=(MOD==='fin'&&FSUB==='fi')?'Finanzierung':(m?m[1]:'Lernbegleiter');$('#hsub').textContent=m?'Dein Lernbegleiter':'Wähle Profil und Fach';const pb=$('#pf');if(pb)pb.textContent='👤 '+((PROFS.find(x=>x[0]===PROF)||[0,'Profil'])[1])+' ▾';const fb=$('#fb');if(fb)fb.textContent='🏠 Menü'}
 function bkInfoBase(){let t=0;try{t=+localStorage.getItem('lh_lastbackup')||0}catch(e){}if(!t)return '⚠️ Du hast noch keinen Sicherungstext erstellt.';const d=Math.floor((Date.now()-t)/864e5);return 'Letzter Sicherungstext: '+(d<1?'heute':d===1?'gestern':'vor '+d+' Tagen')}
@@ -696,8 +703,7 @@ function bkInfo(){let born='';try{const b=+localStorage.getItem('lh_born');if(b)
   return bkInfoBase()+'<br>🔒 Speicher dieses Geräts seit '+born+' · Zweitspeicher: '+(MIR.st==='ok'?'✅ aktiv':MIR.st==='fehler'?'⚠️ Fehler':'wird angelegt')+' · Dauerschutz: '+MIR.per}
 function profilWahl(){
   $('#nav').innerHTML='';
-  $('#main').innerHTML=`<div class="card"><h2>Wer lernt gerade?</h2><p class="small">Jedes Profil hat seinen eigenen Fortschritt pro Fach. Die Daten bleiben in diesem Browser gespeichert. Zusätzlich kannst du jederzeit einen Sicherungstext erstellen.</p><div class="menu">${PROFS.map(x=>`<button class="mi" onclick="setProf('${x[0]}')"><i>${x[2]}</i><b>${x[1]}</b><span>${x[0]===PROF?'aktuell aktiv':'Profil öffnen'}</span></button>`).join('')}</div></div>
-  <div class="card"><h3>Neues Profil anlegen</h3><div class="row"><input id="np" placeholder="Name" style="flex:1;min-width:140px;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit"><button class="btn" onclick="addProfile()">Anlegen</button></div></div>
+  $('#main').innerHTML=`<div class="card"><h2>Wer lernt gerade?</h2><p class="small"><b>Yannis</b> ist dein richtiger Fortschritt. <b>Gast</b> ist zum gezielten Üben einzelner Aufgaben, ohne deinen Stand zu verändern. Jedes Profil hat seinen eigenen Fortschritt pro Fach. Zusätzlich kannst du jederzeit einen Sicherungstext erstellen.</p><div class="menu">${PROFS.map(x=>`<button class="mi" onclick="setProf('${x[0]}')"><i>${x[2]}</i><b>${x[1]}</b><span>${x[0]===PROF?'aktuell aktiv':'Profil öffnen'}</span></button>`).join('')}</div></div>
   <div class="card"><h3>💾 Sicherung</h3><p class="small">${bkInfo()}</p><button class="btn sec" onclick="sicherung()">Sicherungstext erstellen oder einlesen</button></div>`;
   heroSet();$('#h1').textContent='Lernbegleiter';window.scrollTo(0,0);
 }
@@ -830,7 +836,7 @@ function sicherung(){
   const mark=()=>{try{localStorage.setItem('lh_lastbackup',String(Date.now()))}catch(e){}$('#bm').textContent='✅ Gesichert. Speichere den Text jetzt an einem sicheren Ort.'};
   $('#bc').onclick=()=>{const t=$('#bt');t.removeAttribute('readonly');t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.setAttribute('readonly','');if(ok){mark();return}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(mark,()=>{$('#bm').innerHTML='<b style="color:#dc2626">❌ Kopieren hat nicht geklappt.</b> Halte den Text im Feld gedrückt, wähle "Alles auswählen" und dann "Kopieren".'});return}$('#bm').innerHTML='<b style="color:#dc2626">❌ Kopieren hat nicht geklappt.</b> Halte den Text im Feld gedrückt, wähle "Alles auswählen" und dann "Kopieren".'};
   $('#bd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='Lernbegleiter_Sicherung.txt';document.body.appendChild(a);a.click();a.remove();mark()};
-  $('#br').onclick=()=>{try{const o=fromTxt($('#bi').value);let n=0;Object.keys(o).forEach(k=>{if(!/^(irw_|fin_|lh_)/.test(k)||k==='lh_lastbackup')return;const cur=localStorage.getItem(k);localStorage.setItem(k,cur===null?o[k]:mergeVal(k,cur,o[k]));n++});try{const v=JSON.parse(localStorage.getItem('lh_profiles'));if(Array.isArray(v)&&v.length)PROFS=v}catch(e){}$('#bq').innerHTML='<b style="color:#16a34a">✅ '+n+' Einträge wiederhergestellt.</b> Du siehst deinen Fortschritt jetzt in der App.';showLate=store.get('late',true)}catch(e){const v=($('#bi').value||'').trim();const why=!v?'Das Feld ist leer.':v.toUpperCase().indexOf('LERNAPP1:')<0?'Am Anfang fehlt "LERNAPP1:". Der Text beginnt bei dir mit: '+v.slice(0,25).replace(/</g,'&lt;'):'Der Text ist unvollständig oder verändert ('+v.length+' Zeichen eingefügt, Ende: '+v.slice(-12).replace(/</g,'&lt;')+'). Wurde er beim Kopieren abgeschnitten?';$('#bq').innerHTML='<b style="color:#dc2626">❌ Der Text konnte nicht gelesen werden.</b><br>'+why}};
+  $('#br').onclick=()=>{try{const o=fromTxt($('#bi').value);let n=0;Object.keys(o).forEach(k=>{if(!/^(irw_|fin_|lh_)/.test(k)||k==='lh_lastbackup')return;const cur=localStorage.getItem(k);localStorage.setItem(k,cur===null?o[k]:mergeVal(k,cur,o[k]));n++});$('#bq').innerHTML='<b style="color:#16a34a">✅ '+n+' Einträge wiederhergestellt.</b> Du siehst deinen Fortschritt jetzt in der App.';showLate=store.get('late',true)}catch(e){const v=($('#bi').value||'').trim();const why=!v?'Das Feld ist leer.':v.toUpperCase().indexOf('LERNAPP1:')<0?'Am Anfang fehlt "LERNAPP1:". Der Text beginnt bei dir mit: '+v.slice(0,25).replace(/</g,'&lt;'):'Der Text ist unvollständig oder verändert ('+v.length+' Zeichen eingefügt, Ende: '+v.slice(-12).replace(/</g,'&lt;')+'). Wurde er beim Kopieren abgeschnitten?';$('#bq').innerHTML='<b style="color:#dc2626">❌ Der Text konnte nicht gelesen werden.</b><br>'+why}};
   heroSet();window.scrollTo(0,0);
 }
 function setProf(id){PROF=id;try{localStorage.setItem('irw_profile',id)}catch(e){}if(!MOD){MOD='irw';try{localStorage.setItem('lh_mod','irw')}catch(e){}}showLate=store.get('late',true);heroSet();if(MOD==='irw')go('start');else finModule()}
@@ -855,13 +861,13 @@ const PT=[
 let GEW={'Grundbegriffe':0.08,'Ergebnistabelle':0.20,'Kalkulatorische Kosten':0.10,'Kostenarten':0.12,'Kostenstellen':0.25,'Kostenträger':0.13,'Deckungsbeitrag':0.12};
 let TEX={'Grundbegriffe':['vorg'],'Ergebnistabelle':['erg1','erg2'],'Kalkulatorische Kosten':['g_zins','g_afa'],'Kostenarten':['fix','kurv','g_kap','g_misch'],'Kostenstellen':['g_bab0','g_bab','g_zus'],'Kostenträger':['g_kalk','g_ueber','g_lpk0','g_aeq50','g_div0'],'Deckungsbeitrag':['g_be','g_preis','g_eng','g_rdb0']};
 function schaetzung(){
-  const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{});
+  const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{}),W=wkAll();
   const out=[];let sum=0,gw=0,act=0;
   Object.keys(GEW).forEach(t=>{
-    const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.filter(o=>kn[o.i]===1).length;
-    const qs=QUIZ.filter(q=>q[4]===t),qo=qs.filter(q=>qr[q[0]]===1).length;
+    const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.reduce((a,o)=>a+(kn[o.i]===1?wkM('c'+o.i,W):0),0);
+    const qs=QUIZ.filter(q=>q[4]===t),qo=qs.reduce((a,q)=>a+(qr[q[0]]===1?wkM('q'+q[0],W):0),0);
     const wiss=(cs.length+qs.length)?(cn+qo)/(cs.length+qs.length):0;
-    const ids=(TEX[t]||[]).filter(k=>!exHidden(k));const eo=ids.map(k=>{const o=ex[k];return o&&o.t?Math.min(1,o.ok/Math.max(1,Math.min(o.t,3))):0});
+    const ids=(TEX[t]||[]).filter(k=>!exHidden(k));const eo=ids.map(k=>{const o=ex[k];if(!(o&&o.t))return 0;return W['e'+k]?wkM('e'+k,W):Math.min(1,o.ok/Math.max(1,Math.min(o.t,3)))});
     const eres=ids.length?eo.reduce((a,b)=>a+b,0)/ids.length:null;
     const sc=eres===null?wiss:0.4*wiss+0.6*eres;
     act+=cn+qo+ids.filter(k=>ex[k]&&ex[k].t).length;
@@ -887,18 +893,18 @@ function einschaetzung(){
 /* ---------- Fortschritt ---------- */
 let EXN={vorg:'Geschäftsvorfälle zuordnen',erg1:'Ergebnistabelle (einfach)',erg2:'Ergebnistabelle Sanitärkönig',fix:'Fixe und variable Kosten',kurv:'Kurven erkennen'};
 function tracker(){
-  const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{});
+  const kn=store.get('known',{}),qr=store.get('qres',{}),ex=store.get('ex',{}),W=wkAll();
   const tp=Object.keys(COL).filter(t=>showLate||!LATE.includes(t));
   const row=(label,a,b,col,extra)=>`<div class="trow"><div class="tl"><b>${label}</b><span class="small">${extra}</span></div><div class="bar" style="--c:${col}"><i style="width:${b?Math.round(a/b*100):0}%;background:${col}"></i></div></div>`;
   const rows=tp.map(t=>{
-    const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.filter(o=>kn[o.i]===1).length;
-    const qs=QUIZ.filter(q=>q[4]===t),qa=qs.filter(q=>qr[q[0]]!==undefined).length,qo=qs.filter(q=>qr[q[0]]===1).length;
+    const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.filter(o=>kn[o.i]===1&&wkM('c'+o.i,W)===1).length,cw=cs.filter(o=>kn[o.i]===1&&wkM('c'+o.i,W)<1).length;
+    const qs=QUIZ.filter(q=>q[4]===t),qa=qs.filter(q=>qr[q[0]]!==undefined).length,qo=qs.filter(q=>qr[q[0]]===1&&wkM('q'+q[0],W)===1).length,qw=qs.filter(q=>qr[q[0]]===1&&wkM('q'+q[0],W)<1).length;
     const tot=cs.length+qs.length,done=cn+qo;
-    return row(t,done,tot,COL[t]||'#4f46e5',`Karten sicher ${cn}/${cs.length} · Quiz richtig ${qo}/${qs.length}`);
+    return row(t,done,tot,COL[t]||'#4f46e5',`Karten sicher ${cn}/${cs.length} · Quiz richtig ${qo}/${qs.length}${cw+qw?` · ${cw+qw} wackelig`:''}`);
   }).join('');
   const names=Object.assign({},EXN);Object.keys(GEN).forEach(k=>names['g_'+k]=GEN[k].t);
   const exr=Object.keys(names).filter(k=>!exHidden(k)).map(k=>{const o=ex[k]||{ok:0,t:0};return `<div class="trow2"><span>${o.ok>0?'✅':'⬜'} ${names[k]}</span><span class="small">${o.t?o.ok+' von '+o.t+' Versuchen komplett richtig':'noch nicht gemacht'}</span></div>`}).join('');
-  const allC=CARDS.filter((c,i)=>!HIDE.has(i)&&(showLate||!LATE.includes(c[3]))),nc=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&kn[o.i]===1).length;
+  const allC=CARDS.filter((c,i)=>!HIDE.has(i)&&(showLate||!LATE.includes(c[3]))),nc=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&kn[o.i]===1&&wkM('c'+o.i,W)===1).length;
   return `<div class="card"><h2>Fortschritt von ${PROFS.find(x=>x[0]===PROF)[1]}</h2><p class="small">Karten, die du als gewusst markierst, und richtig beantwortete Quizfragen zählen zum Fortschritt. Bei den Übungen siehst du, welche du schon komplett richtig hattest.</p>
   <div class="small"><b>Karteikarten sicher: ${nc} von ${allC.length}</b></div><div class="bar"><i style="width:${allC.length?Math.round(nc/allC.length*100):0}%"></i></div>
   <div class="small" style="margin:6px 0">${SYNC.msg}<br>${bkInfo()} <a href="#" onclick="sicherung();return false">💾 Sicherungstext</a></div><h3>Pro Thema</h3>${rows}<h3>Übungen</h3>${exr}
@@ -969,9 +975,9 @@ function karten(){
   const topics=['alle',...new Set(CARDS.filter((c,i)=>!HIDE.has(i)).map(c=>c[3]).filter(t=>showLate||!LATE.includes(t)))];
   $('#main').innerHTML=`<div class="card"><div class="row"><select id="ft">${topics.map(t=>`<option ${t===cFilter.t?'selected':''}>${t}</option>`).join('')}</select><select id="fm"><option value="alle">alle Karten</option><option value="neu" ${cFilter.m==='neu'?'selected':''}>nur noch nicht sichere</option><option value="p1" ${cFilter.m==='p1'?'selected':''}>nur Prio 1</option></select><button class="btn sec" id="rs">Fortschritt zurücksetzen</button><button class="btn sec" id="hm">Ausgeblendete Karten</button></div></div><div id="cd"></div>`;
   $('#ft').onchange=e=>{cFilter.t=e.target.value;build()};$('#fm').onchange=e=>{cFilter.m=e.target.value;build()};
-  $('#rs').onclick=()=>{store.set('known',{});build()};
+  $('#rs').onclick=()=>{store.set('known',{});const w=wkAll();Object.keys(w).forEach(k=>{if(k[0]==='c')delete w[k]});store.set('wk',w);build()};
   $('#hm').onclick=()=>{const u=store.get('chide',{});const ids=Object.keys(u).filter(k=>u[k]===1);$('#cd').innerHTML='<div class="card"><h3>Ausgeblendete Karten</h3>'+(ids.length?ids.map(k=>`<div class="trow2" style="gap:8px"><span class="small">${CARDS[k][0]}</span><button class="btn sec" data-un="${k}">Wiederherstellen</button></div>`).join(''):'<p class="small">Keine.</p>')+'</div>';document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const h=store.get('chide',{});h[b.dataset.un]=0;store.set('chide',h);karten()})};
-  function build(){const k=store.get('known',{});cSet=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&(cFilter.t==='alle'||o.c[3]===cFilter.t)&&(cFilter.m!=='neu'||k[o.i]!==1)&&(cFilter.m!=='p1'||o.c[2]===1));cSet=shuffle(cSet);cI=0;cBack=false;show()}
+  function build(){const k=store.get('known',{});cSet=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&(cFilter.t==='alle'||o.c[3]===cFilter.t)&&(cFilter.m!=='neu'||k[o.i]!==1||wkShaky('c'+o.i))&&(cFilter.m!=='p1'||o.c[2]===1));{const W=wkAll();cSet=shuffle(cSet).sort((a,b)=>(wkShaky('c'+b.i,W)?1:0)-(wkShaky('c'+a.i,W)?1:0))}cI=0;cBack=false;show()}
   function show(){
     const el=$('#cd');if(!cSet.length){el.innerHTML='<div class="card">Keine Karten in dieser Auswahl. Stark!</div>';return}
     const o=cSet[cI];const col=COL[o.c[3]]||'#4f46e5';
@@ -985,8 +991,8 @@ function karten(){
     const flip=()=>{cBack=!cBack;$('#fl').classList.toggle('flipped',cBack);$('#bt').style.display=cBack?'flex':'none';$('#bt0').style.display=cBack?'none':'flex'};
     $('#fl').onclick=flip;$('#fl2').onclick=flip;
     $('#nr').onclick=()=>{const h=store.get('chide',{});h[o.i]=1;store.set('chide',h);reHide();cSet=cSet.filter(x=>x.i!==o.i);cBack=false;if(!cSet.length){show();return}cI=cI-1;nextC()};
-    $('#y').onclick=()=>{const kk=store.get('known',{});kk[o.i]=1;store.set('known',kk);nextC()};
-    $('#n').onclick=()=>{const kk=store.get('known',{});kk[o.i]=0;store.set('known',kk);cSet.push(o);nextC()};
+    $('#y').onclick=()=>{const kk=store.get('known',{});kk[o.i]=1;store.set('known',kk);wkRec('c'+o.i,true);if(wkShaky('c'+o.i)&&(o.rq||0)<2){cSet.push({c:o.c,i:o.i,rq:(o.rq||0)+1})}nextC()};
+    $('#n').onclick=()=>{const kk=store.get('known',{});kk[o.i]=0;store.set('known',kk);wkRec('c'+o.i,false);cSet.push({c:o.c,i:o.i,rq:o.rq||0});nextC()};
   }
   function nextC(){cBack=false;cI++;if(cI>=cSet.length){$('#cd').innerHTML=`<div class="card"><h2>Durch!</h2><p>Mischen und nochmal?</p><button class="btn" id="again">Neu mischen</button></div>${einschaetzung()}`;$('#again').onclick=build;return}show()}
   build();
@@ -997,9 +1003,9 @@ let qState=null;
 function quiz(){
   reHide();
   const topics=['alle',...new Set(QUIZ.map(q=>q[4]).filter(t=>showLate||!LATE.includes(t)))];
-  $('#main').innerHTML=`<div class="card"><h2>Quiz</h2><div class="row"><select id="qt">${topics.map(t=>`<option>${t}</option>`).join('')}</select><select id="qm"><option value="alle">alle Fragen</option><option value="neu">nur noch nicht richtige</option></select><button class="btn" id="qs">Starten</button><button class="btn sec" id="qh">Ausgeblendete Fragen</button></div>${(()=>{const qr=store.get('qres',{}),qs=QUIZ.filter(q=>showLate||!LATE.includes(q[4])),ok=qs.filter(q=>qr[q[0]]===1).length,pc=qs.length?Math.round(ok/qs.length*100):0;return `<div class="small"><b>Gesamt: ${ok} von ${qs.length} Fragen richtig (${pc}%)</b></div><div class="bar"><i style="width:${pc}%"></i></div>`})()}<p class="small">Du kannst jederzeit beenden, auch nach 1 oder 2 Fragen. Jede Antwort zählt sofort für deinen Stand und deine Note.</p></div><div id="qa"></div>`;
+  $('#main').innerHTML=`<div class="card"><h2>Quiz</h2><div class="row"><select id="qt">${topics.map(t=>`<option>${t}</option>`).join('')}</select><select id="qm"><option value="alle">alle Fragen</option><option value="neu">nur noch nicht richtige</option></select><button class="btn" id="qs">Starten</button><button class="btn sec" id="qh">Ausgeblendete Fragen</button></div>${(()=>{const qr=store.get('qres',{}),qs=QUIZ.filter(q=>showLate||!LATE.includes(q[4])),ok=qs.filter(q=>qr[q[0]]===1&&wkM('q'+q[0])===1).length,pc=qs.length?Math.round(ok/qs.length*100):0;return `<div class="small"><b>Gesamt: ${ok} von ${qs.length} Fragen richtig (${pc}%)</b></div><div class="bar"><i style="width:${pc}%"></i></div>`})()}<p class="small">Du kannst jederzeit beenden, auch nach 1 oder 2 Fragen. Jede Antwort zählt sofort für deinen Stand und deine Note.</p></div><div id="qa"></div>`;
   $('#qh').onclick=()=>{const u=store.get('qhide',{}),all=(MOD==='fin'?FIN_QUIZ:IRWD.QUIZ).filter(q=>u[q[0]]===1);$('#qa').innerHTML='<div class="card"><h3>Ausgeblendete Fragen</h3>'+(all.length?all.map((q,i)=>`<div class="trow2" style="gap:8px"><span class="small">${q[5]||q[0]}</span><button class="btn sec" data-uq="${i}">Wiederherstellen</button></div>`).join(''):'<p class="small">Keine.</p>')+'</div>';document.querySelectorAll('[data-uq]').forEach(b=>b.onclick=()=>{const h=store.get('qhide',{});h[all[+b.dataset.uq][0]]=0;store.set('qhide',h);quiz()})};
-  $('#qs').onclick=()=>{const t=$('#qt').value,m=$('#qm').value,qr=store.get('qres',{});qState={list:shuffle(QUIZ.filter(q=>(showLate||!LATE.includes(q[4]))&&(t==='alle'||q[4]===t)&&(m==='alle'||qr[q[0]]!==1))),i:0,r:0,n:0};if(!qState.list.length){$('#qa').innerHTML='<div class="card">Keine Fragen in dieser Auswahl. Stark!</div>';return}qShow()};
+  $('#qs').onclick=()=>{const t=$('#qt').value,m=$('#qm').value,qr=store.get('qres',{});qState={list:shuffle(QUIZ.filter(q=>(showLate||!LATE.includes(q[4]))&&(t==='alle'||q[4]===t)&&(m==='alle'||qr[q[0]]!==1||wkShaky('q'+q[0])))).sort((a,b)=>(wkShaky('q'+b[0])?1:0)-(wkShaky('q'+a[0])?1:0)),i:0,r:0,n:0,rq:{}};if(!qState.list.length){$('#qa').innerHTML='<div class="card">Keine Fragen in dieser Auswahl. Stark!</div>';return}qShow()};
 }
 function qShow(){
   const s=qState,el=$('#qa');
@@ -1008,7 +1014,7 @@ function qShow(){
   el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span class="small">Frage ${s.i+1} von ${s.list.length} · ${q[4]}</span><span class="small"><b>${s.n?s.r+' von '+s.n+' richtig ('+Math.round(s.r/s.n*100)+'%)':'noch keine Antwort'}</b></span></div><div class="bar"><i style="width:${Math.round(s.i/s.list.length*100)}%"></i></div><h3>${q[5]||q[0]}</h3>${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}<div id="ex"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="qe">Beenden</button><button class="btn sec" id="qn">🚫 Frage nicht relevant</button></div></div>`;
   $('#qe').onclick=()=>{s.stop=1;qShow()};
   $('#qn').onclick=()=>{const h=store.get('qhide',{});h[q[0]]=1;store.set('qhide',h);reHide();s.list.splice(s.i,1);qShow()};
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(opts[i].ok)x.classList.add('good')});s.n=(s.n||0)+1;{const st=store.get('quizstats',{r:0,t:0});st.t++;if(o.ok)st.r++;store.set('quizstats',st)}if(o.ok)s.r++;else b.classList.add('bad');{const qr=store.get('qres',{});qr[q[0]]=o.ok?1:0;store.set('qres',qr)}const right=opts.find(x=>x.ok).t;$('#ex').innerHTML=(o.ok?`<div class="expl" style="border-left:4px solid #16a34a"><b style="color:#16a34a">✅ Richtig!</b></div>`:`<div class="expl" style="border-left:4px solid #dc2626"><b style="color:#dc2626">❌ Falsch.</b> Richtig wäre: <b>${right}</b></div>`)+(q[3]?`<div class="expl">${q[3]}</div>`:'')+`<button class="btn" id="nx">Weiter</button>`;$('#nx').onclick=()=>{s.i++;qShow()}});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(opts[i].ok)x.classList.add('good')});s.n=(s.n||0)+1;{const st=store.get('quizstats',{r:0,t:0});st.t++;if(o.ok)st.r++;store.set('quizstats',st)}if(o.ok)s.r++;else b.classList.add('bad');{const qr=store.get('qres',{});qr[q[0]]=o.ok?1:0;store.set('qres',qr)}wkRec('q'+q[0],o.ok);if(wkShaky('q'+q[0])&&(s.rq[q[0]]||0)<2){s.rq[q[0]]=(s.rq[q[0]]||0)+1;s.list.push(q)}const right=opts.find(x=>x.ok).t;$('#ex').innerHTML=(o.ok?`<div class="expl" style="border-left:4px solid #16a34a"><b style="color:#16a34a">✅ Richtig!</b></div>`:`<div class="expl" style="border-left:4px solid #dc2626"><b style="color:#dc2626">❌ Falsch.</b> Richtig wäre: <b>${right}</b></div>`)+(q[3]?`<div class="expl">${q[3]}</div>`:'')+`<button class="btn" id="nx">Weiter</button>`;$('#nx').onclick=()=>{s.i++;qShow()}});
 }
 
 /* ---------- Kurven ---------- */
@@ -1023,9 +1029,9 @@ function ueb(){
   const eh=store.get('ehide',{});
   const all=[...Object.keys(EXN).map(k=>({id:k,t:EXN[k],g:false})),...Object.keys(GEN).filter(k=>!FAMHIDE.has(k)).map(k=>({id:'g_'+k,t:GEN[k].t,g:true,k}))];
   const items=all.filter(it=>eh[it.id]!==1),hid=all.filter(it=>eh[it.id]===1);
-  const st=it=>{const f=fl[it.id],o=ex[it.id]||{ok:0,t:0};if(f==='no')return 'no';if(f==='can')return 'can';if(o.ok>0)return 'can';if(o.t>0)return 'no';return 'open'};
+  const st=it=>{const f=fl[it.id],o=ex[it.id]||{ok:0,t:0};if(f==='no')return 'no';if(f==='can')return 'can';if(wkShaky('e'+it.id))return 'no';if(o.ok>0)return 'can';if(o.t>0)return 'no';return 'open'};
   const G=[['open','⬜ Noch nicht gemacht'],['no','🔁 Noch üben'],['can','✅ Kann ich / erledigt']];
-  const row=it=>{const o=ex[it.id]||{ok:0,t:0},f=fl[it.id];return `<div class="trow2" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="btn ${it.g?'sec':''}" data-run="${it.id}" style="flex:1 1 220px;text-align:left">${it.t}</button><span class="small">${o.t?o.ok+' von '+o.t+' komplett richtig':''}</span><button class="btn sec" data-fl="can" data-id="${it.id}" style="${f==='can'?'outline:2px solid #16a34a':''}">✅ kann ich</button><button class="btn sec" data-eh="${it.id}" title="Übung nicht relevant: ausblenden">🚫</button><button class="btn sec" data-fl="no" data-id="${it.id}" style="${f==='no'?'outline:2px solid #dc2626':''}">🔁 üben</button></div>`};
+  const row=it=>{const o=ex[it.id]||{ok:0,t:0},f=fl[it.id];return `<div class="trow2" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="btn ${it.g?'sec':''}" data-run="${it.id}" style="flex:1 1 220px;text-align:left">${it.t}</button><span class="small">${o.t?o.ok+' von '+o.t+' komplett richtig':''}${wkShaky('e'+it.id)?' · wackelig, nochmal richtig lösen':''}</span><button class="btn sec" data-fl="can" data-id="${it.id}" style="${f==='can'?'outline:2px solid #16a34a':''}">✅ kann ich</button><button class="btn sec" data-eh="${it.id}" title="Übung nicht relevant: ausblenden">🚫</button><button class="btn sec" data-fl="no" data-id="${it.id}" style="${f==='no'?'outline:2px solid #dc2626':''}">🔁 üben</button></div>`};
   $('#main').innerHTML=`<div class="card"><h2>Übungen</h2><p class="small">Tippe auf eine Übung zum Starten. Mit "kann ich" oder "üben" sortierst du sie selbst in die Gruppen. Ohne Markierung sortiert die App nach deinen Versuchen: komplett richtig = erledigt, nur falsch = noch üben.</p>${G.map(g=>{const l=items.filter(it=>st(it)===g[0]);return `<h3>${g[1]} (${l.length})</h3>${l.length?l.map(row).join(''):'<p class="small">Keine Übungen in dieser Gruppe.</p>'}`}).join('')}<h3>🚫 Ausgeblendet (${hid.length})</h3>${hid.length?hid.map(it=>`<div class="trow2" style="gap:8px"><span class="small">${it.t}</span><button class="btn sec" data-eu="${it.id}">Wiederherstellen</button></div>`).join(''):'<p class="small">Keine. Mit 🚫 blendest du eine Übung aus, die du nicht brauchst. Sie zählt dann nicht für die Einschätzung und kommt nicht in der Probeklausur vor.</p>'}</div><div id="ub"></div>`;
   document.querySelectorAll('[data-eh]').forEach(b=>b.onclick=()=>{const h=store.get('ehide',{});h[b.dataset.eh]=1;store.set('ehide',h);const y=window.scrollY;ueb();window.scrollTo(0,y)});
   document.querySelectorAll('[data-eu]').forEach(b=>b.onclick=()=>{const h=store.get('ehide',{});h[b.dataset.eu]=0;store.set('ehide',h);const y=window.scrollY;ueb();window.scrollTo(0,y)});
@@ -1153,6 +1159,7 @@ function wpick(arr,wf,n){
   for(let i=0;i<n&&a.length;i++){const tot=a.reduce((s,o)=>s+o.w,0);let r=Math.random()*tot,j=0;for(;j<a.length-1;j++){r-=a[j].w;if(r<=0)break}out.push(a[j].x);a.splice(j,1)}
   return out}
 function genTopic(k){const ids=['g_'+k,'g_'+(TRK[k]||k)];for(const t of Object.keys(TEX)){if((TEX[t]||[]).some(x=>ids.includes(x)))return t}return 'sonst'}
+function exKey(k){return EXHA[k]||('g_'+(TRK[k]||k))}
 function pkPlan(M){
   const hid=HIDE;
   const qpool=QUIZ.filter(q=>showLate||!LATE.includes(q[4]));
@@ -1170,25 +1177,26 @@ function pkPlan(M){
   for(const pass of [0,1]){
     for(const t of tops){
       const cand=byT[t].filter(k=>!ex.some(e=>e.k===k));if(!cand.length)continue;
-      const k=pick(cand),mn=GMIN[k]||7;
+      const WK=wkAll();const k=wpick(cand,c=>wkBoost('e'+exKey(c),WK),1)[0],mn=GMIN[k]||7;
       if(used+mn<=exMin+2||(!ex.length&&exMin>=5)){ex.push({k,min:mn,t:GEN[k].mk(),topic:t});used+=mn}
     }
     if(used>=exMin-2)break;
   }
   const nq=Math.min(qpool.length,Math.max(qMin>0?1:0,Math.round(qMin)));
-  const quiz=wpick(qpool,q=>wT(q[4]),nq).map(q=>{const opts=shuffle(q[1].map((t,i)=>({t,ok:i===q[2]})));return{q,opts,sel:-1}});
+  const WK2=wkAll();const quiz=wpick(qpool,q=>wT(q[4])*wkBoost('q'+q[0],WK2),nq).map(q=>{const opts=shuffle(q[1].map((t,i)=>({t,ok:i===q[2]})));return{q,opts,sel:-1}});
   const cardMin=1.5,nc=Math.min(cpool.length,Math.max(cMin>=2?1:0,Math.round((cMin+(exMin-used>0?exMin-used:0))/cardMin)));
-  const cards=wpick(cpool,o=>wT(o.c[3])*(o.c[2]===1?3:1),nc).map(o=>({c:o.c,i:o.i,rate:-1}));
+  const cards=wpick(cpool,o=>wT(o.c[3])*(o.c[2]===1?3:1)*wkBoost('c'+o.i,WK2),nc).map(o=>({c:o.c,i:o.i,rate:-1}));
   const pts={ex:used,quiz:quiz.length,cards:cards.length*cardMin};
   return{M,ex,quiz,cards,pts,start:Date.now(),end:null,done:false}
 }
+function pkApplyCard(o,v){const first=o.applied===undefined;o.rate=v;o.applied=v;const kk=store.get('known',{});kk[o.i]=v===1?1:0;store.set('known',kk);if(first)wkRec('c'+o.i,v===1)}
 function pkHist(){try{return store.get('pkhist',[])}catch(e){return[]}}
 function pkSetup(){
   clearInterval(PKTM);PK=null;
   const h=pkHist().slice(-5).reverse();
   const nHid=Object.keys(store.get('ehide',{})).filter(k=>store.get('ehide',{})[k]===1).length;
   $('#main').innerHTML=`<div class="card"><h2>Probeklausur</h2>
-  <p class="small">Die App stellt dir eine Klausur aus Rechenaufgaben, Multiple-Choice-Fragen und Kurzfragen zusammen. Themen mit mehr Gewicht kommen öfter dran. Was du als nicht relevant ausgeblendet hast (Karten, Quizfragen, Übungen), kommt nicht vor. Der Fortschritt in der App bleibt unverändert.</p>
+  <p class="small">Die App stellt dir eine Klausur aus Rechenaufgaben, Multiple-Choice-Fragen und Kurzfragen zusammen. Themen mit mehr Gewicht kommen öfter dran. Was du als nicht relevant ausgeblendet hast (Karten, Quizfragen, Übungen), kommt nicht vor. Dein Ergebnis fließt danach in deinen Lernstand ein: richtige Antworten stärken ihn, falsche schwächen ihn, und Dinge, die du öfter falsch hattest, kommen in der Probeklausur häufiger vor.</p>
   <div class="row" style="margin:10px 0"><label for="pkm"><b>Dauer: <span id="pkv">60</span> Minuten</b></label></div>
   <input type="range" id="pkm" min="10" max="120" step="5" value="60" style="width:100%">
   <div class="row" style="margin:6px 0">${[20,30,45,60,90].map(m=>`<button class="btn sec" data-m="${m}">${m} Min.</button>`).join('')}</div>
@@ -1222,6 +1230,9 @@ function pkFinish(timeout){
   const P=PK;if(!P||P.done)return;P.done=true;clearInterval(PKTM);
   P.ex.forEach((e,i)=>{let ok=0;e.t.f.forEach((f,j)=>{const el=$('#x'+i+'_'+j);const v=el?parseNum(el.value):NaN;e.t.f[j].v=el?el.value:'';if(!isNaN(v)&&Math.abs(v-f[1])<=f[2])ok++});e.ok=ok});
   P.cards.forEach((o,i)=>{const el=$('#c'+i);o.txt=el?el.value:''});
+  /* Ergebnis fließt in den Lernstand ein */
+  P.ex.forEach(e=>track(exKey(e.k),e.ok===e.t.f.length));
+  P.quiz.forEach(o=>{if(o.sel<0)return;const ok=o.opts[o.sel].ok,qr=store.get('qres',{});qr[o.q[0]]=ok?1:0;store.set('qres',qr);const st=store.get('quizstats',{r:0,t:0});st.t++;if(ok)st.r++;store.set('quizstats',st);wkRec('q'+o.q[0],ok)});
   pkResult(timeout)
 }
 function pkScore(){
@@ -1241,7 +1252,7 @@ function pkResult(timeout){
   const sum=()=>{const s=pkScore();$('#pksum').innerHTML=`<p style="font-size:1.15em"><b>${fmt(s.pts,1)} von ${fmt(s.max,0)} Punkten</b> (${Math.round(s.pct)}%) · geschätzte Note <b style="${s.pct<50?'color:#dc2626':''}">${noteVon(s.pct)}</b></p><div class="bar"><i style="width:${Math.round(s.pct)}%"></i></div><p class="small">Aufgaben ${fmt(s.a,1)} von ${fmt(s.aMax,0)} · Multiple Choice ${s.b} von ${s.bMax} · Kurzfragen ${fmt(s.c,1)} von ${fmt(s.cMax,1)} (Selbstbewertung unten, noch nicht bewertete zählen 0). Die Note ist eine grobe Schätzung nach dem gleichen Maßstab wie auf der Startseite.</p>`;return s};
   let last=sum();
   const save=()=>{const h=pkHist();const s=sum();const x={t:P.start,min:P.M,pts:s.pts,max:s.max,pct:s.pct};const i=h.findIndex(y=>y.t===P.start);if(i>=0)h[i]=x;else h.push(x);store.set('pkhist',h.slice(-20))};save();
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r;P.cards[i].rate=+b.dataset.v;document.querySelectorAll(`[data-r="${i}"]`).forEach(x=>x.style.outline=(x===b?'2px solid var(--ac)':''));save()});
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r;pkApplyCard(P.cards[i],+b.dataset.v);document.querySelectorAll(`[data-r="${i}"]`).forEach(x=>x.style.outline=(x===b?'2px solid var(--ac)':''));save()});
   $('#pkn').onclick=pkSetup;window.scrollTo(0,0);
 }
 
