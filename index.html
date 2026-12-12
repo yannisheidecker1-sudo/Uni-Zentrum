@@ -695,7 +695,7 @@ function wkRec(id,ok){const w=wkAll();let e=w[id];if(ok){if(!e)return;e.s=(e.s||
 function wkM(id,w){w=w||wkAll();const e=w[id];if(!e)return 1;return e.s>=2?1:e.s===1?0.5:0}
 function wkShaky(id,w){const e=(w||wkAll())[id];return !!e&&(e.s||0)<2}
 function wkBoost(id,w){const e=(w||wkAll())[id];return e&&(e.s||0)<2?2+Math.min(e.m||0,3):1}
-function track(k,full){if(!k)return;wkRec('e'+k,!!full);const e=store.get('ex',{});const o=e[k]||{ok:0,t:0};o.t++;if(full)o.ok++;e[k]=o;store.set('ex',e)}
+function track(k,full,frac){if(!k)return;wkRec('e'+k,!!full);const e=store.get('ex',{});const o=e[k]||{ok:0,t:0};o.t++;if(full)o.ok++;o.f=full?1:Math.max(0,Math.min(1,frac||0));e[k]=o;store.set('ex',e)}
 let cur='start';
 function heroSet(){const m=MODS.find(x=>x[0]===MOD);$('#h1').textContent=(MOD==='fin'&&FSUB==='fi')?'Finanzierung':(m?m[1]:'Lernbegleiter');$('#hsub').textContent=m?'Dein Lernbegleiter':'Wähle Profil und Fach';const pb=$('#pf');if(pb)pb.textContent='👤 '+((PROFS.find(x=>x[0]===PROF)||[0,'Profil'])[1])+' ▾';const fb=$('#fb');if(fb)fb.textContent='🏠 Menü'}
 function bkInfoBase(){let t=0;try{t=+localStorage.getItem('lh_lastbackup')||0}catch(e){}if(!t)return '⚠️ Du hast noch keinen Sicherungstext erstellt.';const d=Math.floor((Date.now()-t)/864e5);return 'Letzter Sicherungstext: '+(d<1?'heute':d===1?'gestern':'vor '+d+' Tagen')}
@@ -867,7 +867,7 @@ function schaetzung(){
     const cs=CARDS.map((c,i)=>({c,i})).filter(o=>o.c[3]===t&&!HIDE.has(o.i)),cn=cs.reduce((a,o)=>a+(kn[o.i]===1?wkM('c'+o.i,W):0),0);
     const qs=QUIZ.filter(q=>q[4]===t),qo=qs.reduce((a,q)=>a+(qr[q[0]]===1?wkM('q'+q[0],W):0),0);
     const wiss=(cs.length+qs.length)?(cn+qo)/(cs.length+qs.length):0;
-    const ids=(TEX[t]||[]).filter(k=>!exHidden(k));const eo=ids.map(k=>{const o=ex[k];if(!(o&&o.t))return 0;return W['e'+k]?wkM('e'+k,W):Math.min(1,o.ok/Math.max(1,Math.min(o.t,3)))});
+    const ids=(TEX[t]||[]).filter(k=>!exHidden(k));const eo=ids.map(k=>{const o=ex[k];if(!(o&&o.t))return 0;const b=W['e'+k]?wkM('e'+k,W):Math.min(1,o.ok/Math.max(1,Math.min(o.t,3)));return Math.max(b,0.6*(o.f||0))});
     const eres=ids.length?eo.reduce((a,b)=>a+b,0)/ids.length:null;
     const sc=eres===null?wiss:0.4*wiss+0.6*eres;
     act+=cn+qo+ids.filter(k=>ex[k]&&ex[k].t).length;
@@ -903,7 +903,7 @@ function tracker(){
     return row(t,done,tot,COL[t]||'#4f46e5',`Karten sicher ${cn}/${cs.length} · Quiz richtig ${qo}/${qs.length}${cw+qw?` · ${cw+qw} wackelig`:''}`);
   }).join('');
   const names=Object.assign({},EXN);Object.keys(GEN).forEach(k=>names['g_'+k]=GEN[k].t);
-  const exr=Object.keys(names).filter(k=>!exHidden(k)).map(k=>{const o=ex[k]||{ok:0,t:0};return `<div class="trow2"><span>${o.ok>0?'✅':'⬜'} ${names[k]}</span><span class="small">${o.t?o.ok+' von '+o.t+' Versuchen komplett richtig':'noch nicht gemacht'}</span></div>`}).join('');
+  const exr=Object.keys(names).filter(k=>!exHidden(k)).map(k=>{const o=ex[k]||{ok:0,t:0};return `<div class="trow2"><span>${o.ok>0?'✅':'⬜'} ${names[k]}</span><span class="small">${o.t?o.ok+' von '+o.t+' Versuchen komplett richtig'+(o.f!==undefined&&o.f<1?' · zuletzt '+Math.round(o.f*100)+'%':''):'noch nicht gemacht'}</span></div>`}).join('');
   const allC=CARDS.filter((c,i)=>!HIDE.has(i)&&(showLate||!LATE.includes(c[3]))),nc=CARDS.map((c,i)=>({c,i})).filter(o=>!HIDE.has(o.i)&&(showLate||!LATE.includes(o.c[3]))&&kn[o.i]===1&&wkM('c'+o.i,W)===1).length;
   return `<div class="card"><h2>Fortschritt von ${PROFS.find(x=>x[0]===PROF)[1]}</h2><p class="small">Karten, die du als gewusst markierst, und richtig beantwortete Quizfragen zählen zum Fortschritt. Bei den Übungen siehst du, welche du schon komplett richtig hattest.</p>
   <div class="small"><b>Karteikarten sicher: ${nc} von ${allC.length}</b></div><div class="bar"><i style="width:${allC.length?Math.round(nc/allC.length*100):0}%"></i></div>
@@ -1031,20 +1031,38 @@ function ueb(){
   const items=all.filter(it=>eh[it.id]!==1),hid=all.filter(it=>eh[it.id]===1);
   const st=it=>{const f=fl[it.id],o=ex[it.id]||{ok:0,t:0};if(f==='no')return 'no';if(f==='can')return 'can';if(wkShaky('e'+it.id))return 'no';if(o.ok>0)return 'can';if(o.t>0)return 'no';return 'open'};
   const G=[['open','⬜ Noch nicht gemacht'],['no','🔁 Noch üben'],['can','✅ Kann ich / erledigt']];
-  const row=it=>{const o=ex[it.id]||{ok:0,t:0},f=fl[it.id];return `<div class="trow2" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="btn ${it.g?'sec':''}" data-run="${it.id}" style="flex:1 1 220px;text-align:left">${it.t}</button><span class="small">${o.t?o.ok+' von '+o.t+' komplett richtig':''}${wkShaky('e'+it.id)?' · wackelig, nochmal richtig lösen':''}</span><button class="btn sec" data-fl="can" data-id="${it.id}" style="${f==='can'?'outline:2px solid #16a34a':''}">✅ kann ich</button><button class="btn sec" data-eh="${it.id}" title="Übung nicht relevant: ausblenden">🚫</button><button class="btn sec" data-fl="no" data-id="${it.id}" style="${f==='no'?'outline:2px solid #dc2626':''}">🔁 üben</button></div>`};
+  const row=it=>{const o=ex[it.id]||{ok:0,t:0},f=fl[it.id];return `<div class="trow2" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="btn ${it.g?'sec':''}" data-run="${it.id}" style="flex:1 1 220px;text-align:left">${it.t}</button><span class="small">${o.t?o.ok+' von '+o.t+' komplett richtig':''}${o.t&&o.f!==undefined&&o.f<1?' · zuletzt '+Math.round(o.f*100)+'% der Felder':''}${wkShaky('e'+it.id)?' · wackelig, nochmal richtig lösen':''}</span><button class="btn sec" data-fl="can" data-id="${it.id}" style="${f==='can'?'outline:2px solid #16a34a':''}">✅ kann ich</button><button class="btn sec" data-eh="${it.id}" title="Übung nicht relevant: ausblenden">🚫</button><button class="btn sec" data-fl="no" data-id="${it.id}" style="${f==='no'?'outline:2px solid #dc2626':''}">🔁 üben</button></div>`};
   $('#main').innerHTML=`<div class="card"><h2>Übungen</h2><p class="small">Tippe auf eine Übung zum Starten. Mit "kann ich" oder "üben" sortierst du sie selbst in die Gruppen. Ohne Markierung sortiert die App nach deinen Versuchen: komplett richtig = erledigt, nur falsch = noch üben.</p>${G.map(g=>{const l=items.filter(it=>st(it)===g[0]);return `<h3>${g[1]} (${l.length})</h3>${l.length?l.map(row).join(''):'<p class="small">Keine Übungen in dieser Gruppe.</p>'}`}).join('')}<h3>🚫 Ausgeblendet (${hid.length})</h3>${hid.length?hid.map(it=>`<div class="trow2" style="gap:8px"><span class="small">${it.t}</span><button class="btn sec" data-eu="${it.id}">Wiederherstellen</button></div>`).join(''):'<p class="small">Keine. Mit 🚫 blendest du eine Übung aus, die du nicht brauchst. Sie zählt dann nicht für die Einschätzung und kommt nicht in der Probeklausur vor.</p>'}</div><div id="ub"></div>`;
   document.querySelectorAll('[data-eh]').forEach(b=>b.onclick=()=>{const h=store.get('ehide',{});h[b.dataset.eh]=1;store.set('ehide',h);const y=window.scrollY;ueb();window.scrollTo(0,y)});
   document.querySelectorAll('[data-eu]').forEach(b=>b.onclick=()=>{const h=store.get('ehide',{});h[b.dataset.eu]=0;store.set('ehide',h);const y=window.scrollY;ueb();window.scrollTo(0,y)});
   document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.run);famRun(it)});
   document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{const f=store.get('exflag',{}),id=b.dataset.id;if(f[id]===b.dataset.fl)delete f[id];else f[id]=b.dataset.fl;store.set('exflag',f);const y=window.scrollY;ueb();window.scrollTo(0,y)});
 }
-function checkFields(fields,root){
-  let ok=0;fields.forEach((f,i)=>{const el=root.querySelector('#f'+i);const v=parseNum(el.value);const good=!isNaN(v)&&Math.abs(v-f[1])<=f[2];el.classList.remove('good','bad');el.classList.add(good?'good':'bad');if(good)ok++});track(curEx,ok===fields.length);return ok}
+function checkFields(fields,root,exTxt){
+  const res=[];let ok=0;fields.forEach((f,i)=>{const el=root.querySelector('#f'+i);const raw=(el.value||'').trim(),v=parseNum(el.value);const good=!isNaN(v)&&Math.abs(v-f[1])<=f[2];el.classList.remove('good','bad');el.classList.add(good?'good':'bad');if(good)ok++;res.push({l:f[0],ok:good,v,raw,c:f[1],tol:f[2]})});
+  track(curEx,ok===fields.length,ok/fields.length);
+  const rs=root.querySelector('#rs'),n=fields.length,bad=res.filter(r=>!r.ok),goodL=res.filter(r=>r.ok).map(r=>r.l);
+  if(rs){let h=`<div class="expl"><b>${ok} von ${n} Feldern richtig</b>${ok===n?' 🎉 komplett richtig':''}. Nachkommastellen werden toleriert (Rundung).`;
+    if(ok>0&&bad.length)h+=`<br>✅ <b>Das sitzt schon:</b> ${goodL.join(', ')}`;
+    if(bad.length){h+=`<br>⚠️ <b>Hier hakt es noch:</b> ${bad.map(r=>r.l).join(', ')}<br><span class="small">Dein Teilerfolg (${ok} von ${n}) fließt in deinen Lernstand ein. Ganz sicher ist die Übung erst, wenn du sie einmal komplett richtig löst.</span><div class="row" style="margin-top:6px"><button class="btn sec" id="why">💡 Erläuterung zu den Fehlern</button></div><div id="whyt"></div>`}
+    rs.innerHTML=h+'</div>';
+    const wb=rs.querySelector('#why');if(wb)wb.onclick=()=>{const firstBad=res.findIndex(r=>!r.ok);
+      const lines=res.map((r,i)=>{if(r.ok)return '';const d=fmt(r.c,r.tol<0.01?4:2);let t;
+        if(r.raw===''||isNaN(r.v))t='nicht ausgefüllt oder keine Zahl.';
+        else{const a=Math.abs(r.c)||1,rel=Math.abs(r.v-r.c)/a;t=`du: ${fmt(r.v,2)}, richtig: <b>${d}</b>. `;
+          if(rel<=0.03)t+='Knapp daneben, meist Rundung in einem Zwischenschritt. Rechne mit ungerundeten Zwischenwerten weiter.';
+          else if(r.c!==0&&Math.abs(r.v+r.c)<=r.tol+1e-9)t+='Vorzeichen prüfen.';
+          else if(r.c!==0&&(Math.abs(r.v/r.c-100)<0.5||Math.abs(r.v/r.c-0.01)<0.0005))t+='Prozent und Faktor verwechselt? (z.B. 15 statt 0,15)';
+          else if(i>firstBad)t+='Kann ein Folgefehler aus "'+res[firstBad].l+'" sein: prüfe zuerst dieses Feld.';
+          else t+='Prüfe, ob du die richtige Bezugsgröße und die richtigen Zahlen aus dem Text genommen hast.'}
+        return `<li><b>${r.l}</b>: ${t}</li>`}).join('');
+      rs.querySelector('#whyt').innerHTML=`<div class="note"><ul style="margin:4px 0 4px 18px;padding:0">${lines}</ul>${exTxt?'<b>Rechenweg:</b> '+exTxt:''}</div>`;wb.style.display='none'}}
+  return ok}
 function genUi(k){
   const g=GEN[k];let t=g.mk();const root=$('#ub');curEx='g_'+(TRK[k]||k);
   function render(){
     root.innerHTML=`<div class="card"><h3>${g.t}</h3><p>${t.text}</p>${t.f.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal" placeholder="Zahl"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung zeigen</button><button class="btn sec" id="nw">Neue Aufgabe</button>${FAMO[k]||TRK[k]?'<button class="btn sec" id="og">📄 Original-Übungsaufgabe</button>':''}${FAMN[k]||ORIGV[k]?'<button class="btn sec" id="an">🔄 Andere Zahlen</button>':''}</div><div id="rs"></div></div>`;
-    $('#ck').onclick=()=>{const ok=checkFields(t.f,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${t.f.length} richtig. Nachkommastellen werden toleriert (Rundung).</div>`};
+    $('#ck').onclick=()=>{checkFields(t.f,root,t.ex)};
     $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="expl"><b>Lösung:</b> ${t.f.map(f=>f[0]+': '+fmt(f[1],f[2]<0.01?4:2)).join(' | ')}<br>${t.ex}</div>`};
     $('#nw').onclick=()=>{t=g.mk();render()};
     if($('#og'))$('#og').onclick=()=>{if(TRK[k]){genUi(TRK[k]);return}const o=FAMO[k];if(o==='bab0')genUi('bab0');else if(o==='erg1')erg1();else erg2()};
@@ -1057,7 +1075,7 @@ function vorg(){
   root.innerHTML=`<div class="card"><h2>Geschäftsvorfälle zuordnen</h2><p>${R('Kommt genauso in der Klausur dran, nicht schwerer. Buchungssatz wird nicht gewertet.')} Kreuze alle zutreffenden Spalten an.</p><div class="scroll"><div class="chk"><div></div>${SPALTEN.map(s=>`<div class="h">${s[1]}</div>`).join('')}${VORGAENGE.map((v,i)=>`<div>${i+1}. ${v[0]}</div>`+SPALTEN.map(s=>`<label data-r="${i}" data-c="${s[0]}"><input type="checkbox" data-r="${i}" data-c="${s[0]}"></label>`).join('')).join('')}</div></div><div class="row" style="margin-top:10px"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösung einblenden</button></div><div id="rs"></div>
   <p class="note">Die Zuordnung entspricht der Musterlösung aus der Vorlesung (Excel-Lösungsdatei). Zum Beispiel zählt die Darlehenstilgung (Nr. 6) dort als Auszahlung und als Ausgabe.</p></div>`;
   const get=(i)=>SPALTEN.filter(s=>root.querySelector(`input[data-r="${i}"][data-c="${s[0]}"]`).checked).map(s=>s[0]);
-  $('#ck').onclick=()=>{let full=0;VORGAENGE.forEach((v,i)=>{const a=get(i).sort().join(),b=v[1].slice().sort().join();root.querySelectorAll(`label[data-r="${i}"]`).forEach(l=>{l.classList.remove('good','bad');const c=l.dataset.c,on=l.querySelector('input').checked,should=v[1].includes(c);if(on&&should)l.classList.add('good');else if(on!==should)l.classList.add('bad')});if(a===b)full++});if(curEx==='vorg')track('vorg',full===VORGAENGE.length);$('#rs').innerHTML=`<div class="expl">${full} von ${VORGAENGE.length} Vorgängen komplett richtig. Grün = richtig gesetzt, rot = falsch gesetzt oder vergessen.</div>`};
+  $('#ck').onclick=()=>{let full=0;VORGAENGE.forEach((v,i)=>{const a=get(i).sort().join(),b=v[1].slice().sort().join();root.querySelectorAll(`label[data-r="${i}"]`).forEach(l=>{l.classList.remove('good','bad');const c=l.dataset.c,on=l.querySelector('input').checked,should=v[1].includes(c);if(on&&should)l.classList.add('good');else if(on!==should)l.classList.add('bad')});if(a===b)full++});if(curEx==='vorg')track('vorg',full===VORGAENGE.length,full/VORGAENGE.length);const wr=VORGAENGE.map((v,i)=>({v,i})).filter(o=>get(o.i).sort().join()!==o.v[1].slice().sort().join()).map(o=>(o.i+1));$('#rs').innerHTML=`<div class="expl"><b>${full} von ${VORGAENGE.length} Vorgängen komplett richtig.</b> Grün = richtig gesetzt, rot = falsch gesetzt oder vergessen.${wr.length&&full>0?`<br>⚠️ <b>Hier hakt es noch:</b> Nr. ${wr.join(', ')}<br><span class="small">Dein Teilerfolg fließt in deinen Lernstand ein.</span>`:''}</div>`};
   $('#sl').onclick=()=>{curEx=null;VORGAENGE.forEach((v,i)=>SPALTEN.forEach(s=>{root.querySelector(`input[data-r="${i}"][data-c="${s[0]}"]`).checked=v[1].includes(s[0])}));$('#ck').click()};
   root.scrollIntoView({behavior:'smooth'});
 }
@@ -1066,7 +1084,7 @@ function erg1(){
   const F=[['neutrales Ergebnis (€)',97000,1],['kalkulatorisches Ergebnis (€)',2100,1],['Betriebsergebnis (€)',480000,1],['Gesamtergebnis (€)',579100,1]];
   root.innerHTML=`<div class="card"><h2>Ergebnistabelle (einfach)</h2><table><tr><td>Umsatzerlöse</td><td class="num">1.200.000</td><td>Rohstoffaufwendungen</td><td class="num">518.000</td></tr><tr><td>Mieterträge</td><td class="num">58.000</td><td>Gehälter</td><td class="num">182.000</td></tr><tr><td>Zinserträge</td><td class="num">31.000</td><td>Mietaufwendungen</td><td class="num">17.000</td></tr><tr><td>Bestandsmehrungen</td><td class="num">3.000</td><td>AfA</td><td class="num">3.900</td></tr><tr><td>Erträge Verkauf Wertpapiere</td><td class="num">9.000</td><td>Verlust aus Abgang AV</td><td class="num">1.000</td></tr></table><p>Zusatzinformation: kalk. AfA 4.000 €, kalk. Miete 19.000 €. Erstelle die Ergebnistabelle und gib die Ergebnisse ein.</p>${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button><button class="btn sec" id="nv">🔄 Andere Zahlen</button></div><div id="rs"></div></div>`;
   $('#nv').onclick=()=>genUi('ergv');
-  $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von 4 richtig.</div>`};
+  $('#ck').onclick=()=>{checkFields(F,root)};
   $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="scroll"><table><tr><th></th><th>Aufw.</th><th>Erträge</th><th>ntr. Aufw.</th><th>ntr. Erträge</th><th>bet. Aufw.</th><th>verr. Kosten</th><th>Kosten</th><th>Leistungen</th></tr>
   <tr><td>Umsatzerlöse</td><td></td><td class="num">1.200.000</td><td></td><td></td><td></td><td></td><td></td><td class="num">1.200.000</td></tr>
   <tr><td>Mieterträge</td><td></td><td class="num">58.000</td><td></td><td class="num">58.000</td><td></td><td></td><td></td><td></td></tr>
@@ -1091,7 +1109,7 @@ function erg2(){
   <h3>Zusatzangaben</h3><ol><li>Im Posten "Gebäude" steckt ein vermietetes Wohnhaus. Darin enthalten: Abschreibungen 10.000, Grundsteuer 5.000, Hausmeisterlohn 35.000, AG-Anteil SV 8.000, Malerarbeiten (Fremdinstandhaltung) 5.000.</li><li>In "Sonstige Personalaufwendungen" sind Nachzahlungen für das Vorjahr: 4.000.</li><li>Kalk. Zinsen: Anlagevermögen (Restwerte) 630.000, Restwert vermietetes Wohnhaus 100.000, Umlaufvermögen (Mittelwerte) 310.000, Verbindlichkeiten a. LL 40.000, Zinssatz 7,5%.</li><li>Kalk. AfA: Nutzungsdauer betrieblich genutzte Gebäude 25 Jahre, übrige Anlagen 10 Jahre. Wiederbeschaffungskosten: Gebäude 500.000, Maschinen 350.000, andere Sachanlagen 50.000.</li><li>Kalk. Unternehmerlohn (Branchenwert): 90.000.</li></ol>
   ${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:230px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button><button class="btn sec" id="nv">🔄 Andere Zahlen</button></div><div id="rs"></div></div>`;
   $('#nv').onclick=()=>genUi('ergv2');
-  $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${F.length} richtig.</div>`};
+  $('#ck').onclick=()=>{checkFields(F,root)};
   $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="scroll"><table><tr><th>Spalte</th><th>Inhalt</th><th>Summe</th></tr>
   <tr><td>RK1</td><td>Aufwendungen 1.274.000, Erträge 1.469.000</td><td class="num">Gesamtergebnis +195.000</td></tr>
   <tr><td>ntr. Erträge</td><td>Mieterträge 24.000 + Anlagenerlöse 15.000 + periodenfremd 30.000</td><td class="num">69.000</td></tr>
@@ -1144,7 +1162,7 @@ function fix(){
   root.innerHTML=`<div class="card"><h2>Fixe und variable Kosten</h2><p>${R('Schlimmer wirds in der Klausur nicht.')} Monat September:</p><table><tr><th>Kostenart</th><th>€</th><th>Einordnung</th></tr><tr><td>Rohstoffaufwendungen</td><td class="num">120.000</td><td>variabel</td></tr><tr><td>Löhne (Akkord und Zeit)</td><td class="num">280.000</td><td>Mischkosten</td></tr><tr><td>Gehälter</td><td class="num">90.000</td><td>fix</td></tr><tr><td>Soziale Abgaben</td><td class="num">112.000</td><td>Mischkosten</td></tr><tr><td>Energiekosten</td><td class="num">25.000</td><td>Mischkosten</td></tr><tr><td>Wartungskosten</td><td class="num">8.000</td><td>Mischkosten</td></tr><tr><td>Kalk. Zinsen</td><td class="num">12.000</td><td>fix</td></tr><tr><td>Kalk. AfA</td><td class="num">55.000</td><td>fix</td></tr></table>
   <p>Mischkosten sind zu 40% fix und 60% variabel. Die Monatsproduktion beträgt 4.060 Stück bei Beschäftigungsgrad 75%. Für den Folgemonat rechnet man mit 77%. Kosten in €, Bruchteile bitte 2 Nachkommastellen.</p>
   ${F.map((f,i)=>`<div class="row" style="margin:4px 0"><label style="min-width:290px">${f[0]}</label><input class="f" id="f${i}" inputmode="decimal"></div>`).join('')}<div class="row"><button class="btn" id="ck">Prüfen</button><button class="btn sec" id="sl">Lösungsweg</button></div><div id="rs"></div></div>`;
-  $('#ck').onclick=()=>{const ok=checkFields(F,root);$('#rs').innerHTML=`<div class="expl">${ok} von ${F.length} richtig.</div>`};
+  $('#ck').onclick=()=>{checkFields(F,root)};
   $('#sl').onclick=()=>{$('#rs').innerHTML=`<div class="expl"><b>Fix:</b> Gehälter 90.000 + kalk. Zinsen 12.000 + kalk. AfA 55.000 = 157.000, plus 40% der Mischkosten (425.000 × 0,4 = 170.000) = <b>327.000</b>. <b>Variabel:</b> Rohstoffe 120.000 + 60% von 425.000 (255.000) = <b>375.000</b>. Gesamt 702.000.<br><b>75%:</b> 702.000 / 4.060 = <b>172,91 €/Stk</b>.<br><b>77%:</b> Menge = 4.060 / 0,75 × 0,77 = <b>4.168,27 Stück</b>. Variable Kosten wachsen proportional: 375.000 / 75 × 77 = 385.000. Fix bleibt 327.000. Gesamt <b>712.000</b>, pro Stück 712.000 / 4.168,27 = <b>170,81 €</b>.<br><b>Schlussfolgerung:</b> Mehr produzieren führt zu Fixkostendegression, der Preis kann bei gleicher Marge sinken.</div>`};
   root.scrollIntoView({behavior:'smooth'});
 }
@@ -1231,7 +1249,7 @@ function pkFinish(timeout){
   P.ex.forEach((e,i)=>{let ok=0;e.t.f.forEach((f,j)=>{const el=$('#x'+i+'_'+j);const v=el?parseNum(el.value):NaN;e.t.f[j].v=el?el.value:'';if(!isNaN(v)&&Math.abs(v-f[1])<=f[2])ok++});e.ok=ok});
   P.cards.forEach((o,i)=>{const el=$('#c'+i);o.txt=el?el.value:''});
   /* Ergebnis fließt in den Lernstand ein */
-  P.ex.forEach(e=>track(exKey(e.k),e.ok===e.t.f.length));
+  P.ex.forEach(e=>track(exKey(e.k),e.ok===e.t.f.length,e.ok/e.t.f.length));
   P.quiz.forEach(o=>{if(o.sel<0)return;const ok=o.opts[o.sel].ok,qr=store.get('qres',{});qr[o.q[0]]=ok?1:0;store.set('qres',qr);const st=store.get('quizstats',{r:0,t:0});st.t++;if(ok)st.r++;store.set('quizstats',st);wkRec('q'+o.q[0],ok)});
   pkResult(timeout)
 }
